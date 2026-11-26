@@ -28,6 +28,7 @@ struct Config {
   uint16_t udp_port = 5050;
   int baud = 38400;
   bool broadcast = true;
+  bool airgap = false;
   bool fm_tx = true;
   bool fm_rx = false;
   bool self_test = false;
@@ -55,8 +56,32 @@ std::string carrier_label(int cidx) {
   return std::to_string(SL_CARRIERS_KHZ[cidx]) + "kHz";
 }
 
+uint8_t pick_unjammed_carrier(App& app) {
+  std::lock_guard<std::mutex> g(app.mu);
+  for (int i = 0; i < SL_NUM_CARRIERS; i++) {
+    if (!app.eng.jammed.count(i)) return (uint8_t)i;
+  }
+  return 0;
+}
+
+int carrier_from_khz(int khz) {
+  for (int i = 0; i < SL_NUM_CARRIERS; i++) {
+    if (SL_CARRIERS_KHZ[i] == khz) return i;
+  }
+  return -1;
+}
+
+void log_xray(const uint8_t* frame, uint16_t len, const SlView& v, int cidx, int code) {
+  uint8_t cn = v.L < 16 ? v.L : 16;
+  std::string ct_hex = sl::to_hex(frame + v.off_payload, cn);
+  std::string tag_hex = sl::to_hex(frame + v.off_tag, SL_TAG_LEN);
+  sl::logf("[XRAY] seq=%u carrier=%s len=%u ct=%s hmac=%s code=%d",
+           v.seq, carrier_label(cidx).c_str(), (unsigned)len,
+           ct_hex.c_str(), tag_hex.c_str(), code);
+}
+
 void broadcast_line(App& app, const std::string& line) {
-  app.udp.send_line(line);
+  if (!app.cfg.airgap) app.udp.send_line(line);
   for (auto& s : app.serials) s->send_line(line);
 }
 
@@ -236,15 +261,16 @@ void handle_frame(App& app, const uint8_t* raw, uint16_t len, const std::string&
       }
 
       if (ok) {
-        sl::logf("\r%s[%s @ %s] \"%s\" (hops=%u | STATUS: SUCCESS %d)%s",
-                 SL_GRN, app.eng.name_of(v.src).c_str(),
-                 v.H > 0 ? carrier_label(raw[v.off_hops + 1]).c_str() : "75kHz",
-                 msg.c_str(), v.H, SL_CODE_SUCCESS, SL_RST);
-        if (v.src != app.cfg.id) send_ack(app, v.src, v.seq, SL_CODE_SUCCESS, v, raw);
+        sl::logf("%s[RX %s] from=%s seq=%u | hops=[%s] | msg=\"%s\" | STATUS: SUCCESS %d%s",
+                 SL_GRN, via.c_str(), app.eng.name_of(v.src).c_str(), v.seq,
+                 hops_str.c_str(), msg.c_str(), SL_CODE_SUCCESS, SL_RST);
+        log_xray(raw, len, v, v.H > 0 ? raw[v.off_hops + 1] : 0, SL_CODE_SUCCESS);
+        if (v.src != app.cfg.id && !app.cfg.airgap) send_ack(app, v.src, v.seq, SL_CODE_SUCCESS, v, raw);
       } else {
         sl::logf("%s[RX %s] from=%s seq=%u | HMAC CHAIN TAMPERED! | STATUS: ERROR %d%s",
                  SL_RED, via.c_str(), app.eng.name_of(v.src).c_str(), v.seq, SL_CODE_TAMPER, SL_RST);
-        if (v.src != app.cfg.id) send_ack(app, v.src, v.seq, SL_CODE_TAMPER, v, raw);
+        log_xray(raw, len, v, v.H > 0 ? raw[v.off_hops + 1] : 0, SL_CODE_TAMPER);
+        if (v.src != app.cfg.id && !app.cfg.airgap) send_ack(app, v.src, v.seq, SL_CODE_TAMPER, v, raw);
       }
     } else if (v.type == SL_T_ACK && v.L >= 4) {
       uint16_t oseq = (uint16_t)((raw[v.off_payload] << 8) | raw[v.off_payload + 1]);
@@ -349,21 +375,26 @@ void send_message(App& app, int target_id, const std::string& text) {
   }
 
   if (targets.empty()) {
-    // Off-grid FM broadcast when no UDP/Serial peers are online yet
+    // Broadcast encrypted frame over FM/Acoustic (works peer-to-peer in Airplane Mode!) & verify locally
+    uint8_t cidx = pick_unjammed_carrier(app);
     std::vector<uint8_t> ct(text.begin(), text.end());
     if (ct.size() > 140) ct.resize(140);
     sl_crypt(app.cfg.id, seq, ct.data(), (uint8_t)ct.size());
-    uint8_t rt_bytes[2] = {app.cfg.id, 0};
+    uint8_t rt_bytes[2] = {app.cfg.id, cidx};
     uint8_t frame[SL_MAX_FRAME];
     uint16_t flen = sl_build(frame, sizeof(frame), SL_T_MSG, 0, seq, app.cfg.id, SL_BROADCAST,
                              rt_bytes, 1, ct.data(), (uint8_t)ct.size());
-    flen = sl_append_hop(frame, flen, sizeof(frame), app.cfg.id, 0);
+    flen = sl_append_hop(frame, flen, sizeof(frame), app.cfg.id, cidx);
     SlView v;
     int ok = flen && sl_parse(frame, flen, &v) && sl_verify(frame, &v);
-    if (app.fm.tx() && flen) app.fm.transmit(std::vector<uint8_t>(frame, frame + flen), 0);
-    sl::logf("%s[FM-BROADCAST] seq=%u | carrier=75kHz (FM audio TX=%s) | HMAC=%s | STATUS: SUCCESS %d%s",
-             SL_GRN, seq, app.fm.tx() ? "ON" : "OFF", ok ? "VERIFIED" : "FAIL",
+    if (flen) broadcast_line(app, frame_to_sl1(frame, flen));
+    if (app.fm.tx() && flen) app.fm.transmit(std::vector<uint8_t>(frame, frame + flen), cidx);
+    sl::logf("%s[%s] seq=%u | carrier=%s (FM audio TX=%s) | msg=\"%s\" | HMAC=%s | STATUS: SUCCESS %d%s",
+             SL_GRN, app.cfg.airgap ? "AIRGAP-TX" : "LOCAL-LOOPBACK", seq,
+             carrier_label(cidx).c_str(), app.fm.tx() ? "ON" : "OFF",
+             text.c_str(), ok ? "VERIFIED" : "FAIL",
              ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER, SL_RST);
+    if (ok) log_xray(frame, flen, v, cidx, SL_CODE_SUCCESS);
     return;
   }
 
@@ -422,6 +453,7 @@ void send_message(App& app, int target_id, const std::string& text) {
     if (sl_parse(frame, flen, &v) && sl_verify(frame, &v)) {
       sl::logf("%s[STATUS: SUCCESS 400] Frame encoded, HMAC-signed & transmitted on %s%s",
                SL_GRN, carrier_label(first_c).c_str(), SL_RST);
+      log_xray(frame, flen, v, first_c, SL_CODE_SUCCESS);
     }
   }
 }
@@ -513,6 +545,7 @@ void print_help() {
       "  heal <a> <b>       Restore link between <a> and <b>\n"
       "  jam <khz>          Jam carrier (75/84/95/108/120/135)\n"
       "  unjam <khz>        Unjam carrier\n"
+      "  tamper [msg]       Inject flipped-byte MITM frame (triggers TAMPER 401)\n"
       "  fm on|off          Toggle live FM audio subcarrier transmission\n"
       "  ports              List detected serial/USB ports\n"
       "  help | quit\n");
@@ -530,6 +563,7 @@ int main(int argc, char** argv) {
     else if (a == "--fm-tx") cfg.fm_tx = true;
     else if (a == "--no-fm-tx") cfg.fm_tx = false;
     else if (a == "--fm-rx") cfg.fm_rx = true;
+    else if (a == "--airgap") { cfg.airgap = true; cfg.fm_tx = true; cfg.fm_rx = true; cfg.broadcast = false; }
     else if (a == "--no-bcast") cfg.broadcast = false;
     else if (a == "--id" && i + 1 < argc) cfg.id = (uint8_t)std::atoi(argv[++i]);
     else if (a == "--name" && i + 1 < argc) cfg.name = argv[++i];
@@ -552,7 +586,10 @@ int main(int argc, char** argv) {
     me.online = true; me.self = true; me.last_seen = sl::now_ms();
   }
 
-  if (!app.udp.open(cfg.udp_port, cfg.peers, cfg.broadcast)) {
+  if (cfg.airgap) {
+    sl::logf("%s[AIR-GAP] Zero-Wi-Fi Airplane Mode active (Acoustic/FM FSK TX+RX only, UDP disabled)%s",
+             SL_CYN, SL_RST);
+  } else if (!app.udp.open(cfg.udp_port, cfg.peers, cfg.broadcast)) {
     sl::logf("%s[WARN] Could not bind UDP port %u (continuing with serial/FM)%s",
              SL_YEL, cfg.udp_port, SL_RST);
   } else {
@@ -584,7 +621,7 @@ int main(int argc, char** argv) {
   std::printf("  UDP Port: %u | Serial Links: %zu | FM TX: %s | FM RX: %s\n",
               cfg.udp_port, app.serials.size(), cfg.fm_tx ? "ON" : "OFF", cfg.fm_rx ? "ON" : "OFF");
   std::printf("%s================================================================%s\n", SL_BLD, SL_RST);
-  if (cfg.role == "hq" || cfg.role == "chat") print_help();
+  if (cfg.role == "hq") print_help();
 
   // Heartbeat + timeout monitor thread
   std::thread hb_th([&] {
@@ -599,7 +636,7 @@ int main(int argc, char** argv) {
           if (!n.self && n.online && (now - n.last_seen) > 6000) {
             n.online = false;
             changed = true;
-            sl::logf("\r%s[HEARTBEAT LOST] %s (ID=%u) disconnected -> Inference Engine rerouting!%s",
+            sl::logf("%s[HEARTBEAT LOST] %s (ID=%u) disconnected -> Inference Engine rerouting!%s",
                      SL_YEL, n.name.c_str(), n.id, SL_RST);
           }
         }
@@ -609,18 +646,17 @@ int main(int argc, char** argv) {
     }
   });
 
-  if (cfg.role != "hq" && cfg.role != "chat") {
+  if (cfg.role != "hq") {
     sl::logf("[%s] Relay Inference Engine running. Press Ctrl+C to stop.", cfg.name.c_str());
     while (app.running) std::this_thread::sleep_for(std::chrono::seconds(1));
   } else {
     std::string line;
     while (app.running) {
-      std::printf("[%s]> ", cfg.name.c_str());
+      std::printf("smartlink-hq> ");
       std::fflush(stdout);
       if (!std::getline(std::cin, line)) break;
       std::string cmd = sl::trim(line);
       if (cmd.empty()) continue;
-      if (!cmd.empty() && cmd[0] == '/') cmd = cmd.substr(1);
       if (cmd == "quit" || cmd == "exit") break;
       else if (cmd == "help") print_help();
       else if (cmd == "status") print_status(app);
@@ -641,6 +677,80 @@ int main(int argc, char** argv) {
         int id = app.eng.find(cmd.substr(5));
         if (id >= 0) { app.eng.nodes[(uint8_t)id].forced_off = false; app.eng.rebuild(false); std::printf("Plugged %s.\n", app.eng.name_of((uint8_t)id).c_str()); }
         else std::printf("Unknown node.\n");
+      } else if (cmd.rfind("jam ", 0) == 0) {
+        int khz = std::atoi(cmd.substr(4).c_str());
+        int ci = carrier_from_khz(khz);
+        if (ci >= 0) {
+          std::lock_guard<std::mutex> g(app.mu);
+          app.eng.jammed.insert(ci);
+          app.eng.rebuild(true);
+          sl::logf("%s[SPECTRUM] Jammed %dkHz -> DSATUR carrier reassignment complete%s", SL_YEL, khz, SL_RST);
+        } else std::printf("Unknown carrier (use 75/84/95/108/120/135).\n");
+      } else if (cmd.rfind("unjam ", 0) == 0) {
+        int khz = std::atoi(cmd.substr(6).c_str());
+        int ci = carrier_from_khz(khz);
+        if (ci >= 0) {
+          std::lock_guard<std::mutex> g(app.mu);
+          app.eng.jammed.erase(ci);
+          app.eng.rebuild(true);
+          sl::logf("%s[SPECTRUM] Unjammed %dkHz -> spectrum nominal%s", SL_GRN, khz, SL_RST);
+        } else std::printf("Unknown carrier.\n");
+      } else if (cmd.rfind("cut ", 0) == 0) {
+        std::istringstream iss(cmd.substr(4));
+        std::string sa, sb;
+        iss >> sa >> sb;
+        std::lock_guard<std::mutex> g(app.mu);
+        int a = app.eng.find(sa), b = app.eng.find(sb);
+        if (a >= 0 && b >= 0) {
+          sl::Edge e = sl::mk((uint8_t)a, (uint8_t)b), chord;
+          auto t0 = std::chrono::steady_clock::now();
+          bool has_o1 = app.eng.instant_bypass(e, chord);
+          auto dt_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count();
+          app.eng.cut.insert(e);
+          if (has_o1) {
+            sl::logf("%s[FAILOVER O(1)] Link %s<->%s cut -> instant bypass chord %s<->%s in %.2f us!%s",
+                     SL_YEL, app.eng.name_of((uint8_t)a).c_str(), app.eng.name_of((uint8_t)b).c_str(),
+                     app.eng.name_of(chord.first).c_str(), app.eng.name_of(chord.second).c_str(),
+                     dt_ns / 1000.0, SL_RST);
+          } else {
+            sl::logf("%s[FAILOVER] Link %s<->%s cut -> bridge edge, invoking E_rec repair%s",
+                     SL_YEL, app.eng.name_of((uint8_t)a).c_str(), app.eng.name_of((uint8_t)b).c_str(), SL_RST);
+          }
+          app.eng.rebuild(true);
+        } else std::printf("Unknown nodes for cut.\n");
+      } else if (cmd.rfind("heal ", 0) == 0) {
+        std::istringstream iss(cmd.substr(5));
+        std::string sa, sb;
+        iss >> sa >> sb;
+        std::lock_guard<std::mutex> g(app.mu);
+        int a = app.eng.find(sa), b = app.eng.find(sb);
+        if (a >= 0 && b >= 0) {
+          app.eng.cut.erase(sl::mk((uint8_t)a, (uint8_t)b));
+          app.eng.rebuild(false);
+          sl::logf("%s[HEAL] Link %s<->%s restored%s", SL_GRN,
+                   app.eng.name_of((uint8_t)a).c_str(), app.eng.name_of((uint8_t)b).c_str(), SL_RST);
+        } else std::printf("Unknown nodes for heal.\n");
+      } else if (cmd == "tamper" || cmd.rfind("tamper ", 0) == 0) {
+        std::string tmsg = cmd.size() > 7 ? sl::trim(cmd.substr(7)) : "MITM INJECTED SOS";
+        uint16_t seq;
+        { std::lock_guard<std::mutex> g(app.mu); seq = app.next_seq++; }
+        uint8_t cidx = pick_unjammed_carrier(app);
+        std::vector<uint8_t> ct(tmsg.begin(), tmsg.end());
+        if (ct.size() > 120) ct.resize(120);
+        sl_crypt(app.cfg.id, seq, ct.data(), (uint8_t)ct.size());
+        uint8_t rt_bytes[2] = {app.cfg.id, cidx};
+        uint8_t frame[SL_MAX_FRAME];
+        uint16_t flen = sl_build(frame, sizeof(frame), SL_T_MSG, 0, seq, app.cfg.id, SL_BROADCAST,
+                                 rt_bytes, 1, ct.data(), (uint8_t)ct.size());
+        flen = sl_append_hop(frame, flen, sizeof(frame), app.cfg.id, cidx);
+        SlView v;
+        if (flen && sl_parse(frame, flen, &v) && v.L > 0) {
+          frame[v.off_payload] ^= 0xFF;  // Flip 1 byte in ciphertext to simulate MITM attack!
+          int ok = sl_verify(frame, &v);
+          sl::logf("%s[TAMPER-TEST] seq=%u | 1-byte ciphertext flip -> HMAC verify=%d | STATUS: ERROR %d%s",
+                   SL_RED, seq, ok, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER, SL_RST);
+          log_xray(frame, flen, v, cidx, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER);
+        }
       } else if (cmd.rfind("send ", 0) == 0) {
         std::istringstream iss(cmd.substr(5));
         std::string first, rest;

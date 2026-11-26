@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Launch SMART-LINK Air-Gapped / Mesh Messenger TUI
+# Examples:
+#   ./chat-tui --airgap                      (Laptop HQ in Airplane Mode — Zero Wi-Fi!)
+#   ./chat-tui --airgap --id 2 --name RPi    (Raspberry Pi in Airplane Mode!)
+#   ./chat-tui                               (Full Mesh HQ with UDP + USB + FM)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [[ ! -x "$ROOT/engine/build/smartlink" ]]; then
+  "$ROOT/smartlink.sh" build
+fi
+exec python3 "$ROOT/tools/superlink_tui.py" "$@"

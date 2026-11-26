@@ -1,0 +1,317 @@
+{
+  "seed42": {
+    "candidates": 35,
+    "tree": 9,
+    "backups": [
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        0,
+        9
+      ]
+    ],
+    "gains": [
+      4,
+      3,
+      2
+    ],
+    "protected": 9
+  },
+  "scaling": [
+    {
+      "n": 10,
+      "k": 3,
+      "naive_ms": 0.07,
+      "celf_dsu_ms": 0.11,
+      "speedup": 0.63,
+      "protected": 9,
+      "tree_edges": 9,
+      "exact_match": true,
+      "o1_bypass_us": 0.168,
+      "dijkstra_us": 10.1
+    },
+    {
+      "n": 50,
+      "k": 12,
+      "naive_ms": 1.93,
+      "celf_dsu_ms": 1.62,
+      "speedup": 1.19,
+      "protected": 49,
+      "tree_edges": 49,
+      "exact_match": true,
+      "o1_bypass_us": 0.138,
+      "dijkstra_us": 37.0
+    },
+    {
+      "n": 100,
+      "k": 32,
+      "naive_ms": 5.39,
+      "celf_dsu_ms": 3.33,
+      "speedup": 1.62,
+      "protected": 99,
+      "tree_edges": 99,
+      "exact_match": true,
+      "o1_bypass_us": 0.138,
+      "dijkstra_us": 83.0
+    },
+    {
+      "n": 300,
+      "k": 32,
+      "naive_ms": 44.56,
+      "celf_dsu_ms": 11.13,
+      "speedup": 4.0,
+      "protected": 293,
+      "tree_edges": 299,
+      "exact_match": true,
+      "o1_bypass_us": 0.18,
+      "dijkstra_us": 279.9
+    },
+    {
+      "n": 1000,
+      "k": 32,
+      "naive_ms": 196.3,
+      "celf_dsu_ms": 33.01,
+      "speedup": 5.95,
+      "protected": 733,
+      "tree_edges": 999,
+      "exact_match": true,
+      "o1_bypass_us": 0.211,
+      "dijkstra_us": 463.7
+    },
+    {
+      "n": 3000,
+      "k": 32,
+      "naive_ms": 740.89,
+      "celf_dsu_ms": 116.72,
+      "speedup": 6.35,
+      "protected": 1687,
+      "tree_edges": 2999,
+      "exact_match": true,
+      "o1_bypass_us": 0.538,
+      "dijkstra_us": 3746.9
+    },
+    {
+      "n": 5000,
+      "k": 32,
+      "naive_ms": 1308.48,
+      "celf_dsu_ms": 203.93,
+      "speedup": 6.42,
+      "protected": 2305,
+      "tree_edges": 4999,
+      "exact_match": true,
+      "o1_bypass_us": 0.15,
+      "dijkstra_us": 0.0
+    }
+  ],
+  "slopes": {
+    "naive": 1.37,
+    "celf_dsu": 1.042
+  },
+  "fiedler": [
+    {
+      "k": 0,
+      "lambda2": 0.04103
+    },
+    {
+      "k": 1,
+      "lambda2": 0.12286
+    },
+    {
+      "k": 2,
+      "lambda2": 0.12708
+    },
+    {
+      "k": 3,
+      "lambda2": 0.13249
+    },
+    {
+      "k": 4,
+      "lambda2": 0.13712
+    },
+    {
+      "k": 5,
+      "lambda2": 0.14885
+    },
+    {
+      "k": 6,
+      "lambda2": 0.14885
+    },
+    {
+      "k": 7,
+      "lambda2": 0.14885
+    },
+    {
+      "k": 8,
+      "lambda2": 0.14885
+    }
+  ],
+  "cycle_reliability": [
+    {
+      "p": 0.0,
+      "L4": 100.0,
+      "L8": 100.0,
+      "L12": 100.0,
+      "L16": 100.0
+    },
+    {
+      "p": 0.02,
+      "L4": 99.77,
+      "L8": 98.97,
+      "L12": 97.69,
+      "L16": 96.01
+    },
+    {
+      "p": 0.05,
+      "L4": 98.6,
+      "L8": 94.28,
+      "L12": 88.16,
+      "L16": 81.08
+    },
+    {
+      "p": 0.08,
+      "L4": 96.56,
+      "L8": 87.02,
+      "L12": 75.13,
+      "L16": 62.99
+    },
+    {
+      "p": 0.1,
+      "L4": 94.77,
+      "L8": 81.31,
+      "L12": 65.9,
+      "L16": 51.47
+    },
+    {
+      "p": 0.15,
+      "L4": 89.05,
+      "L8": 65.72,
+      "L12": 44.35,
+      "L16": 28.39
+    },
+    {
+      "p": 0.2,
+      "L4": 81.92,
+      "L8": 50.33,
+      "L12": 27.49,
+      "L16": 14.07
+    },
+    {
+      "p": 0.25,
+      "L4": 73.83,
+      "L8": 36.71,
+      "L12": 15.84,
+      "L16": 6.35
+    }
+  ],
+  "fec_survival": [
+    {
+      "ber": 0.001,
+      "t0": 59.91,
+      "t1": 90.73,
+      "t2": 98.53,
+      "t4": 99.98,
+      "t8": 100.0
+    },
+    {
+      "ber": 0.002,
+      "t0": 35.88,
+      "t1": 72.95,
+      "t2": 91.81,
+      "t4": 99.65,
+      "t8": 100.0
+    },
+    {
+      "ber": 0.005,
+      "t0": 7.68,
+      "t1": 27.79,
+      "t2": 53.72,
+      "t4": 89.31,
+      "t8": 99.91
+    },
+    {
+      "ber": 0.01,
+      "t0": 0.58,
+      "t1": 3.7,
+      "t2": 11.93,
+      "t4": 44.36,
+      "t8": 94.32
+    },
+    {
+      "ber": 0.015,
+      "t0": 0.04,
+      "t1": 0.4,
+      "t2": 1.85,
+      "t4": 13.26,
+      "t8": 69.69
+    },
+    {
+      "ber": 0.02,
+      "t0": 0.0,
+      "t1": 0.04,
+      "t2": 0.24,
+      "t4": 2.9,
+      "t8": 37.0
+    },
+    {
+      "ber": 0.03,
+      "t0": 0.0,
+      "t1": 0.0,
+      "t2": 0.0,
+      "t4": 0.08,
+      "t8": 4.63
+    }
+  ],
+  "counterexample": {
+    "graph": "Claw tree K_{1,3} (hub=0, leaves={1,2,3})",
+    "A": [],
+    "B": [
+      [
+        1,
+        2
+      ]
+    ],
+    "ell": [
+      2,
+      3
+    ],
+    "gain_on_A": 0,
+    "gain_on_B": 1,
+    "violates_submodularity": true
+  },
+  "spectrum_dsatur": [
+    {
+      "jammed": 0,
+      "total_links": 323,
+      "first_fit_unassigned": 30,
+      "dsatur_kempe_unassigned": 22,
+      "improvement_pct": 26.7
+    },
+    {
+      "jammed": 1,
+      "total_links": 323,
+      "first_fit_unassigned": 36,
+      "dsatur_kempe_unassigned": 25,
+      "improvement_pct": 30.6
+    },
+    {
+      "jammed": 2,
+      "total_links": 323,
+      "first_fit_unassigned": 48,
+      "dsatur_kempe_unassigned": 35,
+      "improvement_pct": 27.1
+    },
+    {
+      "jammed": 3,
+      "total_links": 323,
+      "first_fit_unassigned": 61,
+      "dsatur_kempe_unassigned": 53,
+      "improvement_pct": 13.1
+    }
+  ]
+}

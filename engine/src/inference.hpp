@@ -47,10 +47,12 @@ class Engine {
   int bridges = 0;
   double coverage = 0.0;         // fraction of tree links protected by a backup cycle
   std::set<Edge> erec;           // persistent recovery links (cleared on membership change)
+  std::map<Edge, Edge> bypass;   // O(1) pre-computed bypass chord for each protected tree edge e
 
   bool alive(uint8_t id) const;
   std::vector<std::pair<Edge, double>> candidates() const;  // G0 on live nodes
-  void rebuild(bool keep_recovery = false);                 // MST + greedy backups + carriers
+  void rebuild(bool keep_recovery = false);                 // MST + CELF greedy backups + O(1) bypass + DSATUR carriers
+  bool instant_bypass(Edge cut_edge, Edge& out_chord) const;  // O(1) single-link failover lookup
   bool route(uint8_t src, uint8_t dst, Route& out);         // Dijkstra + on-demand repair
   int carrier_of(uint8_t a, uint8_t b) const;
   std::string name_of(uint8_t id) const;

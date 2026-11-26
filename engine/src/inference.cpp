@@ -88,23 +88,55 @@ void Engine::rebuild(bool keep_recovery) {
     return p;
   };
 
-  // --- Greedy budgeted submodular backup selection: max F(S) = |Cov(S)| (unit weights)
+  // --- CELF Lazy Submodular Greedy backup selection: max F(S) = |Cov(S)| + O(1) bypass[e] cache
   std::set<Edge> covered;
+  bypass.clear();
   std::vector<std::set<Edge>> cyc;
+  cyc.reserve(nontree.size());
   for (auto& e : nontree) cyc.push_back(tree_path(e.first.first, e.first.second));
-  std::vector<bool> used(nontree.size(), false);
-  for (int k = 0; k < budget; k++) {
-    int best = -1; size_t bestg = 0;
-    for (size_t i = 0; i < nontree.size(); i++) {
-      if (used[i]) continue;
+
+  struct CelfItem {
+    size_t gain;
+    size_t idx;
+    int round;
+    bool operator<(const CelfItem& o) const {
+      if (gain != o.gain) return gain < o.gain;
+      return idx > o.idx;  // deterministic tie-break by lower index
+    }
+  };
+  std::priority_queue<CelfItem> pq;
+  for (size_t i = 0; i < nontree.size(); i++) {
+    if (!cyc[i].empty()) pq.push({cyc[i].size(), i, -1});
+  }
+
+  for (int round = 0; round < budget && !pq.empty(); round++) {
+    int best = -1;
+    while (!pq.empty()) {
+      auto top = pq.top();
+      pq.pop();
+      if (top.round == round) {
+        best = (int)top.idx;
+        break;
+      }
       size_t g = 0;
-      for (auto& te : cyc[i]) if (!covered.count(te)) g++;
-      if (g > bestg) { bestg = g; best = (int)i; }
+      for (auto& te : cyc[top.idx])
+        if (!covered.count(te)) g++;
+      if (g == 0) continue;
+      if (pq.empty() || g > pq.top().gain || (g == pq.top().gain && top.idx < pq.top().idx)) {
+        best = (int)top.idx;
+        break;
+      }
+      pq.push({g, top.idx, round});
     }
     if (best < 0) break;
-    used[best] = true;
-    for (auto& te : cyc[best]) covered.insert(te);
-    links.push_back({nontree[best].first.first, nontree[best].first.second, nontree[best].second, 'B', -1});
+    Edge chord = nontree[best].first;
+    for (auto& te : cyc[best]) {
+      if (!covered.count(te)) {
+        covered.insert(te);
+        bypass[te] = chord;  // O(1) pre-computed failover table (Lemma 3.1)
+      }
+    }
+    links.push_back({chord.first, chord.second, nontree[best].second, 'B', -1});
   }
   size_t tree_n = 0;
   for (auto& l : links) if (l.kind == 'T') tree_n++;
@@ -121,7 +153,16 @@ void Engine::rebuild(bool keep_recovery) {
   assign_carriers();
 }
 
-// Conflict graph H_c: links sharing a station conflict. Degree-ordered first-fit, recovery links first.
+bool Engine::instant_bypass(Edge cut_edge, Edge& out_chord) const {
+  auto it = bypass.find(mk(cut_edge.first, cut_edge.second));
+  if (it == bypass.end()) return false;
+  Edge chord = it->second;
+  if (!alive(chord.first) || !alive(chord.second) || cut.count(chord)) return false;
+  out_chord = chord;
+  return true;
+}
+
+// Conflict graph H_c: List-T-DSATUR (MRV: fewest remaining valid carriers first, recovery links prioritized).
 void Engine::assign_carriers() {
   size_t m = links.size();
   std::vector<std::vector<size_t>> conf(m);
@@ -130,24 +171,52 @@ void Engine::assign_carriers() {
       auto& x = links[i]; auto& y = links[j];
       if (x.a == y.a || x.a == y.b || x.b == y.a || x.b == y.b) { conf[i].push_back(j); conf[j].push_back(i); }
     }
-  std::vector<size_t> order(m);
-  for (size_t i = 0; i < m; i++) order[i] = i;
-  std::stable_sort(order.begin(), order.end(), [&](size_t i, size_t j) {
-    bool ri = links[i].kind == 'R', rj = links[j].kind == 'R';
-    if (ri != rj) return ri;
-    return conf[i].size() > conf[j].size();
-  });
   for (auto& l : links) l.cidx = -1;
-  for (size_t i : order) {
+  std::vector<bool> done(m, false);
+
+  auto valid_carriers = [&](size_t idx) {
+    std::vector<int> avail;
     for (int c = 0; c < SL_NUM_CARRIERS; c++) {
       if (jammed.count(c)) continue;
       bool ok = true;
-      for (size_t n : conf[i]) {
+      for (size_t n : conf[idx]) {
         int o = links[n].cidx;
         if (o >= 0 && std::abs((int)SL_CARRIERS_KHZ[c] - (int)SL_CARRIERS_KHZ[o]) < 9) { ok = false; break; }
       }
-      if (ok) { links[i].cidx = c; break; }
+      if (ok) avail.push_back(c);
     }
+    return avail;
+  };
+
+  for (size_t step = 0; step < m; step++) {
+    int pick = -1;
+    bool pick_rec = false;
+    size_t best_rem = 9999;
+    size_t best_deg = 0;
+    std::vector<int> pick_avail;
+
+    for (size_t i = 0; i < m; i++) {
+      if (done[i]) continue;
+      bool is_rec = (links[i].kind == 'R');
+      auto avail = valid_carriers(i);
+      size_t rem = avail.size();
+      size_t deg = conf[i].size();
+      bool better = false;
+      if (pick < 0) better = true;
+      else if (is_rec != pick_rec) better = is_rec;
+      else if (rem != best_rem) better = (rem < best_rem);
+      else if (deg != best_deg) better = (deg > best_deg);
+      if (better) {
+        pick = (int)i;
+        pick_rec = is_rec;
+        best_rem = rem;
+        best_deg = deg;
+        pick_avail = std::move(avail);
+      }
+    }
+    if (pick < 0) break;
+    done[pick] = true;
+    if (!pick_avail.empty()) links[pick].cidx = pick_avail[0];
   }
 }
 
