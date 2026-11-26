@@ -134,6 +134,8 @@ void UdpLink::stop() {
 SerialLink::~SerialLink() { stop(); }
 
 #ifdef _WIN32
+static int64_t g_serial_open_ms = 0;
+
 bool SerialLink::open(const std::string& dev, int baud) {
   dev_ = dev;
   std::string path = dev.rfind("\\\\.\\", 0) == 0 ? dev : "\\\\.\\" + dev;
@@ -161,6 +163,7 @@ bool SerialLink::open(const std::string& dev, int baud) {
   to.WriteTotalTimeoutConstant = 500;
   SetCommTimeouts(h, &to);
   h_ = h;
+  g_serial_open_ms = now_ms();
   return true;
 }
 
@@ -187,10 +190,16 @@ void SerialLink::start(LineHandler hnd) {
 
 void SerialLink::send_line(const std::string& line) {
   if (!h_) return;
+  if (now_ms() - g_serial_open_ms < 2300) return;  // Do not disturb Uno Optiboot during 1.8s DTR reset
   std::lock_guard<std::mutex> g(wmu_);
-  std::string m = line + "\n";
-  DWORD w = 0;
-  WriteFile((HANDLE)h_, m.data(), (DWORD)m.size(), &w, nullptr);
+  std::string m = "\n" + line + "\n";
+  for (size_t i = 0; i < m.size(); i += 16) {
+    size_t chunk = (m.size() - i < 16) ? (m.size() - i) : 16;
+    DWORD w = 0;
+    WriteFile((HANDLE)h_, m.data() + i, (DWORD)chunk, &w, nullptr);
+    FlushFileBuffers((HANDLE)h_);
+    Sleep(6);  // Pace TX so AVR 64-byte RX ring buffer never overflows at 38400 baud
+  }
 }
 
 void SerialLink::stop() {
