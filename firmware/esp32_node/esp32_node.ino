@@ -38,6 +38,7 @@
 #define RXD2_PIN    16
 #define TXD2_PIN    17
 #define TAMPER_PIN  13
+#define SOS_BTN_PIN 0   // Built-in ESP32 BOOT button (no wiring needed!)
 #define BUZZER_PIN  15
 #define LED_PIN     2
 
@@ -46,6 +47,7 @@ static bool udpStarted = false;
 static SlLineDec usbDec, uart2Dec, udpDec;
 static uint16_t mySeq = 1;
 static uint32_t lastHbMs = 0;
+static uint32_t lastSosMs = 0;
 
 struct SeenEntry { uint32_t key; uint32_t ms; };
 static SeenEntry seen[32];
@@ -96,6 +98,38 @@ static void sendHeartbeat() {
     emitLine(f, len);
     delay(40);
     digitalWrite(LED_PIN, LOW);
+  }
+}
+
+static void sendHardwareSos() {
+  const char* sector = (NODE_ID == 1) ? "ADYAR" : ((NODE_ID == 2) ? "T.NAGAR" : ((NODE_ID == 3) ? "VELACHERY" : "FIELD"));
+  char text[64];
+  int mlen = snprintf(text, sizeof(text), "[CRITICAL-MEDICAL] HW SOS %s (%s)", NODE_NAME, sector);
+  if (mlen < 0) return;
+  if (mlen > 60) mlen = 60;
+
+  uint8_t payload[64];
+  memcpy(payload, text, (size_t)mlen);
+  uint16_t seq = mySeq++;
+  sl_crypt(NODE_ID, seq, payload, (uint8_t)mlen);
+
+  uint8_t f[SL_MAX_FRAME];
+  uint16_t len = sl_build(f, sizeof(f), SL_T_MSG, 0, seq, NODE_ID,
+                          SL_BROADCAST, nullptr, 0, payload, (uint8_t)mlen);
+  if (!len) return;
+  len = sl_append_hop(f, len, sizeof(f), NODE_ID, CARRIER_IDX);
+  if (!len) return;
+
+  Serial.printf("[%s HW-SOS] BOOT button pressed -> \"%s\" (seq=%u @ %ukHz)\n",
+                NODE_NAME, text, (unsigned)seq, (unsigned)SL_CARRIERS_KHZ[CARRIER_IDX]);
+  tone(BUZZER_PIN, 2400, 140);
+  // 3-burst synced transmission so HQ + all relays catch it across beacon windows
+  for (int rep = 0; rep < 3; rep++) {
+    emitLine(f, len);
+    digitalWrite(LED_PIN, HIGH);
+    delay(45);
+    digitalWrite(LED_PIN, LOW);
+    if (rep < 2) delay(55);
   }
 }
 
@@ -191,6 +225,7 @@ void setup() {
   Serial.begin(115200);
   Serial2.begin(38400, SERIAL_8N1, RXD2_PIN, TXD2_PIN);
   pinMode(TAMPER_PIN, INPUT_PULLUP);
+  pinMode(SOS_BTN_PIN, INPUT_PULLUP);
   pinMode(BUZZER_PIN, OUTPUT);
   pinMode(LED_PIN, OUTPUT);
 
@@ -245,6 +280,15 @@ void loop() {
       }
     }
   }
+  // Physical Hardware Panic SOS via built-in ESP32 BOOT button (GPIO 0, active LOW)
+  if (digitalRead(SOS_BTN_PIN) == LOW && (millis() - lastSosMs) > 2000) {
+    delay(40);  // debounce
+    if (digitalRead(SOS_BTN_PIN) == LOW) {
+      lastSosMs = millis();
+      sendHardwareSos();
+    }
+  }
+
   if (millis() - lastHbMs >= 1500) {
     lastHbMs = millis();
     sendHeartbeat();

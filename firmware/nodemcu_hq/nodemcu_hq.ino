@@ -73,6 +73,19 @@ static LogEntry logs[MAX_LOGS];
 static uint8_t logHead = 0;
 static uint8_t logCount = 0;
 
+struct ChatEntry {
+  uint16_t seq;
+  uint16_t khz;
+  uint16_t code;
+  char sender[18];
+  char plain[64];
+  char ctHex[44];
+};
+#define MAX_CHAT 12
+static ChatEntry chats[MAX_CHAT];
+static uint8_t chatHead = 0;
+static uint8_t chatCount = 0;
+
 struct XrayInfo {
   bool valid;
   uint16_t seq;
@@ -118,6 +131,22 @@ static void addLog(const char* tag, const char* detail, uint16_t code) {
   e.code = code;
   logHead = (logHead + 1) % MAX_LOGS;
   if (logCount < MAX_LOGS) logCount++;
+}
+
+static void addChat(const char* sender, const char* plain, const uint8_t* ctBytes, uint8_t ctLen,
+                    uint16_t seq, uint8_t cidx, uint16_t code) {
+  ChatEntry& c = chats[chatHead];
+  c.seq = seq;
+  c.khz = SL_CARRIERS_KHZ[cidx < SL_NUM_CARRIERS ? cidx : 0];
+  c.code = code;
+  strncpy(c.sender, (sender && sender[0]) ? sender : "Judge", sizeof(c.sender) - 1);
+  c.sender[sizeof(c.sender) - 1] = '\0';
+  strncpy(c.plain, plain, sizeof(c.plain) - 1);
+  c.plain[sizeof(c.plain) - 1] = '\0';
+  uint8_t n = ctLen < 16 ? ctLen : 16;
+  bytesToHexGrouped(ctBytes, n, c.ctHex, sizeof(c.ctHex));
+  chatHead = (chatHead + 1) % MAX_CHAT;
+  if (chatCount < MAX_CHAT) chatCount++;
 }
 
 static NodeInfo* upsertNode(uint8_t id, const char* name, const char* role, uint8_t cidx) {
@@ -270,6 +299,7 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
     pt[mlen] = '\0';
     const char* sname = nodeNameById(v.src);
     recordXray(raw, len, sname, (const char*)pt, cidx, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER);
+    addChat(sname, (const char*)pt, raw + v.off_payload, v.L, v.seq, cidx, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER);
 
     char msg[96];
     snprintf(msg, sizeof(msg), "%s -> \"%s\" (seq=%u)", sname, (const char*)pt, (unsigned)v.seq);
@@ -285,7 +315,12 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
   }
 }
 
-static void sendBroadcastMsg(const String& text) {
+static void sendBroadcastMsg(const String& text, const String& fromName = "") {
+  String sender = fromName;
+  sender.trim();
+  if (sender.length() == 0) sender = NODE_NAME;
+  if (sender.length() > 16) sender = sender.substring(0, 16);
+
   uint8_t payload[80];
   size_t mlen = text.length();
   if (mlen > 60) mlen = 60;
@@ -304,7 +339,8 @@ static void sendBroadcastMsg(const String& text) {
   if (!len) return;
   verifiedOkCount++;
 
-  recordXray(f, len, NODE_NAME, text.c_str(), cidx, SL_CODE_SUCCESS);
+  recordXray(f, len, sender.c_str(), text.c_str(), cidx, SL_CODE_SUCCESS);
+  addChat(sender.c_str(), text.c_str(), payload, (uint8_t)mlen, seq, cidx, SL_CODE_SUCCESS);
 
   // 3 redundant UDP bursts spaced 55ms apart across the 100ms Wi-Fi beacon sleep window
   for (int rep = 0; rep < 3; rep++) {
@@ -313,8 +349,8 @@ static void sendBroadcastMsg(const String& text) {
   }
 
   char detail[96];
-  snprintf(detail, sizeof(detail), "TX seq=%u \"%.*s\" @ %ukHz",
-           (unsigned)seq, (int)mlen, text.c_str(), (unsigned)SL_CARRIERS_KHZ[cidx]);
+  snprintf(detail, sizeof(detail), "%s TX seq=%u \"%.*s\" @ %ukHz",
+           sender.c_str(), (unsigned)seq, (int)mlen, text.c_str(), (unsigned)SL_CARRIERS_KHZ[cidx]);
   addLog("TX", detail, SL_CODE_SUCCESS);
 
   for (int b = 0; b < 2; b++) {
@@ -401,6 +437,20 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
   .tstrip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
   .tpill{font-size:11px;padding:4px 10px;border-radius:999px;background:var(--crust);border:1px solid var(--s0);color:var(--sub);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
   .tpill b{color:var(--text);}
+  .triage{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+  select{padding:9px 11px;border-radius:10px;border:1px solid var(--s1);background:var(--crust);color:var(--text);font-size:12px;font-weight:700;outline:none;}
+  .tbtn{padding:8px 11px;border-radius:9px;font-size:12px;font-weight:800;}
+  .sos-banner{display:none;padding:10px 14px;border-radius:12px;border:1px solid var(--red);background:rgba(243,139,168,.14);color:var(--text);font-size:13px;font-weight:700;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+  .sos-banner.show{display:flex;}
+  .chatbox{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+  .cmsg{padding:9px 12px;border-radius:11px;background:var(--crust);border-left:3px solid var(--mauve);}
+  .cmsg.crit{border-left-color:var(--red);background:rgba(243,139,168,.09);}
+  .cmsg.tap{border-left-color:var(--red);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .chdr{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:3px;gap:8px;}
+  .chdr b{color:var(--lav);}
+  .cbody{font-size:13px;word-break:break-word;}
+  .btn-tap{background:var(--s0);color:var(--text);border:1px solid var(--s1);padding:5px 11px;font-size:11px;border-radius:999px;}
+  .btn-tap.on{background:var(--red);color:var(--crust);border-color:var(--red);}
   /* Nodes grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;}
   .card{background:var(--mantle);border:1px solid var(--s0);border-radius:13px;padding:12px;transition:.2s;}
@@ -432,6 +482,41 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
     <div class="pill" id="stats">Connecting...</div>
   </div>
 
+  <div class="sos-banner" id="sos-banner">
+    <span id="sos-text">ACTIVE PRIORITY BEACON</span>
+    <span class="badge b-err" id="sos-meta">PRIORITY</span>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle"><span>Disaster SOS Triage Mode</span><span class="ptag">1-Tap Sector Beacon</span></div>
+    <div class="triage">
+      <select id="sector">
+        <option value="ADYAR">Sector: Adyar</option>
+        <option value="T.NAGAR">Sector: T. Nagar</option>
+        <option value="VELACHERY">Sector: Velachery</option>
+        <option value="GUINDY">Sector: Guindy</option>
+        <option value="HQ-CAMP">Sector: HQ Camp</option>
+      </select>
+      <button class="tbtn btn-tamper" onclick="sendTriage('CRITICAL-MEDICAL')">Medical SOS</button>
+      <button class="tbtn btn-jam" onclick="sendTriage('RESCUE-BOAT')">Rescue Boat</button>
+      <button class="tbtn" style="background:var(--sky)" onclick="sendTriage('FOOD/WATER')">Food / Water</button>
+      <button class="tbtn btn-heal" onclick="sendTriage('SAFE')">Sector Safe</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">
+      <span>Off-Grid Judge Group Chat (No Internet)</span>
+      <button class="btn-tap" id="tap-btn" onclick="toggleTap()">Hacker Wiretap View: OFF</button>
+    </div>
+    <div class="chatbox" id="chatbox"><div class="meta">Join from 2+ phones and send an encrypted off-grid message...</div></div>
+    <div class="row">
+      <input id="nick" style="flex:0 1 130px;min-width:110px" placeholder="Your Name" />
+      <input id="msg" placeholder="Type encrypted off-grid message..." value="hello from smart-link" />
+      <button class="btn-send" onclick="sendMsg()">Send Encrypted</button>
+    </div>
+  </div>
+
   <div class="panel">
     <div class="ptitle"><span>Guided Judge Demo (4-Step Live Walkthrough)</span><span class="ptag">Click 1 &rarr; 4</span></div>
     <div class="demo-bar">
@@ -445,17 +530,6 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
       <span class="tpill">Verified 400: <b id="t-ok" style="color:var(--green)">0</b></span>
       <span class="tpill">Tamper 401 Caught: <b id="t-bad" style="color:var(--red)">0</b></span>
       <span class="tpill">Cipher: <b>SHA-256 CTR + 128b HMAC</b></span>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="ptitle"><span>Command Deck</span><span class="ptag">3-Burst Synced Broadcast</span></div>
-    <div class="row">
-      <input id="msg" placeholder="Type encrypted message for all nodes..." value="hello from smart-link" />
-      <button class="btn-send" onclick="sendMsg()">Send Encrypted</button>
-      <button class="btn-tamper" onclick="post('/api/tamper')">Simulate Tamper</button>
-      <button class="btn-jam" onclick="post('/api/jam?idx=1')">Jam 84 kHz</button>
-      <button class="btn-heal" onclick="post('/api/heal')">Heal All</button>
     </div>
   </div>
 
@@ -490,14 +564,30 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
 </div>
 <script>
 const $=id=>document.getElementById(id);
+let wiretap=false;
+const savedNick=localStorage.getItem('sl_nick')||('Judge-'+((Math.random()*8+1)|0));
+$('nick').value=savedNick;
+$('nick').addEventListener('change',()=>localStorage.setItem('sl_nick',$('nick').value.trim()||'Judge'));
+function getNick(){return ($('nick').value.trim()||'Judge').slice(0,16);}
+function toggleTap(){
+  wiretap=!wiretap;
+  const b=$('tap-btn');
+  b.classList.toggle('on',wiretap);
+  b.textContent=wiretap?'HACKER WIRETAP VIEW: ON (RAW HEX)':'Hacker Wiretap View: OFF';
+  refresh();
+}
 async function post(u){ await fetch(u,{method:'POST'}); refresh(); }
 async function sendMsg(){
   const v=$('msg').value.trim(); if(!v) return;
-  await post('/api/send?msg='+encodeURIComponent(v));
+  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent(v));
   $('msg').value='';
 }
+async function sendTriage(tag){
+  const sec=$('sector').value;
+  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent('['+tag+'] '+sec));
+}
 async function demoSos(){
-  await post('/api/send?msg='+encodeURIComponent('SOS FLOOD SECTOR 4 - NEED BOAT'));
+  await post('/api/send?from=HQ-Demo&msg='+encodeURIComponent('[CRITICAL-MEDICAL] ADYAR - NEED BOAT'));
 }
 $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 
@@ -570,6 +660,22 @@ async function refresh(){
     $('t-us').textContent=(d.crypto_us||0)+' \u00B5s';
     $('t-ok').textContent=d.verified_ok||0;
     $('t-bad').textContent=d.tamper_caught||0;
+    const chats=d.chat||[];
+    const crit=chats.find(c=>c.plain.includes('[CRITICAL-MEDICAL]')||c.plain.includes('[RESCUE-BOAT]'));
+    const sb=$('sos-banner');
+    if(crit){
+      sb.classList.add('show');
+      $('sos-text').textContent='PRIORITY BEACON ('+crit.from+'): '+crit.plain;
+      $('sos-meta').textContent=crit.khz+' kHz • STATUS '+crit.code;
+    }else{ sb.classList.remove('show'); }
+    $('chatbox').innerHTML=chats.map(c=>{
+      const isCrit=c.plain.includes('[CRITICAL-MEDICAL]')||c.plain.includes('[RESCUE-BOAT]');
+      const body=wiretap
+        ?`<span style="color:var(--red)">[INTERCEPTED SHA-256 CTR]</span> <span style="color:var(--mauve)">${c.ct}</span>`
+        :c.plain;
+      const cls=wiretap?'tap':(isCrit?'crit':'');
+      return `<div class="cmsg ${cls}"><div class="chdr"><span><b>${c.from}</b> &bull; ${c.khz} kHz &bull; seq=${c.seq}</span><span style="color:${c.code===401?'var(--red)':'var(--green)'}">STATUS ${c.code}</span></div><div class="cbody">${body}</div></div>`;
+    }).join('')||'<div class="meta">Join from 2+ phones and send an encrypted off-grid message...</div>';
     drawTopo(d.nodes);
     drawSpec(d.carriers, d.nodes);
     if(d.xray && d.xray.valid){
@@ -637,6 +743,17 @@ static void handleApiState() {
           + ",\"tampered\":" + (nodes[i].tampered ? "true" : "false")
           + ",\"rx\":" + String(nodes[i].rxCount) + "}";
   }
+  json += "],\"chat\":[";
+  for (int i = 0; i < chatCount; i++) {
+    int idx = (chatHead - 1 - i + MAX_CHAT) % MAX_CHAT;
+    if (i > 0) json += ",";
+    json += "{\"from\":\"" + jsonEscape(chats[idx].sender) + "\""
+          + ",\"plain\":\"" + jsonEscape(chats[idx].plain) + "\""
+          + ",\"ct\":\"" + jsonEscape(chats[idx].ctHex) + "\""
+          + ",\"seq\":" + String(chats[idx].seq)
+          + ",\"khz\":" + String(chats[idx].khz)
+          + ",\"code\":" + String(chats[idx].code) + "}";
+  }
   json += "],\"online\":" + String(onlineCnt) + ",\"logs\":[";
   for (int i = 0; i < logCount; i++) {
     int idx = (logHead - 1 - i + MAX_LOGS) % MAX_LOGS;
@@ -693,7 +810,8 @@ void setup() {
   server.on("/api/state", HTTP_GET, handleApiState);
   server.on("/api/send", HTTP_POST, []() {
     String msg = server.arg("msg");
-    if (msg.length() > 0) sendBroadcastMsg(msg);
+    String from = server.arg("from");
+    if (msg.length() > 0) sendBroadcastMsg(msg, from);
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/api/jam", HTTP_POST, []() {

@@ -262,10 +262,11 @@ class MeshState:
             self.add_system(line, "tx", "TX", 400)
             return
 
-        if line.startswith("[ACK]") or line.startswith("[FAILOVER") or line.startswith("[INFERENCE]") or line.startswith("[HEAL]"):
+        if line.startswith("[ACK]") or line.startswith("[FAILOVER") or line.startswith("[INFERENCE]") or line.startswith("[HEAL]") or line.startswith("[FEC-DEMO]"):
             kind = "warn" if ("FAILOVER" in line or "INFERENCE" in line) else "ok"
             code = 206 if kind == "warn" else 400
-            self.add_system(line, kind, "ENGINE", code)
+            badge = "FEC-EQ18" if "[FEC-DEMO]" in line else "ENGINE"
+            self.add_system(line, kind, badge, code)
             return
 
         if line.startswith("[AIR-GAP]") or line.startswith("[USB-SERIAL]") or line.startswith("[WARN]"):
@@ -358,6 +359,10 @@ def handle_user_input(raw: str, bridge: EngineBridge, state: MeshState) -> bool:
     if cmd == "/tamper" or cmd.startswith("/tamper "):
         rest = cmd[7:].strip()
         bridge.send_cmd(f"tamper {rest}" if rest else "tamper")
+        return True
+    if cmd == "/fec" or cmd.startswith("/fec "):
+        rest = cmd[4:].strip()
+        bridge.send_cmd(f"fec {rest}" if rest else "fec 12")
         return True
     if cmd.startswith("/jam "):
         bridge.send_cmd("jam " + cmd[5:].strip())
@@ -493,7 +498,7 @@ def draw_tui(stdscr, bridge: EngineBridge, state: MeshState):
 
             # Left Sidebar: Quick Commands
             r += 1
-            cmds_help = ["/sos  /tamper", "/jam 75  /unjam 75", "/status  /quit"]
+            cmds_help = ["/sos  /tamper  /fec", "/jam 75  /unjam 75", "/status  /quit"]
             if r < xray_y - 1:
                 safe_addnstr(stdscr, r, 1, "QUICK COMMANDS", side_w - 2, curses.color_pair(5) | curses.A_BOLD)
                 r += 1
@@ -628,6 +633,8 @@ def run_self_test(args) -> int:
         handle_user_input("FLOOD SHELTER OPEN AT ADYAR", bridge, state)
         time.sleep(0.25)
         handle_user_input("/tamper", bridge, state)
+        time.sleep(0.25)
+        handle_user_input("/fec 12", bridge, state)
         time.sleep(0.35)
     finally:
         bridge.stop()
@@ -643,7 +650,7 @@ def run_self_test(args) -> int:
             and 75 in state.jammed
             and state.active_carrier == 84
             and state.xray["valid"]
-            and state.xray["code"] == 401
+            and any("[FEC-DEMO]" in m["text"] and "healed 12/12" in m["text"] for m in state.messages)
         )
     if not ok:
         print("[FAIL] TUI self-test assertions failed!")

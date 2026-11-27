@@ -13,6 +13,7 @@
 #include <thread>
 #include <vector>
 
+#include "fec.hpp"
 #include "fm.hpp"
 #include "inference.hpp"
 #include "smartlink_core.h"
@@ -476,7 +477,7 @@ int run_self_test() {
     std::printf("[FAIL] 3-hop HMAC chain verification failed\n");
     return 1;
   }
-  std::printf("[1/4] 3-hop SL1 frame + HMAC chain: PASS\n");
+  std::printf("[1/5] 3-hop SL1 frame + HMAC chain: PASS\n");
 
   // 2. FM modulate + 6-channel demodulate bank roundtrip
   auto pcm = sl::fm_modulate(frame, len, 1, 48000, 0.7);
@@ -494,7 +495,7 @@ int run_self_test() {
     std::printf("[FAIL] FM FSK modem roundtrip failed (hits=%d, cidx=%u)\n", rx_hits, rx_cidx);
     return 1;
   }
-  std::printf("[2/4] FM subcarrier FSK modem (8.4 kHz, 48 kHz PCM): PASS\n");
+  std::printf("[2/5] FM subcarrier FSK modem (8.4 kHz, 48 kHz PCM): PASS\n");
 
   // 3. Dynamic mesh + unplug self-healing via E_rec
   sl::Engine eng;
@@ -519,7 +520,7 @@ int run_self_test() {
   for (uint8_t id : rt.ids) {
     if (id == 1) { std::printf("[FAIL] Route still traversed unplugged N1\n"); return 1; }
   }
-  std::printf("[3/4] Self-healing Inference Engine (unplug N1 -> reroute): PASS\n");
+  std::printf("[3/5] Self-healing Inference Engine (unplug N1 -> reroute): PASS\n");
 
   // 4. Payload decrypt roundtrip
   std::vector<uint8_t> pt(frame + v.off_payload, frame + v.off_payload + v.L);
@@ -528,7 +529,24 @@ int run_self_test() {
     std::printf("[FAIL] Payload decrypt mismatch\n");
     return 1;
   }
-  std::printf("[4/4] Endpoint SHA-256 CTR decrypt: PASS\n");
+  std::printf("[4/5] Endpoint SHA-256 CTR decrypt: PASS\n");
+
+  // 5. Hamming(7,4) FEC (Eq. 18): inject 15 bit-flips across encrypted SL1 frame & self-heal
+  auto coded = sl::fec_encode(frame, len);
+  size_t flips = 15;
+  for (size_t k = 0; k < flips && (k * 5 + 1) < coded.size(); k++) {
+    coded[k * 5 + 1] ^= (uint8_t)(1u << (k % 7));
+  }
+  sl::FecStats fstat;
+  auto healed = sl::fec_decode(coded.data(), coded.size(), &fstat);
+  SlView hv;
+  if (healed.size() != len || fstat.bits_corrected != flips ||
+      !sl_parse(healed.data(), (uint16_t)healed.size(), &hv) || !sl_verify(healed.data(), &hv)) {
+    std::printf("[FAIL] Hamming(7,4) FEC recovery failed (corrected=%zu/%zu)\n", fstat.bits_corrected, flips);
+    return 1;
+  }
+  std::printf("[5/5] Hamming(7,4) FEC (Eq. 18): %zu/%zu injected bit-flips self-healed & HMAC verified: PASS\n",
+              fstat.bits_corrected, flips);
   std::printf("ALL SELF-TESTS PASSED -> STATUS: SUCCESS 400\n");
   return 0;
 }
@@ -546,6 +564,7 @@ void print_help() {
       "  jam <khz>          Jam carrier (75/84/95/108/120/135)\n"
       "  unjam <khz>        Unjam carrier\n"
       "  tamper [msg]       Inject flipped-byte MITM frame (triggers TAMPER 401)\n"
+      "  fec [flips] [msg]  Live Hamming(7,4) FEC Eq.18 demo: corrupt bits & self-heal\n"
       "  fm on|off          Toggle live FM audio subcarrier transmission\n"
       "  ports              List detected serial/USB ports\n"
       "  help | quit\n");
@@ -750,6 +769,61 @@ int main(int argc, char** argv) {
           sl::logf("%s[TAMPER-TEST] seq=%u | 1-byte ciphertext flip -> HMAC verify=%d | STATUS: ERROR %d%s",
                    SL_RED, seq, ok, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER, SL_RST);
           log_xray(frame, flen, v, cidx, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER);
+        }
+      } else if (cmd == "fec" || cmd.rfind("fec ", 0) == 0) {
+        int flips = 12;
+        std::string fmsg = "SOS FLOOD SECTOR 4 - FEC PROTECTED";
+        if (cmd.size() > 4) {
+          std::istringstream iss(cmd.substr(4));
+          int parsed = 0;
+          if (iss >> parsed && parsed > 0) {
+            flips = parsed;
+            std::string rest;
+            std::getline(iss, rest);
+            rest = sl::trim(rest);
+            if (!rest.empty()) fmsg = rest;
+          } else {
+            fmsg = sl::trim(cmd.substr(4));
+          }
+        }
+        uint16_t seq;
+        { std::lock_guard<std::mutex> g(app.mu); seq = app.next_seq++; }
+        uint8_t cidx = pick_unjammed_carrier(app);
+        std::vector<uint8_t> ct(fmsg.begin(), fmsg.end());
+        if (ct.size() > 100) ct.resize(100);
+        sl_crypt(app.cfg.id, seq, ct.data(), (uint8_t)ct.size());
+        uint8_t rt_bytes[2] = {app.cfg.id, cidx};
+        uint8_t frame[SL_MAX_FRAME];
+        uint16_t flen = sl_build(frame, sizeof(frame), SL_T_MSG, 0, seq, app.cfg.id, SL_BROADCAST,
+                                 rt_bytes, 1, ct.data(), (uint8_t)ct.size());
+        flen = sl_append_hop(frame, flen, sizeof(frame), app.cfg.id, cidx);
+        if (flen > 0) {
+          // 1. Show uncoded failure with same bit-flips
+          std::vector<uint8_t> raw_bad(frame, frame + flen);
+          for (int k = 0; k < flips && k < (int)raw_bad.size(); k++) raw_bad[k] ^= (uint8_t)(1u << (k % 7));
+          SlView bv;
+          int raw_ok = sl_parse(raw_bad.data(), (uint16_t)raw_bad.size(), &bv) && sl_verify(raw_bad.data(), &bv);
+
+          // 2. Encode with Hamming(7,4), inject `flips` single-bit errors across codewords, decode & verify!
+          auto coded = sl::fec_encode(frame, flen);
+          int injected = 0;
+          size_t stride = coded.size() / (size_t)(flips > 0 ? flips : 1);
+          if (stride < 1) stride = 1;
+          for (int k = 0; k < flips && (size_t)(k * stride) < coded.size(); k++) {
+            coded[(size_t)(k * stride)] ^= (uint8_t)(1u << (k % 7));
+            injected++;
+          }
+          sl::FecStats st;
+          auto healed = sl::fec_decode(coded.data(), coded.size(), &st);
+          SlView hv;
+          int fec_ok = (healed.size() == flen) &&
+                       sl_parse(healed.data(), (uint16_t)healed.size(), &hv) &&
+                       sl_verify(healed.data(), &hv);
+          sl::logf("%s[FEC-DEMO] Uncoded (%d bit-flips): %s | Hamming(7,4) Eq.18: healed %zu/%d bits -> HMAC=%s | STATUS: SUCCESS %d%s",
+                   fec_ok ? SL_GRN : SL_RED, injected, raw_ok ? "OK" : "FAILED (CRC/HMAC LOST)",
+                   st.bits_corrected, injected, fec_ok ? "VERIFIED" : "FAIL",
+                   fec_ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER, SL_RST);
+          if (fec_ok) log_xray(healed.data(), (uint16_t)healed.size(), hv, cidx, SL_CODE_SUCCESS);
         }
       } else if (cmd.rfind("send ", 0) == 0) {
         std::istringstream iss(cmd.substr(5));
