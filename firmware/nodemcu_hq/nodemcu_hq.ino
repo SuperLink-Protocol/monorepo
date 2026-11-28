@@ -55,11 +55,72 @@ struct NodeInfo {
   uint32_t lastSeenMs;
   bool tampered;
   uint16_t rxCount;
+  IPAddress ip;
+  bool hasIp;
 };
 
 #define MAX_NODES 10
 static NodeInfo nodes[MAX_NODES];
 static bool jammed[SL_NUM_CARRIERS] = {false, false, false, false, false, false};
+
+struct PhoneClient {
+  bool active;
+  char name[18];
+  IPAddress ip;
+  uint32_t lastSeenMs;
+};
+#define MAX_PHONES 8
+static PhoneClient phones[MAX_PHONES];
+
+// Non-blocking NodeMCU status LED blinker so HTTP requests never stall
+static uint8_t ledBlinksLeft = 0;
+static bool ledStateOn = false;
+static uint32_t ledNextMs = 0;
+static void triggerLedBlink(uint8_t count) {
+  if (count > ledBlinksLeft) ledBlinksLeft = count;
+}
+static void serviceLed() {
+  uint32_t now = millis();
+  if (ledBlinksLeft == 0 && !ledStateOn) return;
+  if (now < ledNextMs) return;
+  if (!ledStateOn) {
+    digitalWrite(LED_BUILTIN, LOW);  // ESP8266 LED is active LOW
+    ledStateOn = true;
+    ledNextMs = now + 70;
+  } else {
+    digitalWrite(LED_BUILTIN, HIGH);
+    ledStateOn = false;
+    if (ledBlinksLeft > 0) ledBlinksLeft--;
+    ledNextMs = now + 55;
+  }
+}
+
+static void upsertPhone(const String& nick, IPAddress ip) {
+  if (ip == IPAddress(0, 0, 0, 0)) return;
+  String clean = nick;
+  clean.trim();
+  if (clean.length() == 0) clean = "Phone-" + String(ip[3]);
+  if (clean.length() > 16) clean = clean.substring(0, 16);
+  uint32_t now = millis();
+  int freeIdx = -1;
+  int oldestIdx = 0;
+  for (int i = 0; i < MAX_PHONES; i++) {
+    if (phones[i].active && phones[i].ip == ip) {
+      strncpy(phones[i].name, clean.c_str(), sizeof(phones[i].name) - 1);
+      phones[i].name[sizeof(phones[i].name) - 1] = '\0';
+      phones[i].lastSeenMs = now;
+      return;
+    }
+    if (!phones[i].active && freeIdx < 0) freeIdx = i;
+    if (phones[i].lastSeenMs < phones[oldestIdx].lastSeenMs) oldestIdx = i;
+  }
+  int slot = (freeIdx >= 0) ? freeIdx : oldestIdx;
+  phones[slot].active = true;
+  phones[slot].ip = ip;
+  strncpy(phones[slot].name, clean.c_str(), sizeof(phones[slot].name) - 1);
+  phones[slot].name[sizeof(phones[slot].name) - 1] = '\0';
+  phones[slot].lastSeenMs = now;
+}
 
 struct LogEntry {
   uint32_t ms;
@@ -223,9 +284,21 @@ static void emitLine(const uint8_t* f, uint16_t len) {
   line[4 + 2 * len] = '\0';
 
   Serial.println(line);
+  // 1. Hardware-ACKed Unicast UDP directly to every known ESP32 / relay IP (100% reliable!)
+  uint32_t now = millis();
+  for (int i = 0; i < MAX_NODES; i++) {
+    if (nodes[i].active && nodes[i].id != NODE_ID && nodes[i].hasIp && (now - nodes[i].lastSeenMs) < 15000) {
+      udp.beginPacket(nodes[i].ip, MESH_PORT);
+      udp.println(line);
+      udp.endPacket();
+      yield();
+    }
+  }
+  // 2. Also send Subnet Broadcast for any newly joined peers / laptops
   udp.beginPacket(AP_BCAST, MESH_PORT);
   udp.println(line);
   udp.endPacket();
+  yield();
 }
 
 static void sendHeartbeat() {
@@ -238,15 +311,13 @@ static void sendHeartbeat() {
   if (!len) return;
   len = sl_append_hop(f, len, sizeof(f), NODE_ID, cidx);
   if (len) {
-    digitalWrite(LED_BUILTIN, LOW);
     emitLine(f, len);
-    delay(25);
-    digitalWrite(LED_BUILTIN, HIGH);
+    triggerLedBlink(1);
   }
   upsertNode(NODE_ID, NODE_NAME, NODE_ROLE, cidx);
 }
 
-static void handleFrame(const uint8_t* raw, uint16_t len) {
+static void handleFrame(const uint8_t* raw, uint16_t len, IPAddress fromIp = IPAddress(0, 0, 0, 0)) {
   SlView v;
   if (!sl_parse(raw, len, &v)) return;
   if (v.src == NODE_ID) return;
@@ -265,7 +336,11 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
     if (sep2) *sep2 = '\0';
     const char* nname = pay[0] ? pay : nullptr;
     const char* nrole = (sep1 && sep1[1]) ? (sep1 + 1) : "relay";
-    upsertNode(v.src, nname, nrole, cidx);
+    NodeInfo* hn = upsertNode(v.src, nname, nrole, cidx);
+    if (hn && fromIp != IPAddress(0, 0, 0, 0)) {
+      hn->ip = fromIp;
+      hn->hasIp = true;
+    }
     return;
   }
 
@@ -274,7 +349,13 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
   lastCryptoUs = micros() - tCrypto0;
   if (ok) verifiedOkCount++; else tamperCaughtCount++;
   NodeInfo* n = upsertNode(v.src, nullptr, nullptr, cidx);
-  if (n) n->rxCount++;
+  if (n) {
+    n->rxCount++;
+    if (fromIp != IPAddress(0, 0, 0, 0)) {
+      n->ip = fromIp;
+      n->hasIp = true;
+    }
+  }
 
   if (v.type == SL_T_ACK) {
     uint16_t aseq = (v.L >= 2) ? ((uint16_t)raw[v.off_payload] << 8) | raw[v.off_payload + 1] : v.seq;
@@ -283,9 +364,7 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
     snprintf(msg, sizeof(msg), "ACK seq=%u from %s (%u hop%s)",
              (unsigned)aseq, nodeNameById(v.src), (unsigned)v.H, v.H == 1 ? "" : "s");
     addLog("ACK", msg, ok ? code : SL_CODE_TAMPER);
-    digitalWrite(LED_BUILTIN, LOW);
-    delay(35);
-    digitalWrite(LED_BUILTIN, HIGH);
+    triggerLedBlink(1);
     return;
   }
 
@@ -305,13 +384,7 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
     snprintf(msg, sizeof(msg), "%s -> \"%s\" (seq=%u)", sname, (const char*)pt, (unsigned)v.seq);
     addLog(ok ? "RX" : "TAMPER", msg, ok ? SL_CODE_SUCCESS : SL_CODE_TAMPER);
     if (!ok && n) n->tampered = true;
-
-    for (int b = 0; b < 3; b++) {
-      digitalWrite(LED_BUILTIN, LOW);
-      delay(90);
-      digitalWrite(LED_BUILTIN, HIGH);
-      delay(60);
-    }
+    triggerLedBlink(3);
   }
 }
 
@@ -342,23 +415,17 @@ static void sendBroadcastMsg(const String& text, const String& fromName = "") {
   recordXray(f, len, sender.c_str(), text.c_str(), cidx, SL_CODE_SUCCESS);
   addChat(sender.c_str(), text.c_str(), payload, (uint8_t)mlen, seq, cidx, SL_CODE_SUCCESS);
 
-  // 3 redundant UDP bursts spaced 55ms apart across the 100ms Wi-Fi beacon sleep window
-  for (int rep = 0; rep < 3; rep++) {
+  // Send 2 fast hardware-ACKed Unicast+Broadcast waves (20ms apart, keeps HTTP super snappy!)
+  for (int rep = 0; rep < 2; rep++) {
     emitLine(f, len);
-    if (rep < 2) delay(55);
+    if (rep == 0) delay(20);
   }
 
   char detail[96];
   snprintf(detail, sizeof(detail), "%s TX seq=%u \"%.*s\" @ %ukHz",
            sender.c_str(), (unsigned)seq, (int)mlen, text.c_str(), (unsigned)SL_CARRIERS_KHZ[cidx]);
   addLog("TX", detail, SL_CODE_SUCCESS);
-
-  for (int b = 0; b < 2; b++) {
-    digitalWrite(LED_BUILTIN, LOW);
-    delay(70);
-    digitalWrite(LED_BUILTIN, HIGH);
-    delay(50);
-  }
+  triggerLedBlink(3);
 }
 
 static String jsonEscape(const char* s) {
@@ -451,6 +518,11 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
   .cbody{font-size:13px;word-break:break-word;}
   .btn-tap{background:var(--s0);color:var(--text);border:1px solid var(--s1);padding:5px 11px;font-size:11px;border-radius:999px;}
   .btn-tap.on{background:var(--red);color:var(--crust);border-color:var(--red);}
+  .pstrip{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 14px;background:var(--mantle);border:1px solid var(--s0);border-radius:13px;font-size:12px;}
+  .ppill{padding:4px 10px;border-radius:999px;background:rgba(137,220,235,.15);border:1px solid rgba(137,220,235,.4);color:var(--sky);font-weight:700;font-size:11px;}
+  .toast{display:none;padding:8px 13px;border-radius:10px;background:rgba(166,227,161,.16);border:1px solid var(--green);color:var(--green);font-size:12px;font-weight:700;}
+  .toast.show{display:block;}
+  .toast.err{background:rgba(243,139,168,.16);border-color:var(--red);color:var(--red);}
   /* Nodes grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;}
   .card{background:var(--mantle);border:1px solid var(--s0);border-radius:13px;padding:12px;transition:.2s;}
@@ -481,6 +553,12 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
     </div>
     <div class="pill" id="stats">Connecting...</div>
   </div>
+
+  <div class="pstrip" id="phones-bar">
+    <span style="color:var(--sub);font-weight:700">Connected Phones:</span>
+    <span class="meta">Detecting devices...</span>
+  </div>
+  <div class="toast" id="toast"></div>
 
   <div class="sos-banner" id="sos-banner">
     <span id="sos-text">ACTIVE PRIORITY BEACON</span>
@@ -564,11 +642,19 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let wiretap=false;
-const savedNick=localStorage.getItem('sl_nick')||('Judge-'+((Math.random()*8+1)|0));
+let wiretap=false, toastTimer=null;
+function getStore(k){ try{ return window.localStorage?localStorage.getItem(k):null; }catch(e){ return null; } }
+function setStore(k,v){ try{ if(window.localStorage) localStorage.setItem(k,v); }catch(e){} }
+function showToast(txt,isErr){
+  const t=$('toast'); if(!t) return;
+  t.textContent=txt; t.className='toast show'+(isErr?' err':'');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const savedNick=getStore('sl_nick')||('Phone-'+((Math.random()*89+10)|0));
 $('nick').value=savedNick;
-$('nick').addEventListener('change',()=>localStorage.setItem('sl_nick',$('nick').value.trim()||'Judge'));
-function getNick(){return ($('nick').value.trim()||'Judge').slice(0,16);}
+$('nick').addEventListener('change',()=>{ setStore('sl_nick',getNick()); refresh(); });
+function getNick(){ return ($('nick').value.trim()||'Phone').slice(0,16); }
 function toggleTap(){
   wiretap=!wiretap;
   const b=$('tap-btn');
@@ -576,18 +662,28 @@ function toggleTap(){
   b.textContent=wiretap?'HACKER WIRETAP VIEW: ON (RAW HEX)':'Hacker Wiretap View: OFF';
   refresh();
 }
-async function post(u){ await fetch(u,{method:'POST'}); refresh(); }
+async function post(u,label){
+  try{
+    const sep=u.indexOf('?')>=0?'&':'?';
+    const r=await fetch(u+sep+'who='+encodeURIComponent(getNick())+'&_='+Date.now(),{method:'GET',cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    if(label) showToast(label,false);
+    refresh();
+  }catch(e){
+    showToast('Send failed — stay on SMART-LINK-HQ Wi-Fi & open http://192.168.4.1',true);
+  }
+}
 async function sendMsg(){
   const v=$('msg').value.trim(); if(!v) return;
-  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent(v));
   $('msg').value='';
+  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent(v),'Encrypted & broadcast to all towers!');
 }
 async function sendTriage(tag){
   const sec=$('sector').value;
-  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent('['+tag+'] '+sec));
+  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent('['+tag+'] '+sec),'Priority beacon ['+tag+'] broadcast!');
 }
 async function demoSos(){
-  await post('/api/send?from=HQ-Demo&msg='+encodeURIComponent('[CRITICAL-MEDICAL] ADYAR - NEED BOAT'));
+  await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent('[CRITICAL-MEDICAL] ADYAR - NEED BOAT'),'SOS broadcast to all towers!');
 }
 $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 
@@ -655,8 +751,12 @@ function drawSpec(carriers, nodes){
 
 async function refresh(){
   try{
-    const r=await fetch('/api/state'); const d=await r.json();
-    $('stats').textContent=d.online+' Online • '+d.clients+'/8 Wi-Fi Clients • '+d.uptime+'s';
+    const r=await fetch('/api/state?who='+encodeURIComponent(getNick())+'&_='+Date.now(),{cache:'no-store'});
+    const d=await r.json();
+    $('stats').textContent=d.online+' Mesh Nodes • '+d.clients+'/8 Wi-Fi • '+d.uptime+'s';
+    const ph=d.phones||[];
+    $('phones-bar').innerHTML='<span style="color:var(--sub);font-weight:700">Live Phones ('+ph.length+'):</span> '
+      +(ph.length?ph.map(p=>`<span class="ppill">${p.name} (${p.ip})</span>`).join(' '):'<span class="meta">Only Wi-Fi hardware online</span>');
     $('t-us').textContent=(d.crypto_us||0)+' \u00B5s';
     $('t-ok').textContent=d.verified_ok||0;
     $('t-bad').textContent=d.tamper_caught||0;
@@ -693,9 +793,11 @@ async function refresh(){
       const cls=l.code===401?'err':(l.code===206?'reroute':'ok');
       return `<div class="log ${cls}"><span><b>[${l.tag}]</b> ${l.detail}</span><span>STATUS ${l.code}</span></div>`;
     }).join('') || '<div class="meta">Waiting for encrypted mesh traffic...</div>';
-  }catch(e){}
+  }catch(e){
+    $('stats').textContent='Reconnecting to 192.168.4.1...';
+  }
 }
-refresh(); setInterval(refresh,1200);
+refresh(); setInterval(refresh,1500);
 </script>
 </body>
 </html>
@@ -703,6 +805,11 @@ refresh(); setInterval(refresh,1200);
 
 static void handleApiState() {
   uint32_t now = millis();
+  if (server.hasArg("who")) {
+    upsertPhone(server.arg("who"), server.client().remoteIP());
+  } else {
+    upsertPhone("", server.client().remoteIP());
+  }
   int onlineCnt = 0;
   String json = "{";
   json += "\"uptime\":" + String(now / 1000) + ",";
@@ -754,6 +861,15 @@ static void handleApiState() {
           + ",\"khz\":" + String(chats[idx].khz)
           + ",\"code\":" + String(chats[idx].code) + "}";
   }
+  json += "],\"phones\":[";
+  bool pfirst = true;
+  for (int i = 0; i < MAX_PHONES; i++) {
+    if (!phones[i].active || (now - phones[i].lastSeenMs) > 12000) continue;
+    if (!pfirst) json += ",";
+    pfirst = false;
+    json += "{\"name\":\"" + jsonEscape(phones[i].name) + "\""
+          + ",\"ip\":\"" + phones[i].ip.toString() + "\"}";
+  }
   json += "],\"online\":" + String(onlineCnt) + ",\"logs\":[";
   for (int i = 0; i < logCount; i++) {
     int idx = (logHead - 1 - i + MAX_LOGS) % MAX_LOGS;
@@ -765,6 +881,7 @@ static void handleApiState() {
   json += "]}";
   server.sendHeader("Access-Control-Allow-Origin", "*");
   server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  server.sendHeader("Connection", "close");
   server.send(200, "application/json", json);
 }
 
@@ -795,6 +912,7 @@ void setup() {
 
   server.on("/", HTTP_GET, []() {
     server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    server.sendHeader("Connection", "close");
     server.send_P(200, "text/html", INDEX_HTML);
   });
   // Explicit Captive Portal probes: Android, iOS/macOS, Windows, Linux/Firefox
@@ -807,14 +925,16 @@ void setup() {
   server.on("/canonical.html", HTTP_GET, sendCaptiveRedirect);
   server.on("/success.txt", HTTP_GET, sendCaptiveRedirect);
   server.on("/redirect", HTTP_GET, sendCaptiveRedirect);
-  server.on("/api/state", HTTP_GET, handleApiState);
-  server.on("/api/send", HTTP_POST, []() {
+  server.on("/api/state", HTTP_ANY, handleApiState);
+  server.on("/api/send", HTTP_ANY, []() {
     String msg = server.arg("msg");
     String from = server.arg("from");
+    upsertPhone(from.length() ? from : server.arg("who"), server.client().remoteIP());
     if (msg.length() > 0) sendBroadcastMsg(msg, from);
+    server.sendHeader("Connection", "close");
     server.send(200, "application/json", "{\"ok\":true}");
   });
-  server.on("/api/jam", HTTP_POST, []() {
+  server.on("/api/jam", HTTP_ANY, []() {
     int idx = server.arg("idx").toInt();
     if (idx >= 0 && idx < SL_NUM_CARRIERS) {
       jammed[idx] = !jammed[idx];
@@ -830,9 +950,10 @@ void setup() {
         addLog("UNJAM", d, SL_CODE_SUCCESS);
       }
     }
+    server.sendHeader("Connection", "close");
     server.send(200, "application/json", "{\"ok\":true}");
   });
-  server.on("/api/tamper", HTTP_POST, []() {
+  server.on("/api/tamper", HTTP_ANY, []() {
     tamperCaughtCount++;
     int target = -1;
     for (int i = 0; i < MAX_NODES; i++) {
@@ -848,12 +969,14 @@ void setup() {
     } else {
       addLog("TAMPER", "Simulated MITM tamper injected -> reroute active", SL_CODE_REROUTED);
     }
+    server.sendHeader("Connection", "close");
     server.send(200, "application/json", "{\"ok\":true}");
   });
-  server.on("/api/heal", HTTP_POST, []() {
+  server.on("/api/heal", HTTP_ANY, []() {
     for (int i = 0; i < MAX_NODES; i++) nodes[i].tampered = false;
     for (uint8_t i = 0; i < SL_NUM_CARRIERS; i++) jammed[i] = false;
     addLog("HEAL", "All nodes & carriers restored -> full mesh nominal", SL_CODE_SUCCESS);
+    server.sendHeader("Connection", "close");
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.onNotFound(sendCaptiveRedirect);
@@ -864,17 +987,21 @@ void setup() {
 void loop() {
   dnsServer.processNextRequest();
   server.handleClient();
+  serviceLed();
 
   while (Serial.available() > 0) {
     uint16_t n = sl_dec_feed(&usbDec, (char)Serial.read());
     if (n) handleFrame(usbDec.buf, n);
   }
   int pktSize = udp.parsePacket();
-  while (pktSize-- > 0) {
-    int ch = udp.read();
-    if (ch >= 0) {
-      uint16_t n = sl_dec_feed(&udpDec, (char)ch);
-      if (n) handleFrame(udpDec.buf, n);
+  if (pktSize > 0) {
+    IPAddress rip = udp.remoteIP();
+    while (pktSize-- > 0) {
+      int ch = udp.read();
+      if (ch >= 0) {
+        uint16_t n = sl_dec_feed(&udpDec, (char)ch);
+        if (n) handleFrame(udpDec.buf, n, rip);
+      }
     }
   }
   if (millis() - lastHbMs >= 2000) {

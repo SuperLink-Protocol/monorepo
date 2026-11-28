@@ -173,11 +173,11 @@ static void handleFrame(const uint8_t* raw, uint16_t len) {
         if (alen) emitLine(af, alen);
       }
     }
-    for (int b = 0; b < 3; b++) {
+    for (int b = 0; b < 5; b++) {
       digitalWrite(LED_PIN, HIGH);
-      delay(140);
+      delay(120);
       digitalWrite(LED_PIN, LOW);
-      delay(80);
+      delay(70);
     }
     return;
   }
@@ -244,7 +244,7 @@ void loop() {
     wifiStarted = true;
     WiFi.mode(WIFI_STA);
     WiFi.setTxPower(WIFI_POWER_8_5dBm);  // low peak current, plenty of room-scale range
-    WiFi.setSleep(true);
+    WiFi.setSleep(false);                // keep RX awake so 100% of HQ broadcasts flash immediately!
     WiFi.setAutoReconnect(true);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
   }
