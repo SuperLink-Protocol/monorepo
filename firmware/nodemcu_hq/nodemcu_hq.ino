@@ -596,7 +596,7 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
   </div>
 
   <div class="panel">
-    <div class="ptitle"><span>Guided Judge Demo (4-Step Live Walkthrough)</span><span class="ptag">Click 1 &rarr; 4</span></div>
+    <div class="ptitle"><span>Guided Judge Demo (4-Step Live Walkthrough)</span><button class="btn-tap" id="storm-btn" onclick="runStormSim()">Auto Storm Sim (Video Mode)</button></div>
     <div class="demo-bar">
       <button class="dbtn" onclick="demoSos()"><span class="dnum" style="background:var(--mauve)">1</span>Broadcast SOS</button>
       <button class="dbtn" onclick="post('/api/jam?idx=2')"><span class="dnum" style="background:var(--peach)">2</span>Jam 95 kHz</button>
@@ -685,6 +685,27 @@ async function sendTriage(tag){
 async function demoSos(){
   await post('/api/send?from='+encodeURIComponent(getNick())+'&msg='+encodeURIComponent('[CRITICAL-MEDICAL] ADYAR - NEED BOAT'),'SOS broadcast to all towers!');
 }
+let stormBusy=false;
+async function runStormSim(){
+  if(stormBusy) return;
+  stormBusy=true;
+  const b=$('storm-btn'); b.classList.add('on');
+  b.textContent='1/4 Flood SOS...';
+  await post('/api/send?from=StormSim&msg='+encodeURIComponent('[CRITICAL-MEDICAL] ADYAR FLOOD SOS'),'Storm Sim 1/4: Flood SOS Broadcast!');
+  setTimeout(async()=>{
+    b.textContent='2/4 Jam 95kHz...';
+    await post('/api/jam?idx=2','Storm Sim 2/4: 95 kHz Jammed -> DSATUR Hop!');
+  },2500);
+  setTimeout(async()=>{
+    b.textContent='3/4 Tamper 401...';
+    await post('/api/tamper','Storm Sim 3/4: MITM Caught (401) -> Bypass Active!');
+  },5000);
+  setTimeout(async()=>{
+    b.textContent='4/4 Healing...';
+    await post('/api/heal','Storm Sim 4/4: Full Mesh Self-Healed (400)!');
+    setTimeout(()=>{ stormBusy=false; b.classList.remove('on'); b.textContent='Auto Storm Sim (Video Mode)'; },900);
+  },7500);
+}
 $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 
 function drawTopo(nodes){
@@ -706,6 +727,7 @@ function drawTopo(nodes){
       svg+=`<circle cx="${mx}" cy="${my}" r="9" fill="#f38ba8"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#11111b">X</text>`;
     } else if(p.online){
       svg+=`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" class="link-ok"/>`;
+      svg+=`<circle r="3.6" fill="#89dceb"><animateMotion dur="1.4s" repeatCount="indefinite" path="M ${cx} ${cy} L ${p.x} ${p.y}"/></circle>`;
     } else {
       svg+=`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#45475a" stroke-dasharray="3 4" stroke-width="1.5"/>`;
     }

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMART-LINK — Seamless Infinite-Canvas Cinema Studio</title>
+<style>
+  :root {
+    --bg:#050506; --panel:#0b0b0d; --border:#24242a;
+    --text:#f4f4f5; --sub:#7c7c88; --accent:#ffffff; --danger:#ef4444;
+  }
+  body.light {
+    --bg:#f2f2f4; --panel:#ffffff; --border:#dcdce0;
+    --text:#09090b; --sub:#6b6b76; --accent:#09090b; --danger:#dc2626;
+  }
+  * { box-sizing:border-box; font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); height:100vh; width:100vw; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; transition:background .35s ease,color .35s ease; }
+
+  /* Floating Hyprland Workspace Pill Island (Top Center ONLY) */
+  .hypr-pill {
+    position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:20;
+    display:flex; align-items:center; gap:7px; padding:8px 14px;
+    background:rgba(12,12,15,0.72); border:1px solid var(--border); border-radius:999px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 28px rgba(0,0,0,0.38);
+    transition:background .35s ease, border-color .35s ease;
+  }
+  body.light .hypr-pill { background:rgba(255,255,255,0.8); box-shadow:0 8px 24px rgba(0,0,0,0.08); }
+  .ws-dot {
+    width:7px; height:7px; border-radius:999px; background:var(--sub); opacity:.42;
+    border:none; padding:0; cursor:pointer;
+    transition:width .34s cubic-bezier(.22,1,.36,1), background .25s ease, opacity .25s ease, transform .2s ease;
+  }
+  .ws-dot:hover { opacity:.95; transform:scale(1.25); }
+  .ws-dot.active { width:26px; background:var(--accent); opacity:1; transform:none; }
+  .ws-tip {
+    position:fixed; top:48px; left:50%; transform:translateX(-50%) translateY(-4px); z-index:21;
+    font-size:11px; font-weight:700; font-family:ui-monospace,monospace; letter-spacing:.5px;
+    padding:4px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--border);
+    color:var(--text); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+  }
+  .ws-tip.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .sep { width:1px; height:11px; background:var(--border); margin:0 3px; }
+  .beats { display:flex; align-items:center; gap:5px; }
+  .bdot { width:4.5px; height:4.5px; border-radius:50%; background:var(--border); transition:transform .25s, background .25s; }
+  .bdot.done { background:var(--sub); }
+  .bdot.cur { background:var(--accent); transform:scale(1.45); }
+  .rec-dot { width:7px; height:7px; border-radius:50%; background:var(--danger); display:none; margin-left:4px; box-shadow:0 0 10px var(--danger); animation:pulse .9s infinite; }
+  .rec-dot.on { display:inline-block; }
+  @keyframes pulse { 50%{opacity:.2;} }
+
+  .stage-wrap { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; padding:18px; }
+  canvas { max-width:100%; max-height:100%; aspect-ratio:16/9; border:1px solid var(--border); border-radius:14px; box-shadow:0 28px 80px rgba(0,0,0,.55); cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="hypr-pill">
+  <div id="tabs" style="display:flex;align-items:center;gap:7px;"></div>
+  <span class="sep"></span>
+  <div class="beats" id="beats"></div>
+  <span class="rec-dot" id="status-dot"></span>
+</div>
+<div class="ws-tip" id="ws-tip"></div>
+
+<div class="stage-wrap">
+  <canvas id="stage" width="1280" height="720"></canvas>
+</div>
+
+<script>
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+const W = 1280, H = 720;
+
+let isLight = false;
+function getPal(light) {
+  if (!light) {
+    return {
+      bg0:'#0e0e11', bg1:'#050506', grid:'rgba(255,255,255,0.032)',
+      card:'#101014', border:'#26262e', fg:'#ffffff', fg2:'#d4d4d8',
+      muted:'#71717a', dim:'#303038', inv:'#050506',
+      alert:'#ef4444', alertSoft:'rgba(239,68,68,0.18)', glow:'rgba(255,255,255,0.45)'
+    };
+  }
+  return {
+    bg0:'#ffffff', bg1:'#f1f1f4', grid:'rgba(0,0,0,0.038)',
+    card:'#ffffff', border:'#d8d8df', fg:'#09090b', fg2:'#27272a',
+    muted:'#71717a', dim:'#c4c4cc', inv:'#ffffff',
+    alert:'#dc2626', alertSoft:'rgba(220,38,38,0.14)', glow:'rgba(0,0,0,0.18)'
+  };
+}
+
+const easeOutQuint = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 5);
+const easeInOutCubic = x => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2; };
+
+// ==================== UNIFIED INFINITE WORLD WAYPOINTS ====================
+// Every chapter lives in ONE seamless 2D universe! The camera pans, zooms in,
+// dives inside a node/packet, and pulls back smoothly — zero abrupt slide cuts!
+const STOPS = [
+  { id:'00', name:'SMART-LINK',        x:   0, y:   0, zoom:1.00, beats:2 },
+  { id:'01', name:'The Loud Room',     x:1650, y:   0, zoom:1.00, beats:3 },
+  { id:'02', name:'Cost of Channels',  x:3300, y:   0, zoom:1.00, beats:2 },
+  { id:'03', name:'Hadwiger-Nelson',   x:3300, y:1050, zoom:1.00, beats:4 },
+  { id:'04', name:'6-Channel DSATUR',  x:1650, y:1050, zoom:1.05, beats:3 },
+  { id:'05', name:'Backup Tree & CELF',x:   0, y:1050, zoom:1.00, beats:3 },
+  { id:'06', name:'0.54µs Instant Cut',x:  40, y:1025, zoom:1.95, beats:3 }, // ZOOMS DEEP INTO THE GRAPH!
+  { id:'07', name:'Mid-Air FEC & 401', x:   0, y:2100, zoom:1.00, beats:3 },
+  { id:'08', name:'Live 6-Board Demo', x:1650, y:2100, zoom:1.00, beats:2 }
+];
+
+let stopIdx = 0, beat = 0;
+let stopBeatState = STOPS.map(() => -1); // tracks revealed beats so visited stations stay alive in world!
+let beatTimes = STOPS.map(() => [performance.now()]);
+stopBeatState[0] = 0;
+
+// Smooth Spring Camera
+const cam = { x: STOPS[0].x, y: STOPS[0].y, zoom: STOPS[0].zoom };
+let camAnim = { active:false, x0:0, y0:0, z0:1, x1:0, y1:0, z1:1, start:0, dur:920 };
+
+// Circular Iris Theme Wipe (ihatfiles.com)
+let wipe = { active:false, oldLight:false, newLight:true, start:0, dur:680, cx:W*0.5, cy:30 };
+
+// Shared Graph Geometry around (0, 1050) for Stops 05 & 06 (so Stop 06 literally ZOOMS into Stop 05!)
+const GPTS = [
+  [-360,  55], [-245, -120], [-95, -170], [-120, -5], [15, 120],
+  [125, -130], [215,   70],  [315, -80],  [405,  85], [-275, 170]
+];
+const GMST = [[0,1],[1,2],[1,3],[3,4],[2,5],[4,6],[5,7],[6,8],[0,9]];
+const GCHORDS = [
+  {u:3, v:5, covers:[1,2,3,4]},
+  {u:6, v:7, covers:[4,5,6]},
+  {u:9, v:4, covers:[0,2,3,8]},
+  {u:8, v:7, covers:[7]}
+];
+
+function tBeat(sIdx, b) {
+  if (stopBeatState[sIdx] < b) return -1;
+  return Math.max(0, (performance.now() - (beatTimes[sIdx][b] ?? beatTimes[sIdx][0])) / 1000);
+}
+
+function line(c, x1, y1, x2, y2, col, w, dash=null, prog=1, glow=false) {
+  if (prog <= 0.001) return;
+  const px = x1 + (x2 - x1) * prog, py = y1 + (y2 - y1) * prog;
+  c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round';
+  if (glow) { c.shadowColor = col; c.shadowBlur = 12; }
+  if (dash) c.setLineDash(dash);
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(px, py); c.stroke();
+  c.restore();
+}
+
+function node(c, P, x, y, col, r=13, glow=false, lbl=null, above=false) {
+  c.save();
+  if (glow) { c.shadowColor = col; c.shadowBlur = 15; }
+  c.fillStyle = P.bg0; c.strokeStyle = col; c.lineWidth = 2.5;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill(); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(3, r*0.26), 0, Math.PI*2); c.fill();
+  c.restore();
+  if (lbl) {
+    c.fillStyle = P.muted; c.font = '700 12px ui-monospace,monospace'; c.textAlign = 'center';
+    c.fillText(lbl, x, above ? (y - r - 12) : (y + r + 20));
+    c.textAlign = 'left';
+  }
+}
+
+function label(c, P, txt, x, y, size=24, alpha=1, col=null, mono=false) {
+  if (alpha <= 0.01) return;
+  c.save(); c.globalAlpha = Math.max(0, Math.min(1, alpha));
+  c.fillStyle = col || P.fg;
+  c.font = `${mono ? '700' : '800'} ${size}px ${mono ? 'ui-monospace,monospace' : 'Inter,system-ui,sans-serif'}`;
+  c.textAlign = 'center';
+  c.fillText(txt, x, y);
+  c.restore();
+}
+
+// ==================== DRAW THE ENTIRE CONTINUOUS UNIVERSE ====================
+function renderWorld(c, light, now) {
+  const P = getPal(light);
+  const g = c.createRadialGradient(W/2, H/2, 80, W/2, H/2, 860);
+  g.addColorStop(0, P.bg0); g.addColorStop(1, P.bg1);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  // Subtle parallax world grid that moves & scales smoothly WITH the camera!
+  c.save();
+  c.translate(W/2, H/2);
+  c.scale(cam.zoom, cam.zoom);
+  c.translate(-cam.x, -cam.y);
+
+  const step = 60;
+  const viewW = (W / cam.zoom) * 0.65, viewH = (H / cam.zoom) * 0.65;
+  const gx0 = Math.floor((cam.x - viewW) / step) * step;
+  const gx1 = Math.ceil((cam.x + viewW) / step) * step;
+  const gy0 = Math.floor((cam.y - viewH) / step) * step;
+  const gy1 = Math.ceil((cam.y + viewH) / step) * step;
+  c.strokeStyle = P.grid; c.lineWidth = 1 / cam.zoom;
+  for (let gx = gx0; gx <= gx1; gx += step) { c.beginPath(); c.moveTo(gx, gy0); c.lineTo(gx, gy1); c.stroke(); }
+  for (let gy = gy0; gy <= gy1; gy += step) { c.beginPath(); c.moveTo(gx0, gy); c.lineTo(gx1, gy); c.stroke(); }
+
+  // Subtle continuous architectural guide track connecting every chapter in the world!
+  const track = [[0,0],[1650,0],[3300,0],[3300,1050],[1650,1050],[0,1050],[0,2100],[1650,2100]];
+  c.save(); c.strokeStyle = P.border; c.lineWidth = 1.5; c.setLineDash([6, 12]);
+  c.beginPath();
+  track.forEach(([tx, ty], i) => i === 0 ? c.moveTo(tx, ty) : c.lineTo(tx, ty));
+  c.stroke(); c.restore();
+
+  // ---- STATION 00: TITLE (0, 0) ----
+  {
+    const t0 = Math.max(0, tBeat(0, 0));
+    const pulse = (now * 0.045) % 140;
+    c.strokeStyle = light ? `rgba(0,0,0,${Math.max(0, 0.22 - pulse/640)})` : `rgba(255,255,255,${Math.max(0, 0.28 - pulse/500)})`;
+    c.lineWidth = 1.5; c.beginPath(); c.arc(0, -50, 18 + pulse, 0, Math.PI*2); c.stroke();
+    node(c, P, 0, -50, P.fg, 16 * easeOutQuint(t0 / 1.1), true);
+    if (stopBeatState[0] >= 1) {
+      const a1 = easeOutQuint(tBeat(0, 1) / 1.0);
+      label(c, P, 'SMART-LINK', 0, 62 - (1-a1)*12, 76, a1);
+      label(c, P, 'RESOURCE-CONSTRAINED NETWORK RESILIENCE', 0, 102, 15, a1, P.muted, true);
+    }
+  }
+
+  // ---- STATION 01: THE LOUD ROOM — SPECTRUM CONGESTION (1650, 0) ----
+  {
+    const cx = 1650, cy = 0;
+    const b = stopBeatState[1];
+    const t0 = now / 1000;
+    // Room frame
+    c.strokeStyle = b >= 2 ? P.alert : P.border; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(cx - 420, cy - 190, 840, 340, 14); c.stroke();
+
+    const waveCount = b < 0 ? 2 : (b === 0 ? 2 : (b === 1 ? 14 : 34));
+    for (let w = 0; w < waveCount; w++) {
+      const phase = w * 1.7 + t0 * (2.6 + (w % 5) * 0.65);
+      const amp = b >= 2 ? (40 + (w % 4) * 26) : (b === 1 ? (28 + (w % 3) * 18) : 34);
+      const freq = 0.012 + (w % 6) * 0.0045;
+      const yOff = cy - 20 + ((w % 7) - 3) * (b === 0 ? 28 : 16);
+      c.strokeStyle = b >= 2 ? (w % 3 === 0 ? P.alert : P.fg2) : (w < 2 ? P.fg : P.muted);
+      c.globalAlpha = b >= 2 ? 0.42 : (b === 1 ? 0.55 : 0.9);
+      c.lineWidth = b === 0 ? 2.8 : 1.4;
+      c.beginPath();
+      for (let dx = -390; dx <= 390; dx += 8) {
+        const y = yOff + Math.sin(dx * freq + phase) * amp * Math.cos(dx * 0.004);
+        if (dx === -390) c.moveTo(cx + dx, y); else c.lineTo(cx + dx, y);
+      }
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    if (b === 0) label(c, P, '2 Voices in One Room.', cx, cy + 218, 24, easeOutQuint(tBeat(1,0)/0.8));
+    if (b === 1) label(c, P, '50 Voices Colliding.', cx, cy + 218, 24, easeOutQuint(tBeat(1,1)/0.7));
+    if (b >= 2) {
+      label(c, P, 'Spectrum Congestion.', cx, cy + 214, 30, easeOutQuint(tBeat(1,2)/0.6), P.alert);
+      label(c, P, 'LAKHS OF USERS ON ONE FREQUENCY  •  LAG  •  STATIC  •  DROPS', cx, cy + 248, 13, 1, P.muted, true);
+    }
+  }
+
+  // ---- STATION 02: SEPARATE CHANNELS & COST WALL (3300, 0) ----
+  {
+    const cx = 3300, cy = 0;
+    const b = stopBeatState[2];
+    const t0 = now / 1000;
+    const lanes = ['CALLING', 'STREAMING', 'EMERGENCY', 'DATA'];
+    lanes.forEach((ln, i) => {
+      const y = cy - 150 + i * 95;
+      c.strokeStyle = P.border; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(cx - 390, y - 32, 780, 64, 10); c.stroke();
+      c.fillStyle = P.muted; c.font = '700 11px ui-monospace,monospace'; c.textAlign = 'left';
+      c.fillText('CH ' + (i + 1) + '  ' + ln, cx - 372, y + 4);
+      // Smooth clean non-overlapping wave inside each channel!
+      c.strokeStyle = P.fg; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let dx = -210; dx <= 360; dx += 8) {
+        const wy = y + Math.sin(dx * (0.02 + i * 0.008) - t0 * 3.5) * 14;
+        if (dx === -210) c.moveTo(cx + dx, wy); else c.lineTo(cx + dx, wy);
+      }
+      c.stroke();
+    });
+    if (b === 0) label(c, P, 'Separate Channels = Zero Overlap.', cx, cy + 225, 24, easeOutQuint(tBeat(2,0)/0.8));
+    if (b >= 1) {
+      const a1 = easeOutQuint(tBeat(2,1)/0.7);
+      label(c, P, '₹ Thousands of Crores.', cx, cy + 222, 34, a1, P.alert);
+      label(c, P, 'WE MUST OPTIMIZE WHAT WE ALREADY HAVE', cx, cy + 256, 13, a1, P.muted, true);
+    }
+  }
+
+  // ---- STATION 03: TILTED INFINITE HADWIGER-NELSON PLANE -> SMOOTH UNTILT -> 7-COLOR HEX FILL! ----
+  {
+    const cx = 3300, cy = 1050;
+    const b = stopBeatState[3];
+    // Smoothly untilt from 3D perspective (tilt=1) to flat top-down 2D plane (tilt=0) on Beat 1!
+    const untiltProg = b >= 1 ? easeInOutCubic(tBeat(3, 1) / 1.15) : 0;
+    const tilt = 1.0 - untiltProg; // 1 = tilted infinite horizon, 0 = crisp flat 2D plane!
+    const drift = ((now * 0.015) % 1) * tilt; // stops scrolling smoothly as plane levels flat!
+
+    // Unified 3D-to-2D smooth tilt projector for any plane point (u, v) in unit coordinates!
+    // Scale: 1 mathematical unit (d = 1) = 135 px when flat!
+    const UNIT_PX = 135;
+    const projHN = (u, v) => {
+      // Flat 2D coords centered slightly above caption
+      const fx = cx + u * UNIT_PX;
+      const fy = (cy - 28) + v * UNIT_PX;
+      if (tilt <= 0.001) return [fx, fy, 1.0];
+      // Tilted 3D perspective coords (receding toward horizon as v goes negative)
+      const depth = Math.max(0.55, 3.6 - v * 0.85);
+      const sc = 3.2 / depth;
+      const tx = cx + u * UNIT_PX * sc * 0.72;
+      const ty = (cy - 175) + (155 / depth) * 2.15;
+      return [
+        fx + (tx - fx) * tilt,
+        fy + (ty - fy) * tilt,
+        1.0 + (sc * 0.72 - 1.0) * tilt
+      ];
+    };
+
+    // 1. Infinite grid lines (smoothly morph from tilted perspective -> flat 2D grid!)
+    c.save();
+    for (let u = -7; u <= 7; u++) {
+      const p0 = projHN(u, 2.6), p1 = projHN(u, -8.0);
+      c.strokeStyle = P.dim;
+      c.globalAlpha = Math.max(0.05, (0.38 - Math.abs(u)*0.04) * (0.35 + 0.65 * tilt));
+      c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.stroke();
+    }
+    for (let v = -8; v <= 3; v++) {
+      const vv = v + drift;
+      const p0 = projHN(-7, vv), p1 = projHN(7, vv);
+      c.strokeStyle = P.dim;
+      c.globalAlpha = Math.max(0.03, (0.42 - Math.max(0, -vv)*0.04) * (0.35 + 0.65 * tilt));
+      c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.stroke();
+    }
+    c.restore();
+
+    // Horizon line fades out cleanly as plane untilts!
+    if (tilt > 0.02) {
+      c.save(); c.globalAlpha = tilt * 0.7;
+      line(c, cx - 540, cy - 175, cx + 540, cy - 175, P.border, 1.2);
+      c.restore();
+    }
+
+    // 2. Beat 2+: True Eisenstein 7-Coloring of the Plane: c = ((q + 3*r) % 7 + 7) % 7!
+    // Circumradius R = 0.435 units -> hex diameter 0.87 < 1.0, min same-color gap = 1.12 > 1.0!
+    // Tasteful editorial palette for the 7 Hadwiger-Nelson colors:
+    const HN_COLS = light
+      ? ['#2563eb','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#db2777']
+      : ['#60a5fa','#34d399','#fbbf24','#f87171','#c084fc','#22d3ee','#f472b6'];
+    const FREQS_6 = ['75k','84k','95k','108k','120k','135k','75k'];
+
+    if (b >= 2) {
+      const tFill = tBeat(3, 2);
+      const isFreqMode = (b >= 3);
+      const fBlend = isFreqMode ? easeOutQuint(tBeat(3, 3) / 0.85) : 0;
+      const R = 0.435; // mathematical unit radius (diameter = 0.87 < 1.0)
+      const s3 = Math.sqrt(3);
+
+      for (let q = -4; q <= 4; q++) {
+        for (let r = -3; r <= 3; r++) {
+          // Axial hex center in mathematical units (distance between neighbors = sqrt(3)*R)
+          const hu = s3 * R * (q + r * 0.5);
+          const hv = 1.5 * R * r;
+          if (Math.abs(hu) > 3.55 || Math.abs(hv) > 1.65) continue;
+
+          const distFromOrigin = Math.hypot(hu, hv);
+          const appear = easeOutQuint((tFill - distFromOrigin * 0.24) / 0.42);
+          if (appear <= 0.01) continue;
+
+          const colIdx = ((q + 3 * r) % 7 + 7) % 7;
+          const hexCol = HN_COLS[colIdx];
+          const [hx, hy] = projHN(hu, hv);
+
+          // Draw scaled hexagon tile filling outward from center!
+          c.save();
+          c.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const ang = (Math.PI / 180) * (60 * k - 30);
+            const [vx, vy] = projHN(hu + R * 0.94 * appear * Math.cos(ang), hv + R * 0.94 * appear * Math.sin(ang));
+            if (k === 0) c.moveTo(vx, vy); else c.lineTo(vx, vy);
+          }
+          c.closePath();
+          c.fillStyle = isFreqMode ? P.card : hexCol;
+          c.globalAlpha = isFreqMode ? (0.45 * appear) : ((light ? 0.24 : 0.22) * appear);
+          c.fill();
+          c.strokeStyle = isFreqMode ? P.border : hexCol;
+          c.globalAlpha = (isFreqMode ? 0.65 : 0.85) * appear;
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          // Point dot in center of each tile (morphs into frequency label on Beat 3!)
+          c.globalAlpha = appear;
+          if (isFreqMode) {
+            c.fillStyle = P.fg;
+            c.font = '700 12px ui-monospace,monospace';
+            c.textAlign = 'center';
+            c.fillText(FREQS_6[colIdx], hx, hy + 4);
+          } else {
+            c.fillStyle = hexCol;
+            c.beginPath(); c.arc(hx, hy, 4.5 * appear, 0, Math.PI * 2); c.fill();
+          }
+          c.restore();
+        }
+      }
+    }
+
+    // 3. Beat 1 & Beat 2: Live Unit-Distance Caliper Stick (EXACTLY d = 1.00 unit long!)
+    // On Beat 1: drops in cleanly on the flat plane; on Beat 2: slowly orbits 360° around origin
+    // visually proving its two ends ALWAYS land on TWO DIFFERENT COLOURS!
+    if (b >= 1 && b <= 2) {
+      const a1 = easeOutQuint((tBeat(3, 1) - 0.55) / 0.6);
+      if (a1 > 0.01) {
+        const ang = (b >= 2) ? (tBeat(3, 2) * 0.55) : 0;
+        const [ox, oy] = projHN(0, 0);
+        const [ex, ey] = projHN(Math.cos(ang), Math.sin(ang));
+        c.save(); c.globalAlpha = a1;
+        // Faint d=1 radius reference circle
+        c.strokeStyle = P.muted; c.lineWidth = 1.2; c.setLineDash([5, 6]);
+        c.beginPath(); c.arc(ox, oy, UNIT_PX, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+        // Crisp spinning d = 1 measurement bar
+        line(c, ox, oy, ex, ey, P.fg, 3.2, null, 1, true);
+        node(c, P, ox, oy, P.fg, 9, true);
+        node(c, P, ex, ey, P.fg, 9, true);
+        label(c, P, 'd = 1', (ox + ex)/2, (oy + ey)/2 - 14, 14, a1, P.fg, true);
+        c.restore();
+      }
+    }
+
+    if (b <= 0) {
+      label(c, P, 'The Hadwiger–Nelson Problem', cx, cy + 225, 28, easeOutQuint(Math.max(0, tBeat(3,0))/0.9));
+      label(c, P, 'AN INFINITE PLANE  •  76-YEAR-OLD OPEN PROBLEM (1950)', cx, cy + 258, 13, 1, P.muted, true);
+    } else if (b === 1) {
+      label(c, P, 'No Two Points at Distance 1 Share a Colour.', cx, cy + 228, 25, easeOutQuint((tBeat(3,1)-0.4)/0.7));
+    } else if (b === 2) {
+      label(c, P, 'Proven Bound: 5 to 7 Colours.', cx, cy + 224, 30, easeOutQuint(tBeat(3,2)/0.7));
+      label(c, P, 'WATCH THE d = 1 BAR — ITS TWO ENDS NEVER TOUCH THE SAME COLOUR', cx, cy + 258, 12.5, 1, P.muted, true);
+    } else {
+      label(c, P, 'Colours  →  6 SMART-LINK Radio Frequencies', cx, cy + 224, 28, easeOutQuint(tBeat(3,3)/0.7));
+      label(c, P, '75  •  84  •  95  •  108  •  120  •  135 kHz', cx, cy + 258, 14, 1, P.muted, true);
+    }
+  }
+
+  // ---- STATION 04: UNEVEN CELL TOWERS + LIST-T-DSATUR (1650, 1050) ----
+  {
+    const cx = 1650, cy = 1050;
+    const b = stopBeatState[4];
+    const t0 = now / 1000;
+    const freqs = [75, 84, 95, 108, 120, 135];
+    const jammed = b >= 1, hopped = b >= 2;
+
+    freqs.forEach((f, i) => {
+      const isJam = jammed && i === 2, isHop = hopped && i === 3;
+      const x = cx - 350 + i * 126;
+      const h = isJam ? 240 : (isHop ? 235 : (130 + Math.sin(t0 * 3 + i * 1.1) * 24));
+      c.save();
+      c.fillStyle = isJam ? P.alert : (isHop ? P.fg : P.dim);
+      if (isJam || isHop) { c.shadowColor = c.fillStyle; c.shadowBlur = 16; }
+      c.beginPath(); c.roundRect(x, cy + 125 - h, 64, h, 8); c.fill();
+      c.restore();
+      c.fillStyle = P.fg; c.font = '700 14px ui-monospace,monospace'; c.textAlign = 'center';
+      c.fillText(f + 'k', x + 32, cy + 154);
+    });
+
+    if (b <= 0) label(c, P, 'List-T-DSATUR + Kempe Recoloring', cx, cy + 218, 26, easeOutQuint(Math.max(0, tBeat(4,0))/0.8));
+    if (b === 1) label(c, P, '95 kHz Jammed — Interference Detected.', cx, cy + 218, 24, easeOutQuint(tBeat(4,1)/0.6), P.alert);
+    if (b >= 2) {
+      label(c, P, '6 Clean Channels  •  −30.6% Dropped Links', cx, cy + 214, 28, easeOutQuint(tBeat(4,2)/0.7));
+      label(c, P, 'DYNAMIC SPECTRUM HOPPING WITHOUT BUYING EXTRA BANDWIDTH', cx, cy + 248, 13, 1, P.muted, true);
+    }
+  }
+
+  // ---- STATIONS 05 & 06 (SHARED WORLD GRAPH AT 0, 1050 — STOP 06 ZOOMS RIGHT IN!) ----
+  {
+    const cx = 0, cy = 1050;
+    const b5 = stopBeatState[5], b6 = stopBeatState[6];
+    const chordsShown = b5 >= 1 ? 4 : 0;
+    const prot = new Set();
+    for (let k = 0; k < chordsShown; k++) GCHORDS[k].covers.forEach(e => prot.add(e));
+
+    const cutActive = (stopIdx === 6 && b6 >= 1) || (b6 >= 1);
+    const bypassActive = (stopIdx === 6 && b6 >= 2) || (b6 >= 2);
+    const cutEdge = 2; // Edge between node 1 (-245,-120) & node 3 (-120,-5)
+
+    GMST.forEach(([u,v], i) => {
+      const x1 = cx + GPTS[u][0], y1 = cy + GPTS[u][1];
+      const x2 = cx + GPTS[v][0], y2 = cy + GPTS[v][1];
+      if (cutActive && i === cutEdge) {
+        line(c, x1, y1, x2, y2, P.alertSoft, 2.2, [6,6]);
+        const mx = (x1+x2)/2, my = (y1+y2)/2;
+        c.fillStyle = P.alert; c.beginPath(); c.arc(mx, my, 13, 0, Math.PI*2); c.fill();
+        c.fillStyle = '#fff'; c.font = '900 13px sans-serif'; c.textAlign = 'center'; c.fillText('✕', mx, my + 5);
+      } else {
+        const col = prot.has(i) ? P.fg : P.alert;
+        line(c, x1, y1, x2, y2, col, prot.has(i) ? 3.0 : 2.2);
+      }
+    });
+
+    for (let k = 0; k < chordsShown; k++) {
+      const ch = GCHORDS[k];
+      const prog = easeOutQuint(tBeat(5, 1) / 1.1);
+      const isByp = bypassActive && ch.covers.includes(cutEdge);
+      line(c, cx + GPTS[ch.u][0], cy + GPTS[ch.u][1], cx + GPTS[ch.v][0], cy + GPTS[ch.v][1],
+           isByp ? P.fg : P.muted, isByp ? 4.4 : 2.2, [8,6], prog, isByp);
+    }
+
+    // Live gliding packet
+    const route = bypassActive ? [0,1,2,5,3,4,6] : [0,1,3,4,6];
+    const seg = ((now / 1000) * 1.2) % (route.length - 1), si = Math.floor(seg), sf = seg - si;
+    const px = cx + GPTS[route[si]][0] + (GPTS[route[si+1]][0] - GPTS[route[si]][0]) * sf;
+    const py = cy + GPTS[route[si]][1] + (GPTS[route[si+1]][1] - GPTS[route[si]][1]) * sf;
+    c.save(); c.fillStyle = P.fg; c.shadowColor = P.glow; c.shadowBlur = 18;
+    c.beginPath(); c.arc(px, py, 8.5, 0, Math.PI*2); c.fill(); c.restore();
+
+    GPTS.forEach(([gx, gy]) => node(c, P, cx + gx, cy + gy, P.fg, 12));
+
+    // Contextual callout depending on whether camera is wide (Stop 05) or zoomed in (Stop 06)!
+    if (stopIdx <= 5) {
+      if (b5 <= 0) label(c, P, 'Low-Cost Backup Tree  •  Weak Bridges Exposed', cx, cy + 245, 24, easeOutQuint(Math.max(0, tBeat(5,0))/0.8), P.alert);
+      else if (b5 === 1) label(c, P, 'CELF Lazy Optimizer: 100% Protected', cx, cy + 245, 26, easeOutQuint(tBeat(5,1)/0.7));
+      else {
+        label(c, P, '6.42× Faster   •   3.6× Stronger Signal Connectivity', cx, cy + 240, 28, easeOutQuint(tBeat(5,2)/0.7));
+        label(c, P, 'NEARLY LINEAR O(n^1.04)  •  FIEDLER λ₂(L) PROVEN', cx, cy + 272, 13, 1, P.muted, true);
+      }
+    } else if (stopIdx === 6) {
+      // Positioned cleanly for the zoomed-in 1.95x camera at (40, 1025)!
+      if (b6 === 0) label(c, P, 'Live Traffic Flowing', 40, 1170, 16, easeOutQuint(tBeat(6,0)/0.6));
+      else if (b6 === 1) label(c, P, 'Tower Link Disconnected!', 40, 1170, 17, easeOutQuint(tBeat(6,1)/0.5), P.alert);
+      else {
+        label(c, P, '0.54 µs Instant Bypass', 40, 1166, 20, easeOutQuint(tBeat(6,2)/0.6));
+        label(c, P, 'NEARLY 7,000× FASTER THAN DIJKSTRA', 40, 1188, 9.5, 1, P.muted, true);
+      }
+    }
+  }
+
+  // ---- STATION 07: MID-AIR FEC & CRYPTO TAMPER 401 (0, 2100) ----
+  {
+    const cx = 0, cy = 2100;
+    const b = stopBeatState[7];
+    const healedN = b >= 1 ? Math.min(4, Math.floor(tBeat(7,1) * 4) + 1) : 0;
+    const bads = [2, 6, 10, 13];
+
+    // Upper row: Hamming(7,4) Mid-Air Bit Healing
+    for (let i = 0; i < 16; i++) {
+      const bx = cx - 480 + i * 60, by = cy - 165;
+      const ep = bads.indexOf(i);
+      const isRed = ep >= 0 && (b === 0 || ep >= healedN);
+      const isFix = b >= 1 && ep >= 0 && ep < healedN;
+      c.fillStyle = isRed ? P.alertSoft : (isFix ? P.fg : P.card);
+      c.strokeStyle = isRed ? P.alert : (isFix ? P.fg : P.border);
+      c.lineWidth = 1.8;
+      c.beginPath(); c.roundRect(bx, by, 48, 64, 8); c.fill(); c.stroke();
+      c.fillStyle = isRed ? P.alert : (isFix ? P.inv : P.fg2);
+      c.font = '800 20px ui-monospace,monospace'; c.textAlign = 'center';
+      c.fillText(isRed ? '!' : ((i * 5 + 1) % 2), bx + 24, by + 39);
+    }
+
+    // Lower row: 4-Node Encrypted HMAC Chain + Tamper Quarantine
+    const hops = [[cx-390, cy+60, 'Uno'], [cx-130, cy+60, 'ESP32-1'], [cx+130, cy+60, 'ESP32-2'], [cx+390, cy+60, 'NodeMCU HQ']];
+    const byp = [cx+130, cy-45, 'Bypass'];
+    const isTamper = b >= 2;
+    for (let i = 0; i < 3; i++) {
+      const bad = isTamper && i >= 1;
+      line(c, hops[i][0], hops[i][1], hops[i+1][0], hops[i+1][1], bad ? P.alert : P.dim, 3, bad ? [6,6] : null);
+    }
+    if (isTamper) {
+      const bp = easeOutQuint(tBeat(7,2)/0.8);
+      line(c, hops[1][0], hops[1][1], byp[0], byp[1], P.fg, 3.8, [8,6], bp, true);
+      line(c, byp[0], byp[1], hops[3][0], hops[3][1], P.fg, 3.8, [8,6], bp, true);
+      node(c, P, byp[0], byp[1], P.fg, 16, true, byp[2], true);
+    }
+    hops.forEach(([x,y,l], i) => node(c, P, x, y, (isTamper && i === 2) ? P.alert : P.fg, 19, isTamper && i === 2, l));
+
+    if (b <= 0) label(c, P, 'Noise Flips Bits Mid-Air.', cx, cy + 218, 24, 1, P.alert);
+    else if (b === 1) label(c, P, 'Hamming(7,4) FEC Heals Corrupted Data Instantly.', cx, cy + 218, 25, easeOutQuint(tBeat(7,1)/0.7));
+    else {
+      label(c, P, 'SHA-256 + HMAC Blocks Eavesdroppers & Tampering (401)', cx, cy + 214, 24, easeOutQuint(tBeat(7,2)/0.7));
+      label(c, P, 'COMPROMISED RELAYS ARE IMMEDIATELY SHUT DOWN & BYPASSED', cx, cy + 248, 12.5, 1, P.muted, true);
+    }
+  }
+
+  // ---- STATION 08: LIVE 6-BOARD MODEL & CALL TO ACTION (1650, 2100) ----
+  {
+    const cx = 1650, cy = 2100;
+    const b = stopBeatState[8];
+    const cyc = (now / 1000) % 3.0;
+    const flash = (cyc < 0.16) || (cyc > 0.26 && cyc < 0.42) || (cyc > 0.52 && cyc < 0.68);
+    const tw = [[cx - 280, cy - 20, 'TOWER 1'], [cx, cy - 165, 'TOWER 2'], [cx + 280, cy - 20, 'TOWER 3']];
+
+    tw.forEach(([x,y]) => line(c, cx, cy + 25, x, y, flash ? P.fg : P.dim, flash ? 3.5 : 1.8, [8,6], 1, flash));
+    tw.forEach(([x,y,l], i) => {
+      if (flash) {
+        const rg = c.createRadialGradient(x, y, 4, x, y, 56);
+        rg.addColorStop(0, light ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.55)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = rg; c.beginPath(); c.arc(x, y, 56, 0, Math.PI*2); c.fill();
+      }
+      node(c, P, x, y, P.fg, 20, flash, l, i === 1);
+    });
+    node(c, P, cx, cy + 25, P.fg, 26, true, 'CENTRAL HUB + QR');
+
+    if (b >= 1) {
+      const a1 = easeOutQuint(tBeat(8,1)/1.0);
+      label(c, P, "Don't just take our word.", cx, cy + 195, 38, a1);
+      label(c, P, 'TEST IT YOURSELVES.', cx, cy + 238, 17, a1, P.muted, true);
+    }
+  }
+
+  c.restore();
+}
+
+// ==================== CAMERA FLIGHT & HYPRLAND PILL CONTROLS ====================
+function syncUI() {
+  document.querySelectorAll('.ws-dot').forEach((d, i) => d.classList.toggle('active', i === stopIdx));
+  const total = STOPS[stopIdx].beats;
+  document.getElementById('beats').innerHTML = Array.from({length: total}, (_, i) =>
+    `<span class="bdot ${i < beat ? 'done' : (i === beat ? 'cur' : '')}"></span>`
+  ).join('');
+}
+
+function flyTo(idx) {
+  const next = (idx + STOPS.length) % STOPS.length;
+  const s = STOPS[next];
+  camAnim = {
+    active: true,
+    x0: cam.x, y0: cam.y, z0: cam.zoom,
+    x1: s.x, y1: s.y, z1: s.zoom,
+    start: performance.now(), dur: 940
+  };
+  stopIdx = next;
+  beat = 0;
+  stopBeatState[stopIdx] = 0;
+  beatTimes[stopIdx] = [performance.now()];
+  syncUI();
+}
+
+function stepForward() {
+  if (beat + 1 < STOPS[stopIdx].beats) {
+    beat++;
+    stopBeatState[stopIdx] = beat;
+    beatTimes[stopIdx][beat] = performance.now();
+    syncUI();
+  } else {
+    flyTo(stopIdx + 1);
+  }
+}
+
+function stepBack() {
+  if (beat > 0) {
+    beat--;
+    stopBeatState[stopIdx] = beat;
+    syncUI();
+  } else {
+    flyTo(stopIdx - 1);
+  }
+}
+
+function toggleTheme() {
+  wipe = { active: true, oldLight: isLight, newLight: !isLight, start: performance.now(), dur: 680, cx: W*0.5, cy: 26 };
+  isLight = !isLight;
+  document.body.classList.toggle('light', isLight);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+let recorder = null, chunks = [];
+function toggleRecord() {
+  const dot = document.getElementById('status-dot');
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop(); dot.classList.remove('on'); return;
+  }
+  chunks = [];
+  const stream = cv.captureStream(60);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10000000 });
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    a.download = 'SMART-LINK_Seamless_60fps.webm';
+    a.click();
+  };
+  recorder.start();
+  dot.classList.add('on');
+}
+
+cv.addEventListener('click', stepForward);
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); stepForward(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); flyTo(stopIdx + 1); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); flyTo(stopIdx - 1); }
+  else if (e.code === 'Backspace') { e.preventDefault(); stepBack(); }
+  else if (e.key === 'm' || e.key === 'M') toggleTheme();
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === 'r' || e.key === 'R') toggleRecord();
+});
+
+const tipEl = document.getElementById('ws-tip');
+function showTip(txt) { tipEl.textContent = txt; tipEl.classList.add('show'); }
+function hideTip() { tipEl.classList.remove('show'); }
+
+document.getElementById('tabs').innerHTML = STOPS.map((s, i) =>
+  `<button class="ws-dot" onclick="flyTo(${i})" onmouseenter="showTip('${s.id} · ${s.name}')" onmouseleave="hideTip()" aria-label="${s.name}"></button>`
+).join('');
+syncUI();
+
+(function loop() {
+  const now = performance.now();
+  if (camAnim.active) {
+    const u = (now - camAnim.start) / camAnim.dur;
+    if (u >= 1) {
+      camAnim.active = false;
+      cam.x = camAnim.x1; cam.y = camAnim.y1; cam.zoom = camAnim.z1;
+    } else {
+      const p = easeInOutCubic(u);
+      cam.x = camAnim.x0 + (camAnim.x1 - camAnim.x0) * p;
+      cam.y = camAnim.y0 + (camAnim.y1 - camAnim.y0) * p;
+      cam.zoom = camAnim.z0 + (camAnim.z1 - camAnim.z0) * p;
+    }
+  }
+
+  if (wipe.active) {
+    const u = (now - wipe.start) / wipe.dur;
+    if (u >= 1) {
+      wipe.active = false;
+      renderWorld(ctx, isLight, now);
+    } else {
+      const r = easeInOutCubic(u) * 1550;
+      renderWorld(ctx, wipe.oldLight, now);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(wipe.cx, wipe.cy, r, 0, Math.PI * 2); ctx.clip();
+      renderWorld(ctx, wipe.newLight, now);
+      ctx.restore();
+    }
+  } else {
+    renderWorld(ctx, isLight, now);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
