@@ -8,26 +8,26 @@
 % --- Page Geometry (matches SUPERLINK Companion A4 layout) --------------------
 \usepackage[
   a4paper,
-  left=19mm,
-  right=19mm,
-  top=21mm,
-  bottom=21mm,
-  headheight=14pt,
-  headsep=7mm,
-  footskip=9mm
+  left=17mm,
+  right=17mm,
+  top=17mm,
+  bottom=17mm,
+  headheight=13pt,
+  headsep=5.5mm,
+  footskip=8mm
 ]{geometry}
 
 % --- Typography & Encoding (Clean Sans-Serif Swiss Editorial) -----------------
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[scaled=0.94]{helvet}
+\usepackage[scaled=0.92]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
-\IfFileExists{inconsolata.sty}{\usepackage[scaled=0.88]{inconsolata}}{}
+\IfFileExists{inconsolata.sty}{\usepackage[scaled=0.86]{inconsolata}}{}
 \usepackage{microtype}
 \usepackage{setspace}
-\setstretch{1.12}
+\setstretch{1.06}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.5pt}
+\setlength{\parskip}{3.8pt}
 
 % --- Mathematics & Theorems ---------------------------------------------------
 \usepackage{amsmath,amssymb,amsthm,mathtools}
@@ -61,11 +61,11 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 
-% --- Subtle SUPERLINK Watermark on Every Page (Single-Pass Centered) ----------
-% TIP FOR EDITING: Change opacity (0.065), fontsize (38), or rotate (32).
+% --- Subtle SUPERLINK Watermark on Every Page (Zero-ExtGState Pure Tint) ------
+% TIP FOR EDITING: Change `black!6` (higher = darker, lower = lighter) or fontsize.
 % For a small bottom-right corner stamp instead of center diagonal, replace
-% `\AtPageCenter` with `\AtPageLowerLeft{\put(\LenToUnit{145mm},\LenToUnit{14mm}){...}}`
-% and set `rotate=0`, `\fontsize{12}{14}\selectfont`.
+% `\AtPageCenter` with `\AtPageLowerLeft{\put(\LenToUnit{148mm},\LenToUnit{13mm}){...}}`
+% and set `rotate=0`, `\fontsize{11}{13}\selectfont`.
 \usepackage{eso-pic}
 \AddToShipoutPictureBG{%
   \AtPageCenter{%
@@ -73,15 +73,13 @@
       \begin{tikzpicture}
         \node[
           rotate=32,
-          text=WatermarkInk,
-          opacity=0.065,
+          text=black!6,
           font=\sffamily\bfseries\fontsize{38}{42}\selectfont,
           inner sep=0pt
         ] (wm) {S\,U\,P\,E\,R\,L\,I\,N\,K};
         \node[
           rotate=32,
-          text=WatermarkInk,
-          opacity=0.055,
+          text=black!5,
           font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont,
           below=1.5mm of wm
         ] {KVS NATIONALS RSBVP 2026--27 \textperiodcentered\ MATHEMATICAL MODELLING};
@@ -210,68 +208,69 @@
 % ==============================================================================
 {\fontsize{8}{10}\selectfont\bfseries\color{Indigo}KVS NATIONALS RSBVP 2026--27 \ \textperiodcentered\ \ NCERT RBVP 2027 \ \textperiodcentered\ \ SL-2026-NAT-V3}\par
 \vspace{4pt}
-{\fontsize{26}{30}\selectfont\bfseries\color{Ink}Project SUPERLINK}\par
-\vspace{2pt}
-{\fontsize{13.5}{17}\selectfont\color{Muted}Mathematical Model (v3.0)}\par
-\vspace{5pt}
-{\fontsize{9.6}{13.5}\selectfont\color{Muted}Formal proofs, RF polarization models, Reed--Solomon burst healing over $\GF(2^4)$, and $n = 5{,}000$ stress benchmarks for off-grid disaster networks.}\par
+{\fontsize{23}{26}\selectfont\bfseries\color{Ink}Project SUPERLINK}\par
+\vspace{1pt}
+{\fontsize{12.5}{15.5}\selectfont\color{Muted}Mathematical Model (v3.0)}\par
+\vspace{3pt}
+{\fontsize{9}{12}\selectfont\color{Muted}Formal proofs, RF polarization models, Reed--Solomon burst healing over $\GF(2^4)$, and $n = 5{,}000$ stress benchmarks for off-grid disaster networks.}\par
 
-\vspace{7pt}
+\vspace{4pt}
 {\color{LightRule}\hrule height 0.6pt}
-\vspace{7pt}
+\vspace{4pt}
 
 \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X @{}}
-  \multicolumn{3}{@{}l@{}}{\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}AUTHORS (PM SHRI KENDRIYA VIDYALAYA ASHOK NAGAR, CHENNAI)} \\[2pt]
-  \multicolumn{3}{@{}l@{}}{\fontsize{9.2}{12}\selectfont\color{Ink}Thishyaketh Abimalla \textperiodcentered\ Abhayavarman B.\ \textperiodcentered\ V.\ E.\ Ilam Barathi \textperiodcentered\ S.\ Madhavan \textperiodcentered\ Shiddheesh K.\ \textperiodcentered\ R.\ Jaiprajen} \\[7pt]
-  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}DATE \& EDITION} &
-  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}COMPANION TO} &
-  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}VERIFIED TOOLING} \\[1pt]
-  {\fontsize{9}{11.5}\selectfont\color{Ink}December 2026 (Nationals v3.0)} &
-  {\fontsize{9}{11.5}\selectfont\color{Ink}\code{SUPERLINK-Final.pdf} \& Companion} &
-  {\fontsize{9}{11.5}\selectfont\color{Ink}C++17 Engine (7/7 PASS) \textperiodcentered\ Python Suite} \\
+  \multicolumn{3}{@{}l@{}}{\fontsize{7}{8.5}\selectfont\bfseries\color{Muted}AUTHORS (PM SHRI KENDRIYA VIDYALAYA ASHOK NAGAR, CHENNAI)} \\[1pt]
+  \multicolumn{3}{@{}l@{}}{\fontsize{8.8}{11}\selectfont\color{Ink}Thishyaketh Abimalla \textperiodcentered\ Abhayavarman B.\ \textperiodcentered\ V.\ E.\ Ilam Barathi \textperiodcentered\ S.\ Madhavan \textperiodcentered\ Shiddheesh K.\ \textperiodcentered\ R.\ Jaiprajen} \\[4pt]
+  {\fontsize{7}{8.5}\selectfont\bfseries\color{Muted}DATE \& EDITION} &
+  {\fontsize{7}{8.5}\selectfont\bfseries\color{Muted}COMPANION TO} &
+  {\fontsize{7}{8.5}\selectfont\bfseries\color{Muted}VERIFIED TOOLING} \\[1pt]
+  {\fontsize{8.6}{10.8}\selectfont\color{Ink}December 2026 (Nationals v3.0)} &
+  {\fontsize{8.6}{10.8}\selectfont\color{Ink}\code{SUPERLINK-Final.pdf} \& Companion} &
+  {\fontsize{8.6}{10.8}\selectfont\color{Ink}C++17 Engine (7/7 PASS) \textperiodcentered\ Python Suite} \\
 \end{tabularx}
 
-\vspace{6pt}
+\vspace{4pt}
 {\color{LightRule}\hrule height 0.6pt}
-\vspace{5pt}
-{\fontsize{8.2}{11}\selectfont\color{Muted}Theme: \emph{Science, Technology, and Innovation for a Sustainable and Viksit Bharat} \ \textperiodcentered\ \ Sub-themes: (3) Mathematical Modelling, (7) Disaster Management}\par
+\vspace{3pt}
+{\fontsize{8}{10.2}\selectfont\color{Muted}Theme: \emph{Science, Technology, and Innovation for a Sustainable and Viksit Bharat} \ \textperiodcentered\ \ Sub-themes: (3) Mathematical Modelling, (7) Disaster Management}\par
 
-\vspace{6pt}
-{\fontsize{11}{14}\selectfont\bfseries\color{Ink}Abstract}\par
-\vspace{1pt}
+\vspace{4pt}
+{\fontsize{10.5}{13}\selectfont\bfseries\color{Ink}Abstract}\par
+\vspace{0pt}
+{\fontsize{8.8}{11.8}\selectfont
 Off-grid emergency communication networks face a coupled crisis during cyclones and earthquakes: minimum-cost tree backbones fracture on any single link cut, finite radio bands collapse under spatial interference, cyclone wind tilt degrades linear polarization isolation, and lightning impulse bursts overwhelm classical single-bit error correction. Following 1st Place at KVS Chennai Region RSBVP 2026--27, \textbf{SUPERLINK v3.0} upgrades all four engineering layers with rigorous proofs and stress-tested C++17 / Python validation:
 
-\begin{enumerate}
-  \item \textbf{Submodular cycle coverage \& $O(1)$ failover.} Proves bridge-protection submodularity with the $(1 - 1/e) \approx 63.2\%$ greedy bound (96.78\% exact match across 900 runs), proves non-submodularity of cut-vertex removal on the claw $K_{1,3}$, and separates $O(1)$ MCU lookup time ($0.54\,\mu\text{s}$ via hardware cycle counters) from physical RF air-time failover (ms).
-  \item \textbf{Dual-Polarization List-$T$-Colouring ($V/H$ \& Circular).} Pairs each carrier frequency with orthogonal wave polarization, doubling 6 carriers into 12 channels. At megacity scale ($n = 5{,}000$, 5,031 links), unassigned links drop from \textbf{1,333 (26.5\%) to 10 (0.20\%) --- a 99.25\% reduction} --- while running faster ($193.2\,\text{ms}$ vs.\ $239.8\,\text{ms}$).
-  \item \textbf{Cyclone Tilt XPD \& Cosine Heterodyne Physics.} Quantifies cross-polarization leakage under Malus's Law, proving Circular Polarization (\code{RHCP/LHCP}) holds $17.0\,\text{dB}$ isolation at $25^\circ$ tower tilt where Linear $V/H$ drops to $7.2\,\text{dB}$, and formally proves why cosine (not sine) mixing preserves zero-phase-twist heterodyne translation.
-  \item \textbf{Adaptive Hybrid FEC ($\RS(15,11)$ over $\GF(2^4)$) \& Chained Audit.} Directly resolves judge feedback on classical Hamming codes: Arduino Uno nodes run \code{Hamming(7,4)} while ESP32/Pi relays run algebraic \code{RS(15,11)}, jumping 4--5 bit lightning burst recovery from \textbf{0.0\% to 100.0\%} with \textbf{22.1\% less wire overhead} (60 bits vs.\ 77 bits per 44 data bits), backed by SHA-256 CTR + chained 128-bit HMAC-SHA256 hop auditing.
-\end{enumerate}
+\begin{enumerate}[itemsep=1.5pt, topsep=2pt]
+  \item \textbf{Submodular cycle coverage \& $O(1)$ failover.} Proves bridge-protection submodularity with the $(1 - 1/e) \approx 63.2\%$ greedy bound (96.78\% exact match across 900 runs), proves non-submodularity of cut-vertex removal on $K_{1,3}$, and separates $O(1)$ MCU lookup time ($0.54\,\mu\text{s}$ via hardware cycle counters) from physical RF air-time failover (ms).
+  \item \textbf{Dual-Polarization List-$T$-Colouring ($V/H$ \& Circular).} Pairs each carrier frequency with orthogonal polarization, doubling 6 carriers into 12 channels. At megacity scale ($n = 5{,}000$, 5,031 links), unassigned links drop from \textbf{1,333 (26.5\%) to 10 (0.20\%) --- a 99.25\% reduction} --- while running faster ($193.2\,\text{ms}$ vs.\ $239.8\,\text{ms}$).
+  \item \textbf{Cyclone Tilt XPD \& Cosine Heterodyne Physics.} Quantifies Malus cross-polarization leakage, proving Circular (\code{RHCP/LHCP}) holds $17.0\,\text{dB}$ isolation at $25^\circ$ tilt where Linear $V/H$ drops to $7.2\,\text{dB}$, and formally proves why cosine (not sine) mixing preserves zero-phase-twist heterodyne translation.
+  \item \textbf{Adaptive Hybrid FEC ($\RS(15,11)$ over $\GF(2^4)$) \& Chained Audit.} Arduino Uno nodes run \code{Hamming(7,4)} while ESP32/Pi relays run algebraic \code{RS(15,11)}, jumping 4--5 bit lightning burst recovery from \textbf{0.0\% to 100.0\%} with \textbf{22.1\% less wire overhead} (60 bits vs.\ 77 bits per 44 data bits), backed by SHA-256 CTR + chained 128-bit HMAC-SHA256 hop auditing.
+\end{enumerate}}
 
-\vspace{3pt}
-{\fontsize{8.5}{11}\selectfont\bfseries\color{Muted}Table 1 --- Nationals v3.0 mathematical \& engineering upgrade matrix}\par
 \vspace{2pt}
-{\fontsize{8.1}{10.8}\selectfont
-\begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X @{}}
+{\fontsize{8.2}{10.5}\selectfont\bfseries\color{Muted}Table 1 --- Nationals v3.0 mathematical \& engineering upgrade matrix}\par
+\vspace{1pt}
+{\fontsize{7.8}{10.0}\selectfont
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X @{}}
   \toprule
   \color{Muted}Layer & \color{Muted}Regional v2.0 Baseline & \color{Muted}Nationals v3.0 Upgrade & \color{Muted}Empirical Proof \& C++17 Test \\
   \midrule
   1.\ Backbone \& Failover &
     Kruskal MST + greedy cycles; Dijkstra reroute ($3{,}747\,\mu\text{s}$). &
     CELF + DSU contraction + $O(1)$ \code{bypass[e]} table; $K_{1,3}$ claw proof. &
-    $0.54\,\mu\text{s}$ MCU lookup ($6{,}900\times$ faster); 100\% / 92.4\% / 79.4\% 1--3 cut survival. \\[3pt]
+    $0.54\,\mu\text{s}$ MCU lookup ($6{,}900\times$ faster); 100\% / 92.4\% / 79.4\% 1--3 cut survival. \\[2pt]
   2.\ Spectrum Allocation &
     Single-pol 6-carrier greedy colouring ($1{,}333$ drops at $n{=}5{,}000$). &
     Dual-Pol $V/H$ (12 ch) List-$T$-DSATUR + LCV + Kempe recolouring. &
-    Drops cut $1{,}333 \to 10$ ($-99.25\%$) at $n{=}5{,}000$; 0/323 drops up to 50\% jammed ($n{=}300$). \\[3pt]
+    Drops cut $1{,}333 \to 10$ ($-99.25\%$) at $n{=}5{,}000$; 0/323 drops up to 50\% jammed ($n{=}300$). \\[2pt]
   3.\ Physical RF \& Tilt &
     Cosine heterodyne mixer + 6th-order Butterworth (74.3 dB). &
     Malus's Law + $\XPD_{\mathrm{dB}}$ cyclone tilt proof; \code{RHCP/LHCP} + cosine proof. &
-    At $25^\circ$ storm tilt: Linear $V/H$ drops to $7.2\,\text{dB}$; Circular holds $17.0\,\text{dB}$ (2\% leak). \\[3pt]
+    At $25^\circ$ storm tilt: Linear $V/H$ drops to $7.2\,\text{dB}$; Circular holds $17.0\,\text{dB}$ (2\% leak). \\[2pt]
   4.\ Error Healing (FEC) &
     Classical \code{Hamming(7,4)} only (0\% survival on 4-bit bursts). &
     Adaptive Hybrid: Uno \code{Hamming(7,4)} + ESP32/Pi \code{RS(15,11)} over $\GF(2^4)$. &
-    10,000-storm Monte Carlo: 100.0\% on 4--5 bit bursts; C++17 \code{[6/7]} heals 84 burst bits. \\[3pt]
+    10,000-storm Monte Carlo: 100.0\% on 4--5 bit bursts; C++17 \code{[6/7]} heals 84 burst bits. \\[2pt]
   5.\ Security \& Ablation &
     AES-GCM / SHA-256 CTR + chained HMAC-SHA256. &
     4-tier National ablation protocol ($n \ge 30$ trials, Mean $\pm$ SD, RF walls). &
@@ -404,12 +403,12 @@ Using submodularity (Eq.\,\eqref{eq:submod}), we accelerate greedy selection via
   By Eq.\,\eqref{eq:submod}, any chord $\ell$'s previously cached gain $\tilde{\Delta}(\ell)$ is a valid upper bound on its current marginal gain $\Delta(\ell \mid S_t)$. Hence, when the max-heap top $\ell^*$ is re-evaluated via DSU parent pointers (skipping already-contracted covered subtrees in amortized $O(\alpha(n))$) and remains $\ge$ the next heap key, $\ell^*$ is provably the global maximizer of $\Delta(\cdot \mid S_t)$. Recording $\code{bypass}[e] \leftarrow \ell^*$ for each newly contracted edge $e \in P_T(\ell^*) \setminus \Cov(S_t)$ ensures that if $e$ later fails, $\ell^*$ reconnects its exact cut in $O(1)$ array indexing.
 \end{proof}
 Global network robustness is independently audited via the \textbf{Fiedler algebraic connectivity} $\lambda_2$ of the Graph Laplacian $L_{\mathrm{lap}} = D - A$ and closed-cycle link-survival probability:
-\begin{equation}
-  \lambda_2(L_{\mathrm{lap}}) = \min_{\substack{x \perp \mathbf{1},\; x \neq 0}} \frac{x^\top L_{\mathrm{lap}}\, x}{x^\top x},
-  \qquad
-  R_{\mathrm{cycle}}(p; \ell) = p^{\ell} + \ell\, p^{\ell - 1}(1 - p) \;>\; p^{\ell - 1} = R_{\mathrm{tree}}(p; \ell - 1).
-  \label{eq:fiedler_rel}
-\end{equation}
+\begin{align}
+  \lambda_2(L_{\mathrm{lap}}) &= \min_{\substack{x \perp \mathbf{1},\; x \neq 0}} \frac{x^\top L_{\mathrm{lap}}\, x}{x^\top x},
+  \label{eq:fiedler} \\
+  R_{\mathrm{cycle}}(p; \ell) &= p^{\ell} + \ell\, p^{\ell - 1}(1 - p) \;>\; p^{\ell - 1} = R_{\mathrm{tree}}(p; \ell - 1).
+  \label{eq:rel}
+\end{align}
 
 \begin{plainbox}[Emerald]
   \textbf{In plain English:} Adding 8 SUPERLINK backups boosts global structural connectivity $\lambda_2$ by $3.6\times$ ($0.04103 \to 0.14885$). On a 4-link loop with 90\% per-link storm survival ($p = 0.9$), reliability jumps from $0.9^3 = 72.9\%$ (tree) to $0.9^4 + 4(0.9)^3(0.1) = \mathbf{94.8\%}$ (SUPERLINK cycle).
@@ -426,29 +425,29 @@ Global network robustness is independently audited via the \textbf{Fiedler algeb
 \begin{tikzpicture}
 \begin{axis}[
   ybar=4pt,
-  bar width=16pt,
-  width=0.86\textwidth,
-  height=4.8cm,
-  ymin=0, ymax=115,
-  ylabel={\fontsize{8.5}{10}\selectfont Network Survival Rate (\%)},
-  xlabel={\fontsize{8.5}{10}\selectfont Simultaneous Random Link Cuts During Storm ($n = 50,\; k = 16,\; 500$ Monte Carlo Trials)},
+  bar width=15pt,
+  width=0.84\textwidth,
+  height=4.0cm,
+  ymin=0, ymax=118,
+  ylabel={\fontsize{8}{9.5}\selectfont Survival Rate (\%)},
+  xlabel={\fontsize{8}{9.5}\selectfont Simultaneous Random Link Cuts During Storm ($n = 50,\; k = 16,\; 500$ Monte Carlo Trials)},
   symbolic x coords={1 Cut, 2 Cuts, 3 Cuts, 4 Cuts},
   xtick=data,
   ymajorgrids=true,
   grid style={draw=LightRule!60},
   axis line style={draw=BodyText},
-  tick label style={font=\fontsize{8}{10}\selectfont},
-  legend style={at={(0.98,0.96)}, anchor=north east, font=\fontsize{8}{10}\selectfont, draw=LightRule, fill=white},
+  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=10pt}, font=\fontsize{7.8}{9.5}\selectfont, draw=LightRule, fill=white},
   nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},
-  every node near coord/.append style={font=\fontsize{7.5}{9}\selectfont\bfseries, yshift=1pt}
+  every node near coord/.append style={font=\fontsize{7.2}{9}\selectfont\bfseries, yshift=1pt}
 ]
   \addplot[fill=Crimson!75, draw=Crimson] coordinates {(1 Cut,0.0) (2 Cuts,0.0) (3 Cuts,0.0) (4 Cuts,0.0)};
   \addplot[fill=Indigo!85, draw=Indigo] coordinates {(1 Cut,100.0) (2 Cuts,92.4) (3 Cuts,79.4) (4 Cuts,57.2)};
-  \legend{Bare Kruskal MST ($k=0$), SUPERLINK Cycle-Protected ($k=16$)}
+  \legend{{Bare Kruskal MST ($k=0$)}, {SUPERLINK Cycle-Protected ($k=16$)}}
 \end{axis}
 \end{tikzpicture}
 \vspace{-4pt}
-\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Empirical multi-link simultaneous cut stress test (\code{research/nationals\_stress\_test.py}, 500 random storms at $n=50, k=16$). A bare MST collapses 100\% of the time on even a single cut; SUPERLINK retains 100.0\% connectivity under 1 cut, 92.4\% under 2 concurrent cuts, 79.4\% under 3 cuts, and 57.2\% under 4 concurrent cuts.}
+\caption{\fontsize{8}{10.4}\selectfont\color{Muted}Empirical multi-link simultaneous cut stress test (\code{research/nationals\_stress\_test.py}, 500 random storms at $n=50, k=16$). A bare MST collapses 100\% of the time on even a single cut; SUPERLINK retains 100.0\% connectivity under 1 cut, 92.4\% under 2 concurrent cuts, 79.4\% under 3 cuts, and 57.2\% under 4 concurrent cuts.}
 \label{fig:multicut}
 \end{figure}
 
@@ -540,7 +539,7 @@ In \textbf{Nationals v3.0}, we exploit electromagnetic wave orthogonality: trans
   }
   % Rotation circle indicator
   \draw[thick, ->, color=Emerald] (14.55,0.65) arc (90:-220:0.42 and 0.65);
-  \node[font=\fontsize{7.5}{9}\selectfont\bfseries, text=Emerald, align=center] at (11.6,-1.35) {$\mathbf{E}$ rotates continuously $\Rightarrow$ $17.0\,\text{dB}$ even at $25^\circ$ cyclone tilt!};
+  \node[font=\fontsize{6.8}{8.5}\selectfont\bfseries, text=Emerald, align=center] at (11.6,-1.38) {$\mathbf{E}$ rotates continuously $\Rightarrow$ $17.0\,\text{dB}$ even at $25^\circ$ tilt!};
 \end{tikzpicture}
 \vspace{-4pt}
 \caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Electromagnetic polarization orthogonality in SUPERLINK v3.0. \textbf{(a)} Linear $V/H$ waves coexist on the same 84 kHz carrier via orthogonal E-field planes. \textbf{(b)} Helical Circular Polarization (\code{RHCP}/\code{LHCP}) rotates $\mathbf{E}$ continuously, making isolation invariant to cyclone mast sway.}
@@ -557,24 +556,24 @@ In \code{engine/src/inference.cpp}, we solve Eq.\,\eqref{eq:dualpol} via a three
   ybar=2.5pt,
   bar width=10pt,
   width=0.90\textwidth,
-  height=4.7cm,
-  ymin=0, ymax=52,
-  ylabel={\fontsize{8.5}{10}\selectfont Unassigned Links (\%)},
-  xlabel={\fontsize{8.5}{10}\selectfont Jammed Carrier Frequencies out of 6 (Megacity Scale $n = 5{,}000$, $5{,}031$ Links, $R_I = 0.025$)},
+  height=4.4cm,
+  ymin=0, ymax=58,
+  ylabel={\fontsize{8}{9.5}\selectfont Unassigned Links (\%)},
+  xlabel={\fontsize{8}{9.5}\selectfont Jammed Carrier Frequencies out of 6 (Megacity Scale $n = 5{,}000$, $5{,}031$ Links, $R_I = 0.025$)},
   symbolic x coords={0/6 Jam, 1/6 Jam, 2/6 Jam, 3/6 Jam, 4/6 Jam},
   xtick=data,
   ymajorgrids=true,
   grid style={draw=LightRule!60},
   axis line style={draw=BodyText},
-  tick label style={font=\fontsize{8}{10}\selectfont},
-  legend style={at={(0.02,0.96)}, anchor=north west, font=\fontsize{7.8}{9.5}\selectfont, draw=LightRule, fill=white},
+  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=8pt}, font=\fontsize{7.5}{9}\selectfont, draw=LightRule, fill=white},
   nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},
   every node near coord/.append style={font=\fontsize{6.6}{8}\selectfont\bfseries, rotate=90, anchor=west}
 ]
   \addplot[fill=Crimson!75, draw=Crimson] coordinates {(0/6 Jam,26.5) (1/6 Jam,28.6) (2/6 Jam,30.6) (3/6 Jam,37.2) (4/6 Jam,44.1)};
   \addplot[fill=Indigo!80, draw=Indigo] coordinates {(0/6 Jam,0.22) (1/6 Jam,0.40) (2/6 Jam,0.50) (3/6 Jam,1.89) (4/6 Jam,9.50)};
   \addplot[fill=Emerald!80, draw=Emerald] coordinates {(0/6 Jam,0.20) (1/6 Jam,0.30) (2/6 Jam,0.44) (3/6 Jam,1.79) (4/6 Jam,9.40)};
-  \legend{Regional Single-Pol (6 ch), Dual-Pol $V/H$ Baseline (12 ch), Dual-Pol + LCV + Kempe v3 (12 ch)}
+  \legend{{Single-Pol (6 ch)}, {Dual-Pol $V/H$ (12 ch)}, {Dual-Pol + LCV + Kempe v3}}
 \end{axis}
 \end{tikzpicture}
 \vspace{-4pt}
@@ -629,33 +628,33 @@ Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. 
 \begin{tikzpicture}
 \begin{axis}[
   width=0.88\textwidth,
-  height=4.7cm,
+  height=4.0cm,
   xmin=0, xmax=45,
   ymin=0, ymax=22,
   xtick={0,5,10,15,25,35,45},
   xticklabels={$0^\circ$,$5^\circ$,$10^\circ$,$15^\circ$,$25^\circ$,$35^\circ$,$45^\circ$},
   ytick={0,5,10,15,20},
-  ylabel={\fontsize{8.5}{10}\selectfont Cross-Pol Isolation (dB)},
-  xlabel={\fontsize{8.5}{10}\selectfont Cyclone Antenna Mast Tilt Angle $\delta$ (Baseline $\XPD = 20\,\text{dB}$)},
+  ylabel={\fontsize{8}{9.5}\selectfont Isolation (dB)},
+  xlabel={\fontsize{8}{9.5}\selectfont Cyclone Antenna Mast Tilt Angle $\delta$ (Baseline $\XPD = 20\,\text{dB}$)},
   grid=major,
   grid style={draw=LightRule!60},
   axis line style={draw=BodyText},
-  tick label style={font=\fontsize{8}{10}\selectfont},
-  legend style={at={(0.03,0.12)}, anchor=south west, font=\fontsize{8}{10}\selectfont, draw=LightRule, fill=white}
+  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=8pt}, font=\fontsize{7.5}{9}\selectfont, draw=LightRule, fill=white}
 ]
   % 10 dB usable threshold line
   \addplot[dashed, thick, color=Muted, domain=0:45] {10};
-  \node[font=\fontsize{7.3}{9}\selectfont, text=Muted, anchor=south west] at (axis cs:1,10.2) {10 dB operational isolation floor};
+  \node[font=\fontsize{7}{8.5}\selectfont, text=Muted, anchor=south east] at (axis cs:44,10.3) {10 dB operational isolation floor};
 
   % Circular RHCP/LHCP
-  \addplot[very thick, color=Indigo, mark=*, mark size=2.3pt] coordinates {
+  \addplot[very thick, color=Indigo, mark=*, mark size=2.2pt] coordinates {
     (0,20.0) (5,19.2) (10,18.5) (15,18.0) (25,17.0) (35,16.2) (45,15.5)
   };
   % Linear V/H
-  \addplot[very thick, color=Terracotta, mark=square*, mark size=2.3pt] coordinates {
+  \addplot[very thick, color=Terracotta, mark=square*, mark size=2.2pt] coordinates {
     (0,20.0) (5,17.5) (10,14.0) (15,11.1) (25,7.2) (35,4.7) (45,2.9)
   };
-  \legend{10 dB Threshold, Circular \code{RHCP/LHCP} (Tilt-Immune), Linear $V/H$ Dipoles (Malus Degradation)}
+  \legend{{10 dB Floor}, {Circular \code{RHCP/LHCP}}, {Linear $V/H$ Dipoles}}
 \end{axis}
 \end{tikzpicture}
 \vspace{-4pt}
@@ -752,27 +751,27 @@ Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  ybar=2.5pt,
-  bar width=9pt,
-  width=0.92\textwidth,
-  height=4.7cm,
-  ymin=0, ymax=116,
-  ylabel={\fontsize{8.5}{10}\selectfont Packet Survival (\%)},
-  xlabel={\fontsize{8.5}{10}\selectfont Noise / Lightning Burst Regime ($10{,}000$ Monte Carlo Packets per Scenario)},
+  ybar=4.2pt,
+  bar width=8pt,
+  width=0.94\textwidth,
+  height=4.3cm,
+  ymin=0, ymax=128,
+  ylabel={\fontsize{8}{9.5}\selectfont Packet Survival (\%)},
+  xlabel={\fontsize{8}{9.5}\selectfont Noise / Lightning Burst Regime ($10{,}000$ Monte Carlo Packets per Scenario)},
   symbolic x coords={1-bit Flip, 2 Rand Flips, 2-bit Burst, 4-bit Burst, 5-bit Burst, 8-bit Burst},
   xtick=data,
   ymajorgrids=true,
   grid style={draw=LightRule!60},
   axis line style={draw=BodyText},
-  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
-  legend style={at={(0.98,0.96)}, anchor=north east, font=\fontsize{7.8}{9.5}\selectfont, draw=LightRule, fill=white},
+  tick label style={font=\fontsize{7.6}{9.2}\selectfont},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=8pt}, font=\fontsize{7.5}{9}\selectfont, draw=LightRule, fill=white},
   nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
-  every node near coord/.append style={font=\fontsize{6.5}{8}\selectfont\bfseries, yshift=1pt}
+  every node near coord/.append style={font=\fontsize{6.2}{7.5}\selectfont\bfseries, rotate=90, anchor=west}
 ]
   \addplot[fill=Muted!55, draw=Muted] coordinates {(1-bit Flip,0) (2 Rand Flips,0) (2-bit Burst,0) (4-bit Burst,0) (5-bit Burst,0) (8-bit Burst,0)};
   \addplot[fill=Terracotta!85, draw=Terracotta] coordinates {(1-bit Flip,100) (2 Rand Flips,92.2) (2-bit Burst,12.7) (4-bit Burst,0) (5-bit Burst,0) (8-bit Burst,0)};
   \addplot[fill=Indigo!85, draw=Indigo] coordinates {(1-bit Flip,100) (2 Rand Flips,100) (2-bit Burst,100) (4-bit Burst,100) (5-bit Burst,100) (8-bit Burst,26.6)};
-  \legend{Uncoded (44 b), Hamming(7,4) (77 b), $\RS(15,11)$ over $\GF(2^4)$ (60 b)}
+  \legend{{Uncoded (44 b)}, {Hamming(7,4) (77 b)}, {$\RS(15,11)$ over $\GF(2^4)$ (60 b)}}
 \end{axis}
 \end{tikzpicture}
 \vspace{-4pt}
