@@ -1,0 +1,927 @@
+% ==============================================================================
+% SUPERLINK --- Nationals v3.0 Mathematical Proofs & Visual Companion (LaTeX)
+% Styled after SUPERLINK Companion (Clean).pdf (Swiss-editorial sans-serif A4)
+% Compiler: pdfLaTeX (Overleaf / TeX Live ready --- zero external image files!)
+% ==============================================================================
+\documentclass[10pt,a4paper]{article}
+
+% --- Page Geometry (matches SUPERLINK Companion A4 layout) --------------------
+\usepackage[
+  a4paper,
+  left=19mm,
+  right=19mm,
+  top=21mm,
+  bottom=21mm,
+  headheight=14pt,
+  headsep=7mm,
+  footskip=9mm
+]{geometry}
+
+% --- Typography & Encoding (Clean Sans-Serif Swiss Editorial) -----------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.94]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\IfFileExists{inconsolata.sty}{\usepackage[scaled=0.88]{inconsolata}}{}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+% --- Mathematics & Theorems ---------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+
+% --- Colours (Clean Editorial Slate + Subtle Nationals Accents) ---------------
+\usepackage[table]{xcolor}
+\definecolor{Ink}{HTML}{0F172A}
+\definecolor{BodyText}{HTML}{1E293B}
+\definecolor{Muted}{HTML}{64748B}
+\definecolor{LightRule}{HTML}{CBD5E1}
+\definecolor{SoftBg}{HTML}{F8FAFC}
+\definecolor{Indigo}{HTML}{1B2A4A}
+\definecolor{Terracotta}{HTML}{D95D39}
+\definecolor{Emerald}{HTML}{047857}
+\definecolor{Crimson}{HTML}{B91C1C}
+\definecolor{WatermarkInk}{HTML}{94A3B8}
+
+\color{BodyText}
+
+% --- Tables, Lists, Callouts, Graphics ----------------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.4em, itemsep=2.5pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=3pt, topsep=3pt}
+
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns,decorations.pathmorphing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% --- Subtle SUPERLINK Watermark on Every Page (Single-Pass Centered) ----------
+% TIP FOR EDITING: Change opacity (0.065), fontsize (38), or rotate (32).
+% For a small bottom-right corner stamp instead of center diagonal, replace
+% `\AtPageCenter` with `\AtPageLowerLeft{\put(\LenToUnit{145mm},\LenToUnit{14mm}){...}}`
+% and set `rotate=0`, `\fontsize{12}{14}\selectfont`.
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{%
+  \AtPageCenter{%
+    \makebox(0,0){%
+      \begin{tikzpicture}
+        \node[
+          rotate=32,
+          text=WatermarkInk,
+          opacity=0.065,
+          font=\sffamily\bfseries\fontsize{38}{42}\selectfont,
+          inner sep=0pt
+        ] (wm) {S\,U\,P\,E\,R\,L\,I\,N\,K};
+        \node[
+          rotate=32,
+          text=WatermarkInk,
+          opacity=0.055,
+          font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont,
+          below=1.5mm of wm
+        ] {KVS NATIONALS RSBVP 2026--27 \textperiodcentered\ MATHEMATICAL MODELLING};
+      \end{tikzpicture}%
+    }%
+  }%
+}
+
+% --- Running Headers & Footers (Matches Companion PDF) ------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\newcommand{\currentpartlabel}{Overview, Abstract \& Scope}
+\newcommand{\setpartheader}[1]{\renewcommand{\currentpartlabel}{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{LightRule}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancyhead[L]{\fontsize{8}{10}\selectfont\bfseries\color{Muted}SUPERLINK}
+\fancyhead[R]{\fontsize{8}{10}\selectfont\color{Muted}\currentpartlabel}
+\fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{Muted}Thishyaketh A.\ \textperiodcentered\ Abhayavarman B.\ \textperiodcentered\ V.\ E.\ Ilam Barathi\ \textperiodcentered\ S.\ Madhavan\ \textperiodcentered\ Shiddheesh K.\ \textperiodcentered\ R.\ Jaiprajen\ \textperiodcentered\ KVS Nationals 2026--27}
+\fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{Muted}\thepage\ / \pageref{LastPage}}
+
+% Cover page style (no top header, keeps footer)
+\fancypagestyle{coverpage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{LightRule}\leaders\hrule height \footrulewidth\hfill}}
+  \fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{Muted}Thishyaketh A.\ \textperiodcentered\ Abhayavarman B.\ \textperiodcentered\ V.\ E.\ Ilam Barathi\ \textperiodcentered\ S.\ Madhavan\ \textperiodcentered\ Shiddheesh K.\ \textperiodcentered\ R.\ Jaiprajen\ \textperiodcentered\ KVS Nationals 2026--27}
+  \fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{Muted}\thepage\ / \pageref{LastPage}}
+}
+
+% --- Section Styling (Matches Companion PDF: Overline + Bold Title) -----------
+\usepackage{titlesec}
+\newcommand{\partheading}[3]{%
+  \clearpage
+  \refstepcounter{section}%
+  \setpartheader{#1\ \textperiodcentered\ #2}%
+  \vspace*{-2pt}%
+  {\fontsize{7.8}{9.5}\selectfont\bfseries\color{Indigo}\MakeUppercase{#1}}\par
+  \vspace{2pt}%
+  {\fontsize{16.5}{20}\selectfont\bfseries\color{Ink}#3}\par
+  \vspace{6pt}%
+  \addcontentsline{toc}{section}{#1: #3}%
+}
+
+\newcommand{\subhead}[2]{%
+  \vspace{6pt}%
+  {\fontsize{10.5}{13}\selectfont\bfseries\color{Ink}{\color{Muted}#1}\hspace{5pt}#2}\par
+  \vspace{2pt}%
+}
+
+% --- Theorem & Proof Environments (Crisp Companion Style) ---------------------
+\newtheoremstyle{companionthm}%
+  {6pt}{6pt}{\itshape}{}{\bfseries\color{Ink}}{.}{0.5em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\mdseries\color{Muted}(#3)}}
+
+\theoremstyle{companionthm}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+
+\renewenvironment{proof}[1][Proof]{%
+  \par\vspace{2pt}\noindent{\bfseries\color{Ink}#1.}\hspace{0.4em}\ignorespaces
+}{%
+  \hfill$\blacksquare$\par\vspace{5pt}
+}
+
+% --- Left-Accent Callout Box (Identical to Companion Page 3) ------------------
+\newtcolorbox{calloutbox}[2][Indigo]{
+  enhanced,
+  breakable,
+  colback=SoftBg,
+  colframe=SoftBg,
+  borderline west={2.6pt}{0pt}{#1},
+  arc=0pt,
+  outer arc=0pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  before skip=7pt, after skip=7pt,
+  title={\bfseries\color{Ink}#2},
+  coltitle=Ink,
+  attach title to upper={\par\vspace{2pt}},
+  fontupper=\fontsize{9}{12.5}\selectfont\color{BodyText}
+}
+
+% --- Plain-English Box for Every Major Equation -------------------------------
+\newtcolorbox{plainbox}[1][Emerald]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=LightRule,
+  boxrule=0.45pt,
+  borderline west={2.4pt}{0pt}{#1},
+  arc=1.5pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  before skip=4pt, after skip=6pt,
+  fontupper=\fontsize{8.8}{12}\selectfont\color{BodyText}
+}
+
+% --- Hyperref (Loaded Last) ---------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={SUPERLINK --- Nationals v3.0 Mathematical Proofs and Visual Companion},
+  pdfauthor={Thishyaketh Abimalla, Abhayavarman B., V. E. Ilam Barathi, S. Madhavan, Shiddheesh K., R. Jaiprajen}
+}
+
+% --- Helper Macros ------------------------------------------------------------
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\GF}{\mathrm{GF}}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\XPD}{\mathrm{XPD}}
+\newcommand{\SINR}{\mathrm{SINR}}
+\newcommand{\HMAC}{\mathrm{HMAC}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\ttfamily\small #1}\else{\ttfamily\small #1}\fi}
+
+% ==============================================================================
+\begin{document}
+\thispagestyle{coverpage}
+
+% ==============================================================================
+% PAGE 1: COVER, ABSTRACT & NATIONALS SCOPE MATRIX
+% ==============================================================================
+{\fontsize{8}{10}\selectfont\bfseries\color{Indigo}KVS NATIONALS RSBVP 2026--27 \ \textperiodcentered\ \ NCERT RBVP 2027 \ \textperiodcentered\ \ SL-2026-NAT-V3}\par
+\vspace{4pt}
+{\fontsize{26}{30}\selectfont\bfseries\color{Ink}SUPERLINK}\par
+\vspace{2pt}
+{\fontsize{13.5}{17}\selectfont\color{Muted}Nationals v3.0: Mathematical Modelling, Formal Proofs \& Empirical Verification}\par
+\vspace{5pt}
+{\fontsize{9.6}{13.5}\selectfont\color{Muted}A formal theorem-and-proof companion extending the Regional 1st-Place framework with Dual-Polarization ($V/H$ \& Circular) spectrum colouring, Cyclone Tilt XPD physics, Reed--Solomon $\RS(15,11)$ burst healing over $\GF(2^4)$, and megacity $n = 5{,}000$ empirical verification.}\par
+
+\vspace{7pt}
+{\color{LightRule}\hrule height 0.6pt}
+\vspace{7pt}
+
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \multicolumn{3}{@{}l@{}}{\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}AUTHORS (PM SHRI KENDRIYA VIDYALAYA ASHOK NAGAR, CHENNAI)} \\[2pt]
+  \multicolumn{3}{@{}l@{}}{\fontsize{9.2}{12}\selectfont\color{Ink}Thishyaketh Abimalla \textperiodcentered\ Abhayavarman B.\ \textperiodcentered\ V.\ E.\ Ilam Barathi \textperiodcentered\ S.\ Madhavan \textperiodcentered\ Shiddheesh K.\ \textperiodcentered\ R.\ Jaiprajen} \\[7pt]
+  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}DATE \& EDITION} &
+  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}COMPANION TO} &
+  {\fontsize{7.2}{9}\selectfont\bfseries\color{Muted}VERIFIED TOOLING} \\[1pt]
+  {\fontsize{9}{11.5}\selectfont\color{Ink}December 2026 (Nationals v3.0)} &
+  {\fontsize{9}{11.5}\selectfont\color{Ink}\code{SUPERLINK-Final.pdf} \& Companion} &
+  {\fontsize{9}{11.5}\selectfont\color{Ink}C++17 Engine (7/7 PASS) \textperiodcentered\ Python Suite} \\
+\end{tabularx}
+
+\vspace{6pt}
+{\color{LightRule}\hrule height 0.6pt}
+\vspace{5pt}
+{\fontsize{8.2}{11}\selectfont\color{Muted}Theme: \emph{Science, Technology, and Innovation for a Sustainable and Viksit Bharat} \ \textperiodcentered\ \ Sub-themes: (3) Mathematical Modelling, (7) Disaster Management}\par
+
+\vspace{6pt}
+{\fontsize{11}{14}\selectfont\bfseries\color{Ink}Abstract}\par
+\vspace{1pt}
+Off-grid emergency communication networks face a coupled crisis during cyclones and earthquakes: minimum-cost tree backbones fracture on any single link cut, finite radio bands collapse under spatial interference, cyclone wind tilt degrades linear polarization isolation, and lightning impulse bursts overwhelm classical single-bit error correction. Following 1st Place at KVS Chennai Region RSBVP 2026--27, \textbf{SUPERLINK v3.0} upgrades all four engineering layers with rigorous proofs and stress-tested C++17 / Python validation:
+
+\begin{enumerate}
+  \item \textbf{Submodular cycle coverage \& $O(1)$ failover.} Proves bridge-protection submodularity with the $(1 - 1/e) \approx 63.2\%$ greedy bound (96.78\% exact match across 900 runs), proves non-submodularity of cut-vertex removal on the claw $K_{1,3}$, and separates $O(1)$ MCU lookup time ($0.54\,\mu\text{s}$ via hardware cycle counters) from physical RF air-time failover (ms).
+  \item \textbf{Dual-Polarization List-$T$-Colouring ($V/H$ \& Circular).} Pairs each carrier frequency with orthogonal wave polarization, doubling 6 carriers into 12 channels. At megacity scale ($n = 5{,}000$, 5,031 links), unassigned links drop from \textbf{1,333 (26.5\%) to 10 (0.20\%) --- a 99.25\% reduction} --- while running faster ($193.2\,\text{ms}$ vs.\ $239.8\,\text{ms}$).
+  \item \textbf{Cyclone Tilt XPD \& Cosine Heterodyne Physics.} Quantifies cross-polarization leakage under Malus's Law, proving Circular Polarization (\code{RHCP/LHCP}) holds $17.0\,\text{dB}$ isolation at $25^\circ$ tower tilt where Linear $V/H$ drops to $7.2\,\text{dB}$, and formally proves why cosine (not sine) mixing preserves zero-phase-twist heterodyne translation.
+  \item \textbf{Adaptive Hybrid FEC ($\RS(15,11)$ over $\GF(2^4)$) \& Chained Audit.} Directly resolves judge feedback on classical Hamming codes: Arduino Uno nodes run \code{Hamming(7,4)} while ESP32/Pi relays run algebraic \code{RS(15,11)}, jumping 4--5 bit lightning burst recovery from \textbf{0.0\% to 100.0\%} with \textbf{22.1\% less wire overhead} (60 bits vs.\ 77 bits per 44 data bits), backed by SHA-256 CTR + chained 128-bit HMAC-SHA256 hop auditing.
+\end{enumerate}
+
+\vspace{3pt}
+{\fontsize{8.5}{11}\selectfont\bfseries\color{Muted}Table 1 --- Nationals v3.0 mathematical \& engineering upgrade matrix}\par
+\vspace{2pt}
+{\fontsize{8.1}{10.8}\selectfont
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Layer & \color{Muted}Regional v2.0 Baseline & \color{Muted}Nationals v3.0 Upgrade & \color{Muted}Empirical Proof \& C++17 Test \\
+  \midrule
+  1.\ Backbone \& Failover &
+    Kruskal MST + greedy cycles; Dijkstra reroute ($3{,}747\,\mu\text{s}$). &
+    CELF + DSU contraction + $O(1)$ \code{bypass[e]} table; $K_{1,3}$ claw proof. &
+    $0.54\,\mu\text{s}$ MCU lookup ($6{,}900\times$ faster); 100\% / 92.4\% / 79.4\% 1--3 cut survival. \\[3pt]
+  2.\ Spectrum Allocation &
+    Single-pol 6-carrier greedy colouring ($1{,}333$ drops at $n{=}5{,}000$). &
+    Dual-Pol $V/H$ (12 ch) List-$T$-DSATUR + LCV + Kempe recolouring. &
+    Drops cut $1{,}333 \to 10$ ($-99.25\%$) at $n{=}5{,}000$; 0/323 drops up to 50\% jammed ($n{=}300$). \\[3pt]
+  3.\ Physical RF \& Tilt &
+    Cosine heterodyne mixer + 6th-order Butterworth (74.3 dB). &
+    Malus's Law + $\XPD_{\mathrm{dB}}$ cyclone tilt proof; \code{RHCP/LHCP} + cosine proof. &
+    At $25^\circ$ storm tilt: Linear $V/H$ drops to $7.2\,\text{dB}$; Circular holds $17.0\,\text{dB}$ (2\% leak). \\[3pt]
+  4.\ Error Healing (FEC) &
+    Classical \code{Hamming(7,4)} only (0\% survival on 4-bit bursts). &
+    Adaptive Hybrid: Uno \code{Hamming(7,4)} + ESP32/Pi \code{RS(15,11)} over $\GF(2^4)$. &
+    10,000-storm Monte Carlo: 100.0\% on 4--5 bit bursts; C++17 \code{[6/7]} heals 84 burst bits. \\[3pt]
+  5.\ Security \& Ablation &
+    AES-GCM / SHA-256 CTR + chained HMAC-SHA256. &
+    4-tier National ablation protocol ($n \ge 30$ trials, Mean $\pm$ SD, RF walls). &
+    1,600/1,600 tamper rejections; C++17 \code{./smartlink --self-test} passes 7/7 checks. \\
+  \bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% PAGE 2: CONTENTS & COMPLETE NOMENCLATURE
+% ==============================================================================
+\clearpage
+\setpartheader{Contents \& Nomenclature}
+{\fontsize{7.8}{9.5}\selectfont\bfseries\color{Indigo}SECTION 0}\par
+\vspace{2pt}
+{\fontsize{16.5}{20}\selectfont\bfseries\color{Ink}Contents \& Complete Nomenclature}\par
+\vspace{6pt}
+
+{\fontsize{8.5}{11.5}\selectfont
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Section & \color{Muted}Topic & \color{Muted}Key Equations, Theorems \& Figures \\
+  \midrule
+  Cover & Overview, abstract \& Nationals v3.0 scope & Table 1 --- Regional v2.0 vs.\ Nationals v3.0 upgrade matrix \\
+  Section 0 & Contents \& unified mathematical nomenclature & Complete notation aligned across engine, Python \& papers \\
+  Part I & Backbone resilience, submodularity \& $O(1)$ failover & Eqs.\ (1)--(6), Lemma 1.1, Thm 1.2, Prop 1.3 ($K_{1,3}$), Thm 1.4, Fig.\ 1 \\
+  Part II & Hadwiger--Nelson \& Dual-Pol List-$T$-Colouring & Eqs.\ (7)--(9), Theorem 2.1, Figs.\ 2--3, Table 2 ($n{=}300$ \& $5{,}000$) \\
+  Part III & Cyclone tilt XPD physics \& Cosine heterodyne proof & Eqs.\ (10)--(11), Prop 3.1 (Circular invariance), Thm 3.2 (Cosine), Fig.\ 4 \\
+  Part IV & Adaptive Hybrid FEC: $\RS(15,11)$ over $\GF(2^4)$ & Eq.\ (12), $\GF(2^4)$ algebra, Theorem 4.1, Fig.\ 5, Table 3 \\
+  Part V & Zero-trust audit, C++17 proofs \& 4-tier ablation & Eq.\ (13), C++17 7/7 test suite, Table 4 (National RF protocol), Fig.\ 6 \\
+  Section 1 & Master equation sheet, complexity \& references & Eqs.\ (1)--(13) consolidated + Big-$O$ pipeline + Refs.\ [1]--[8] \\
+  \bottomrule
+\end{tabularx}}
+
+\vspace{12pt}
+{\fontsize{11}{14}\selectfont\bfseries\color{Ink}Unified Nomenclature}\par
+\vspace{3pt}
+
+{\fontsize{8.2}{11.2}\selectfont
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Symbol & \color{Muted}Definition \& Physical / Mathematical Interpretation \\
+  \midrule
+  $V,\; n$ & Station set $V = \{0, 1, \dots, n-1\}$ with $|V| = n$ towers (node $0$: Origin; node $n-1$: HQ). \\[2pt]
+  $p_i,\; c_e = d(i,j)$ & Normalized 2D station coordinates $p_i = (x_i, y_i) \in [0,1]^2$ and Euclidean link cost $c_e > 0$. \\[2pt]
+  $T = (V, E_T),\; L,\; S$ & Kruskal MST edges $E_T$ ($|E_T| = n-1$), candidate chord pool $L = E_0 \setminus E_T$, selected backups $S \subseteq L$ with $|S| \le k$. \\[2pt]
+  $P_T(\ell),\; \Cov(S),\; F(S)$ & Unique tree path between endpoints of chord $\ell=(u,v)$, covered edge set $\bigcup_{\ell \in S} P_T(\ell)$, and weighted submodular coverage $F(S) = \sum_{e \in \Cov(S)} w_e$. \\[2pt]
+  $L_{\mathrm{lap}} = D - A,\; \lambda_2$ & Graph Laplacian matrix (degree minus adjacency) and its Fiedler algebraic connectivity eigenvalue $\lambda_2(L_{\mathrm{lap}}) > 0$. \\[2pt]
+  $R_{\mathrm{cycle}}(p;\ell)$ & Probability a closed $\ell$-link cycle stays connected under independent per-link survival probability $p \in (0,1)$. \\[2pt]
+  $\chi(\mathbb{R}^2),\; c(q,r)$ & Chromatic number of the unit-distance Euclidean plane ($5 \le \chi(\mathbb{R}^2) \le 7$) and Eisenstein 7-colouring $(q+3r) \bmod 7$. \\[2pt]
+  $H_c = (E, I),\; R_I$ & Link interference conflict graph over $E = E_T \cup S$; $\{e, e'\} \in I$ iff $e \cap e' \neq \emptyset$ or midpoint distance $\|m_e - m_{e'}\|_2 \le R_I$. \\[2pt]
+  $\mathcal{F},\; J_e,\; s$ & Discrete carrier raster $\mathcal{F} = \{75, 84, 95, 108, 120, 135\}\,\text{kHz}$ (or 433 MHz LoRa sub-bands), jammed set $J_e$, minimum co-polarized spacing $s = 9\,\text{kHz}$. \\[2pt]
+  $(f_e, p_e)$ & Nationals v3.0 dual-polarized channel assignment: carrier $f_e \in \mathcal{F} \setminus J_e$ paired with orthogonal polarization $p_e \in \{V, H\}$ (or $\{\mathrm{RHCP}, \mathrm{LHCP}\}$). \\[2pt]
+  $\Delta\theta_{e,e'},\; \XPD_{\mathrm{dB}}$ & Angle between transmitter/receiver polarization axes (nominally $90^\circ$; degraded by storm tilt) and hardware Cross-Polarization Discrimination (typ.\ $20\,\text{dB}$). \\[2pt]
+  $f_{\mathrm{in}},\; f_{\mathrm{LO}},\; f_{\mathrm{out}}$ & Incoming carrier, local oscillator frequency, and Butterworth-filtered difference carrier $f_{\mathrm{out}} = |f_{\mathrm{in}} - f_{\mathrm{LO}}|$. \\[2pt]
+  $\GF(2^4),\; \RS(15,11)$ & 16-element Galois field $\mathbb{F}_2[x]/\langle x^4 + x + 1\rangle$ and 2-symbol-correcting Reed--Solomon block code ($N=15, K=11, t=2$ nibbles = up to 8 burst bits). \\[2pt]
+  $K_{\mathrm{enc}},\; K_i,\; \tau_i$ & Endpoint stream key, HKDF per-relay audit key, and chained 128-bit $\HMAC$-SHA256 hop tag $\tau_i$. \\
+  \bottomrule
+\end{tabularx}}
+
+\begin{calloutbox}[Indigo]{How to Read This Paper Together With the Companion Deck}
+  Every mathematical result in Parts I--V is structured in three synchronized layers: \textbf{(i) Formal statement \& rigorous proof} for university mathematics and RF engineering judges, \textbf{(ii) Plain-English physical intuition} directly underneath each equation, and \textbf{(iii) Reproducible empirical data} plotted directly from our C++17 engine (\code{engine/src/}) and Python verification suite (\code{research/*.json}).
+\end{calloutbox}
+
+% ==============================================================================
+% PART I: BACKBONE RESILIENCE, SUBMODULARITY & O(1) FAILOVER
+% ==============================================================================
+\partheading{Part I}{Backbone Resilience \& Submodular Failover}{Backbone Spanning Trees, Submodular Cycle Coverage \& $O(1)$ Failover}
+
+\subhead{1}{Minimum-Cost Backbone, Bridges \& Weighted Cycle Coverage}
+Given $n$ dispersed emergency stations $V = \{0, \dots, n-1\}$ at coordinates $p_i = (x_i, y_i) \in [0,1]^2$, we construct a symmetrized radius-constrained $q$-nearest-neighbour candidate graph $G_0 = (V, E_0)$ ($R_c = 0.55,\; q = 12$) with Euclidean link cost $c_e = \|p_u - p_v\|_2$. Kruskal's algorithm with path-compressed Disjoint-Set Union (DSU) extracts a Minimum Spanning Tree (MST):
+\begin{equation}
+  T^* = \arg\min_{T} \sum_{e \in T} c_e \qquad \text{subject to } |T| = n - 1,\; T \text{ connected.}
+  \label{eq:mst}
+\end{equation}
+Because a tree is minimally connected, \emph{every single one} of the $n - 1$ tree links is a cut-edge (bridge): snapping any link immediately partitions the city. Adding a candidate backup chord $\ell = (u, v) \in L = E_0 \setminus E_T$ closes a unique fundamental cycle $P_T(\ell) \cup \{\ell\}$, where $P_T(\ell) \subseteq E_T$ is the unique tree path between $u$ and $v$. Under a budget of at most $k$ backups $S \subseteq L$, we maximize the weighted bridge-protection objective:
+\begin{equation}
+  \Cov(S) = \bigcup_{\ell \in S} P_T(\ell), \qquad F(S) = \sum_{e \in \Cov(S)} w_e, \qquad \max_{S \subseteq L,\; |S| \le k} F(S).
+  \label{eq:cov}
+\end{equation}
+
+\begin{lemma}[Exact Characterization of Single-Link Survival]
+  For any tree edge $e \in E_T$ and any backup set $S \subseteq L$, the augmented graph $G = (V, E_T \cup S)$ remains connected after removing $e$ if and only if $e \in \Cov(S)$.
+\end{lemma}
+\begin{proof}
+  Deleting $e$ splits $T$ into two disjoint connected subtrees $T_1, T_2$. A chord $\ell = (u, v) \in S$ reconnects $T_1$ and $T_2$ iff $u$ and $v$ lie in opposite subtrees. Because $T$ has a unique path between $u$ and $v$, that path $P_T(\ell)$ crosses the cut $(T_1, T_2)$ iff $e \in P_T(\ell)$. Taking the union over all $\ell \in S$, $G - e$ stays connected iff $\exists\,\ell \in S$ with $e \in P_T(\ell)$, i.e., iff $e \in \Cov(S)$.
+\end{proof}
+
+\begin{theorem}[Monotone Submodularity \& $(1 - 1/e)$ Greedy Optimality]
+  For non-negative edge weights $w_e \ge 0$, the coverage objective $F : 2^L \to \mathbb{R}_{\ge 0}$ in Eq.\,\eqref{eq:cov} is normalized ($F(\emptyset) = 0$), monotone nondecreasing, and submodular:
+  \begin{equation}
+    \Delta(\ell \mid A) := F(A \cup \{\ell\}) - F(A) \;\ge\; F(B \cup \{\ell\}) - F(B) =: \Delta(\ell \mid B) \qquad \forall\, A \subseteq B \subseteq L,\; \ell \in L \setminus B.
+    \label{eq:submod}
+  \end{equation}
+  Consequently, greedy selection $S_g$ of $k$ backups achieves $F(S_g) \ge \left[1 - (1 - 1/k)^k\right] F(S^*) \ge (1 - 1/e)\, F(S^*) \approx 0.632\,F(S^*)$.
+\end{theorem}
+\begin{proof}
+  Normalization ($F(\emptyset) = 0$) and monotonicity ($A \subseteq B \Rightarrow \Cov(A) \subseteq \Cov(B) \Rightarrow F(A) \le F(B)$) follow immediately from $w_e \ge 0$. For submodularity, notice that the marginal gain of adding $\ell$ to any set $X$ is $\Delta(\ell \mid X) = \sum_{e \in P_T(\ell) \setminus \Cov(X)} w_e$. Since $A \subseteq B$ implies $\Cov(A) \subseteq \Cov(B)$, the uncovered subset shrinks:
+  \[
+    P_T(\ell) \setminus \Cov(B) \;\subseteq\; P_T(\ell) \setminus \Cov(A).
+  \]
+  Summing $w_e \ge 0$ over both sets yields $\Delta(\ell \mid A) \ge \Delta(\ell \mid B)$. By the classical Nemhauser--Wolsey--Fisher bound [1], at greedy step $t$, letting $S^*$ be an optimal $k$-subset, $F(S^*) - F(S_t) \le \sum_{\ell \in S^* \setminus S_t} \Delta(\ell \mid S_t) \le k \cdot \Delta(\ell_{t+1} \mid S_t)$. Solving the linear recurrence $F(S^*) - F(S_t) \le (1 - 1/k)^t F(S^*)$ at $t = k$ proves $F(S_g) \ge [1 - (1 - 1/k)^k] F(S^*) \ge (1 - 1/e) F(S^*)$.
+\end{proof}
+
+\subhead{2}{Why We Optimize Edge Bridges --- Not Cut-Vertices (The $K_{1,3}$ Claw Proof)}
+A natural question from judges is: \emph{``Why not directly maximize the number of eliminated articulation vertices (cut-vertices) instead of bridges?''} We prove that cut-vertex elimination is \textbf{not} submodular, so greedy selection loses its $(1 - 1/e)$ guarantee!
+
+\begin{proposition}[Failure of Submodularity for Cut-Vertex Elimination on $K_{1,3}$]
+  Let $g(S)$ denote the number of articulation vertices eliminated in $T \cup S$. There exists a 4-vertex tree $T$ where $g$ violates diminishing returns.
+\end{proposition}
+\begin{proof}
+  Consider the star (claw) tree $T = K_{1,3}$ with central hub $v_0$ connected to three leaves $v_1, v_2, v_3$; here $v_0$ is the unique cut-vertex. Let candidate chords be $e_1 = (v_1, v_2)$ and $e_2 = (v_2, v_3)$.
+  \begin{itemize}
+    \item Initially $g(\emptyset) = 0$. Adding $e_1$ alone still leaves $v_3$ isolated when $v_0$ is removed, so $g(\{e_1\}) = 0$ and $\Delta_g(e_2 \mid \emptyset) = g(\{e_2\}) - g(\emptyset) = 0 - 0 = 0$.
+    \item However, adding $e_2$ \emph{after} $e_1$ connects $v_1 - v_2 - v_3$ around $v_0$, eliminating $v_0$ as a cut-vertex: $g(\{e_1, e_2\}) = 1$, giving $\Delta_g(e_2 \mid \{e_1\}) = 1 - 0 = 1 > 0 = \Delta_g(e_2 \mid \emptyset)$.
+  \end{itemize}
+  Thus $A = \emptyset \subset B = \{e_1\}$ yields $\Delta_g(e_2 \mid A) < \Delta_g(e_2 \mid B)$, disproving submodularity.
+\end{proof}
+
+\subhead{3}{CELF + DSU Contraction, Algebraic Connectivity \& $O(1)$ Failover}
+Using submodularity (Eq.\,\eqref{eq:submod}), we accelerate greedy selection via \textbf{CELF} (Cost-Effective Lazy Forward) max-heap evaluation coupled with \textbf{DSU cycle contraction}: whenever chord $\ell$ is selected, all vertices on $P_T(\ell)$ are unioned in a DSU so already-protected tree edges are skipped in $O(\alpha(n))$ time, and we record a flat pre-computed lookup table:
+\begin{equation}
+  \code{bypass}[e] = \ell \quad \forall\, e \in P_T(\ell) \setminus \Cov(S_{\mathrm{prev}}) \quad\Longrightarrow\quad T_{\mathrm{lookup}} = O(1) \approx 0.54\,\mu\text{s}.
+  \label{eq:bypass}
+\end{equation}
+
+\begin{theorem}[Correctness of CELF + DSU Contraction \& $O(1)$ Failover Lookup]
+  Because $F$ is submodular (Theorem 1.2), lazy CELF re-evaluation produces the exact same greedy sequence $S_g$ as exhaustive marginal recomputation, while storing $\code{bypass}[e]$ at contraction time guarantees an $O(1)$-time surviving detour query for every protected edge $e \in \Cov(S_g)$.
+\end{theorem}
+\begin{proof}
+  By Eq.\,\eqref{eq:submod}, any chord $\ell$'s previously cached gain $\tilde{\Delta}(\ell)$ is a valid upper bound on its current marginal gain $\Delta(\ell \mid S_t)$. Hence, when the max-heap top $\ell^*$ is re-evaluated via DSU parent pointers (skipping already-contracted covered subtrees in amortized $O(\alpha(n))$) and remains $\ge$ the next heap key, $\ell^*$ is provably the global maximizer of $\Delta(\cdot \mid S_t)$. Recording $\code{bypass}[e] \leftarrow \ell^*$ for each newly contracted edge $e \in P_T(\ell^*) \setminus \Cov(S_t)$ ensures that if $e$ later fails, $\ell^*$ reconnects its exact cut in $O(1)$ array indexing.
+\end{proof}
+Global network robustness is independently audited via the \textbf{Fiedler algebraic connectivity} $\lambda_2$ of the Graph Laplacian $L_{\mathrm{lap}} = D - A$ and closed-cycle link-survival probability:
+\begin{equation}
+  \lambda_2(L_{\mathrm{lap}}) = \min_{\substack{x \perp \mathbf{1},\; x \neq 0}} \frac{x^\top L_{\mathrm{lap}}\, x}{x^\top x},
+  \qquad
+  R_{\mathrm{cycle}}(p; \ell) = p^{\ell} + \ell\, p^{\ell - 1}(1 - p) \;>\; p^{\ell - 1} = R_{\mathrm{tree}}(p; \ell - 1).
+  \label{eq:fiedler_rel}
+\end{equation}
+
+\begin{plainbox}[Emerald]
+  \textbf{In plain English:} Adding 8 SUPERLINK backups boosts global structural connectivity $\lambda_2$ by $3.6\times$ ($0.04103 \to 0.14885$). On a 4-link loop with 90\% per-link storm survival ($p = 0.9$), reliability jumps from $0.9^3 = 72.9\%$ (tree) to $0.9^4 + 4(0.9)^3(0.1) = \mathbf{94.8\%}$ (SUPERLINK cycle).
+\end{plainbox}
+
+\begin{calloutbox}[Terracotta]{Critical National Judge Distinction: MCU Lookup Time vs.\ Physical RF Failover}
+  To maintain strict scientific honesty, SUPERLINK explicitly separates two timescales:
+  \textbf{(1) Algorithmic route-selection execution ($0.54\,\mu\text{s}$):} $O(1)$ array lookup into \code{bypass[e]} measured via hardware cycle counters (\code{ESP.getCycleCount() / 240.0} on 240 MHz ESP32, vs.\ $3{,}746.9\,\mu\text{s}$ for graph-wide Dijkstra --- a $6{,}900\times$ algorithmic speedup).
+  \textbf{(2) End-to-end RF air-time failover (milliseconds):} includes dead-link heartbeat timeout plus physical packet retransmission over the air. Both metrics are logged separately in our National 4-Tier Ablation Protocol (Part V).
+\end{calloutbox}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=4pt,
+  bar width=16pt,
+  width=0.86\textwidth,
+  height=4.8cm,
+  ymin=0, ymax=115,
+  ylabel={\fontsize{8.5}{10}\selectfont Network Survival Rate (\%)},
+  xlabel={\fontsize{8.5}{10}\selectfont Simultaneous Random Link Cuts During Storm ($n = 50,\; k = 16,\; 500$ Monte Carlo Trials)},
+  symbolic x coords={1 Cut, 2 Cuts, 3 Cuts, 4 Cuts},
+  xtick=data,
+  ymajorgrids=true,
+  grid style={draw=LightRule!60},
+  axis line style={draw=BodyText},
+  tick label style={font=\fontsize{8}{10}\selectfont},
+  legend style={at={(0.98,0.96)}, anchor=north east, font=\fontsize{8}{10}\selectfont, draw=LightRule, fill=white},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\fontsize{7.5}{9}\selectfont\bfseries, yshift=1pt}
+]
+  \addplot[fill=Crimson!75, draw=Crimson] coordinates {(1 Cut,0.0) (2 Cuts,0.0) (3 Cuts,0.0) (4 Cuts,0.0)};
+  \addplot[fill=Indigo!85, draw=Indigo] coordinates {(1 Cut,100.0) (2 Cuts,92.4) (3 Cuts,79.4) (4 Cuts,57.2)};
+  \legend{Bare Kruskal MST ($k=0$), SUPERLINK Cycle-Protected ($k=16$)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Empirical multi-link simultaneous cut stress test (\code{research/nationals\_stress\_test.py}, 500 random storms at $n=50, k=16$). A bare MST collapses 100\% of the time on even a single cut; SUPERLINK retains 100.0\% connectivity under 1 cut, 92.4\% under 2 concurrent cuts, 79.4\% under 3 cuts, and 57.2\% under 4 concurrent cuts.}
+\label{fig:multicut}
+\end{figure}
+
+% ==============================================================================
+% PART II: HADWIGER-NELSON & DUAL-POLARIZATION LIST-T-COLOURING
+% ==============================================================================
+\partheading{Part II}{Dual-Polarization Spectrum Allocation}{Hadwiger--Nelson Geometry \& Dual-Polarization List-$T$-Colouring}
+
+\subhead{1}{From the Unit-Distance Plane to the Interference Conflict Graph}
+The classical Hadwiger--Nelson problem bounds the chromatic number of the Euclidean plane $\mathbb{R}^2$ under unit-distance conflict as:
+\begin{equation}
+  5 \;\le\; \chi(\mathbb{R}^2) \;\le\; 7, \qquad c(q, r) = (q + 3r) \bmod 7,
+  \label{eq:hn}
+\end{equation}
+where Isbell's periodic 7-colour hexagonal tiling (isomorphic to the $N = i^2 + ij + j^2 = 7$ Eisenstein cellular cluster with reuse distance $D = R\sqrt{21} \approx 4.58\,R$) guarantees finite-channel spatial reuse across arbitrarily large territories. Because real disaster meshes have irregular station geometry and directional links, SUPERLINK maps every active radio link $e \in E = E_T \cup S$ to a vertex of the \textbf{Link Interference Conflict Graph} $H_c = (E, I)$:
+\begin{equation}
+  \{e, e'\} \in I \;\Longleftrightarrow\; (e \cap e' \neq \emptyset) \;\lor\; \bigl(\|m_e - m_{e'}\|_2 \le R_I\bigr), \qquad m_e = \tfrac{1}{2}(p_u + p_v).
+  \label{eq:conflict}
+\end{equation}
+
+\subhead{2}{Nationals v3.0 Breakthrough: Orthogonal Dual-Polarization List-$T$-Colouring}
+In Regional v2.0, every link received only a scalar carrier frequency $f_e \in \mathcal{F} \setminus J_e$ from 6 narrowband carriers $\mathcal{F} = \{75, 84, 95, 108, 120, 135\}\,\text{kHz}$ (or 6 LoRa 433 MHz sub-bands) with minimum separation $s = 9\,\text{kHz}$. In dense megacities ($n = 5{,}000$), local spatial cliques exceed degree 6, forcing 1,333 links to go unassigned.
+
+In \textbf{Nationals v3.0}, we exploit electromagnetic wave orthogonality: transverse EM waves oscillating in perpendicular planes --- Vertical ($V, 0^\circ$) vs.\ Horizontal ($H, 90^\circ$), or Right-Hand vs.\ Left-Hand Circular (\code{RHCP}/\code{LHCP}) --- satisfy $\mathbf{E}_V \cdot \mathbf{E}_H = 0$ and share the \emph{same} carrier frequency with negligible cross-talk. Each link is assigned a channel-polarization tuple $(f_e, p_e)$ subject to:
+\begin{equation}
+  (f_e, p_e) \in (\mathcal{F} \setminus J_e) \times \{V, H\}, \qquad \forall\,\{e, e'\} \in I:\quad p_e = p_{e'} \;\Longrightarrow\; |f_e - f_{e'}| \ge s.
+  \label{eq:dualpol}
+\end{equation}
+
+\begin{theorem}[Orthogonal Polarization Capacity Doubling \& Planar Frequency Halving]
+  Let $H_c = (E, I)$ be an interference conflict graph with local available frequency lists $L_e = \mathcal{F} \setminus J_e$ and separation constraint $s$. Under $P = 2$ orthogonal polarizations $\{V, H\}$:
+  \begin{enumerate}
+    \item \textbf{Exact Palette Doubling:} Every vertex $e \in E$ gains an effective orthogonal list size $|L_e^{\mathrm{dual}}| = 2\,|L_e|$, raising the available spectrum capacity from $|\mathcal{F}| = 6$ to $2|\mathcal{F}| = 12$ channels without purchasing additional radio bandwidth.
+    \item \textbf{Graph Bipartite Layer Decomposition:} A valid Dual-Polarization List-$T$-Colouring of $H_c$ exists if and only if $E$ admits a partition $E = E_V \sqcup E_H$ such that the induced conflict subgraphs $H_c[E_V]$ and $H_c[E_H]$ are each independently list-$T$-colourable from $\{L_e\}$.
+    \item \textbf{Hadwiger--Nelson 4-Frequency Sufficiency:} On any unit-distance planar interference deployment ($\chi \le 7$), Dual-Polarization reduces the minimum physical frequencies required from $7$ down to just $\lceil 7/2 \rceil = \mathbf{4}$ physical frequencies ($4 \times 2 = 8 \ge 7$ orthogonal channels).
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  (1) By Eq.\,\eqref{eq:dualpol}, two tuples $(f, p)$ and $(f', p')$ conflict only if $p = p'$ and $|f - f'| < s$. Because $V \neq H$, for every $f \in L_e$, the pairs $(f, V)$ and $(f, H)$ are mutually conflict-free and disjoint, giving $|L_e \times \{V, H\}| = 2|L_e|$.
+  (2) Given any valid assignment $\phi(e) = (f_e, p_e)$, define $E_V = \{e : p_e = V\}$ and $E_H = \{e : p_e = H\}$. For any edge $\{e, e'\} \in I$ with both endpoints in $E_V$, $p_e = p_{e'} = V$ enforces $|f_e - f_{e'}| \ge s$, so $f|_{E_V}$ is a valid list-$T$-colouring of $H_c[E_V]$ (and identically for $E_H$). Conversely, valid list-$T$-colourings on $H_c[E_V]$ and $H_c[E_H]$ impose zero cross-constraints between $E_V$ and $E_H$ by Eq.\,\eqref{eq:dualpol}, yielding a valid joint colouring.
+  (3) Take Isbell's 7-colouring $c : \mathbb{R}^2 \to \{0,1,\dots,6\}$ and map colour $c \mapsto \bigl(f_{\lfloor c/2 \rfloor},\; \{V, H\}_{c \bmod 2}\bigr)$. Distinct colours receive either distinct polarizations or distinct carriers among $\{f_0, f_1, f_2, f_3\}$, using only 4 frequencies.
+\end{proof}
+
+\begin{plainbox}[Emerald]
+  \textbf{The Picket-Fence Intuition:} Imagine two ropes shaken through a vertical picket fence at the \emph{exact same frequency} (84 kHz). The up-and-down wave ($V$) glides straight through the vertical slats (100\%), while the side-to-side wave ($H$) hits the bars and stops dead (0\%). Rotate the receiver antenna by $90^\circ$ and the roles flip --- giving two independent highways on every single frequency!
+\end{plainbox}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[scale=0.88, every node/.style={font=\sffamily}]
+  % Left panel: 3D-like Picket Fence V/H Orthogonality
+  \draw[draw=LightRule, fill=SoftBg, rounded corners=3pt] (-0.4,-1.85) rectangle (7.4,2.05);
+  \node[anchor=north west, font=\fontsize{8}{10}\selectfont\bfseries, text=Indigo] at (-0.25,1.95) {(a) Linear Dual-Pol ($V \perp H$ on 84 kHz)};
+
+  % Propagation axis
+  \draw[->, thick, color=Muted, dashed] (0.0,0) -- (7.0,0) node[right, font=\fontsize{7.5}{9}\selectfont]{$z$};
+
+  % Vertical wave V (passes through vertical gate)
+  \draw[very thick, color=Indigo, domain=0.1:6.6, samples=110] plot (\x, {0.95*sin(deg(2.6*\x))});
+  \foreach \x in {0.6,1.8,3.0,4.2,5.4,6.4} {
+    \draw[->, thin, color=Indigo!70] (\x,0) -- (\x, {0.95*sin(deg(2.6*\x))});
+  }
+  \node[font=\fontsize{7.5}{9}\selectfont\bfseries, text=Indigo] at (1.5,1.32) {$E_V$ ($0^\circ$, passes 100\%)};
+
+  % Horizontal wave H (perspective foreshortened, blocked at x=3.6)
+  \draw[very thick, color=Terracotta, domain=0.1:3.55, samples=70]
+    plot ({\x + 0.30*sin(deg(2.6*\x))}, {0.36*sin(deg(2.6*\x))});
+  \node[font=\fontsize{7.5}{9}\selectfont\bfseries, text=Terracotta] at (1.7,-1.25) {$E_H$ ($90^\circ$, blocked 0\%)};
+
+  % Vertical Polarizer Gate at x=3.6
+  \draw[thick, fill=white, fill opacity=0.85, draw=Ink] (3.35,-1.25) -- (3.85,-0.95) -- (3.85,1.35) -- (3.35,1.05) -- cycle;
+  \foreach \dx in {0.10, 0.20, 0.30, 0.40} {
+    \draw[thick, color=Ink!70] ({3.35+\dx}, {-1.25+0.6*\dx}) -- ({3.35+\dx}, {1.05+0.6*\dx});
+  }
+  \node[font=\fontsize{7}{8.5}\selectfont\bfseries, text=Ink] at (3.6,-1.55) {V-Gate ($0^\circ$)};
+  \node[font=\fontsize{7.5}{9}\selectfont\bfseries, text=Emerald] at (5.65,-0.95) {$I = I_0 \cos^2(\Delta\theta)$};
+
+  % Right panel: Helical Circular Polarization RHCP/LHCP
+  \draw[draw=LightRule, fill=SoftBg, rounded corners=3pt] (7.8,-1.85) rectangle (15.4,2.05);
+  \node[anchor=north west, font=\fontsize{8}{10}\selectfont\bfseries, text=Indigo] at (7.95,1.95) {(b) Circular \code{RHCP/LHCP} (Tilt-Immune)};
+
+  \draw[->, thick, color=Muted, dashed] (8.2,0) -- (14.9,0) node[right, font=\fontsize{7.5}{9}\selectfont]{$z$};
+  % Helix curve (projected 3D corkscrew)
+  \draw[very thick, color=Indigo, domain=8.4:14.4, samples=140]
+    plot ({\x + 0.25*cos(deg(3.2*(\x-8.4)))}, {0.85*sin(deg(3.2*(\x-8.4)))});
+  % Rotating E-field spokes
+  \foreach \x in {8.6,9.2,9.8,10.4,11.0,11.6,12.2,12.8,13.4,14.0} {
+    \draw[->, thin, color=Terracotta!85] (\x,0) -- ({\x + 0.25*cos(deg(3.2*(\x-8.4)))}, {0.85*sin(deg(3.2*(\x-8.4)))});
+  }
+  % Rotation circle indicator
+  \draw[thick, ->, color=Emerald] (14.55,0.65) arc (90:-220:0.42 and 0.65);
+  \node[font=\fontsize{7.5}{9}\selectfont\bfseries, text=Emerald, align=center] at (11.6,-1.35) {$\mathbf{E}$ rotates continuously $\Rightarrow$ $17.0\,\text{dB}$ even at $25^\circ$ cyclone tilt!};
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Electromagnetic polarization orthogonality in SUPERLINK v3.0. \textbf{(a)} Linear $V/H$ waves coexist on the same 84 kHz carrier via orthogonal E-field planes. \textbf{(b)} Helical Circular Polarization (\code{RHCP}/\code{LHCP}) rotates $\mathbf{E}$ continuously, making isolation invariant to cyclone mast sway.}
+\label{fig:pol_geom}
+\end{figure}
+
+\subhead{3}{List-$T$-DSATUR + LCV + Kempe Recolouring \& Megacity Benchmarks}
+In \code{engine/src/inference.cpp}, we solve Eq.\,\eqref{eq:dualpol} via a three-stage heuristic: \textbf{(1) DSATUR priority} (colour the most saturated/constrained link first), \textbf{(2) Least-Constraining Value (LCV)} (choose the $(f, p)$ pair that eliminates the fewest choices from uncoloured neighbours), and \textbf{(3) 1-step / multi-hop Kempe recolouring} (when a link hits a dead end, relocate a neighbour to a valid alternate $(f', p')$ to unlock a clean slot).
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2.5pt,
+  bar width=10pt,
+  width=0.90\textwidth,
+  height=4.7cm,
+  ymin=0, ymax=52,
+  ylabel={\fontsize{8.5}{10}\selectfont Unassigned Links (\%)},
+  xlabel={\fontsize{8.5}{10}\selectfont Jammed Carrier Frequencies out of 6 (Megacity Scale $n = 5{,}000$, $5{,}031$ Links, $R_I = 0.025$)},
+  symbolic x coords={0/6 Jam, 1/6 Jam, 2/6 Jam, 3/6 Jam, 4/6 Jam},
+  xtick=data,
+  ymajorgrids=true,
+  grid style={draw=LightRule!60},
+  axis line style={draw=BodyText},
+  tick label style={font=\fontsize{8}{10}\selectfont},
+  legend style={at={(0.02,0.96)}, anchor=north west, font=\fontsize{7.8}{9.5}\selectfont, draw=LightRule, fill=white},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\fontsize{6.6}{8}\selectfont\bfseries, rotate=90, anchor=west}
+]
+  \addplot[fill=Crimson!75, draw=Crimson] coordinates {(0/6 Jam,26.5) (1/6 Jam,28.6) (2/6 Jam,30.6) (3/6 Jam,37.2) (4/6 Jam,44.1)};
+  \addplot[fill=Indigo!80, draw=Indigo] coordinates {(0/6 Jam,0.22) (1/6 Jam,0.40) (2/6 Jam,0.50) (3/6 Jam,1.89) (4/6 Jam,9.50)};
+  \addplot[fill=Emerald!80, draw=Emerald] coordinates {(0/6 Jam,0.20) (1/6 Jam,0.30) (2/6 Jam,0.44) (3/6 Jam,1.79) (4/6 Jam,9.40)};
+  \legend{Regional Single-Pol (6 ch), Dual-Pol $V/H$ Baseline (12 ch), Dual-Pol + LCV + Kempe v3 (12 ch)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Megacity $n = 5{,}000$ stress test (\code{polar\_benchmark\_results.json} \& \code{nationals\_stress\_results.json}). Dual-Pol $V/H$ slashes unassigned links from 26.5\% ($1{,}333$) down to 0.22\% ($11$); adding LCV + Kempe v3 pushes drops further down to $10$ (0/6 jammed) and $15$ vs.\ $20$ at 1/6 jammed (extra $-25.0\%$).}
+\label{fig:megacity}
+\end{figure}
+
+{\fontsize{8.1}{10.8}\selectfont
+\noindent{\bfseries\color{Muted}Table 2 --- Empirical Dual-Polarization benchmark across Regional ($n{=}300$) and Megacity ($n{=}5{,}000$) topologies}\par
+\vspace{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c r r r r r r @{}}
+  \toprule
+  \color{Muted}Jammed & \multicolumn{2}{c}{\color{Muted}$n=300$ ($323$ links, $R_I=0.075$)} & \multicolumn{4}{c}{\color{Muted}$n=5{,}000$ ($5{,}031$ links, $R_I=0.025$)} \\
+  \cmidrule(lr){2-3} \cmidrule(l){4-7}
+  \color{Muted}(of 6) & \color{Muted}Single-Pol Drops & \color{Muted}Dual-Pol Drops & \color{Muted}Single-Pol Drops & \color{Muted}Dual-Pol Base & \color{Muted}LCV + Kempe v3 & \color{Muted}Total Reduction \\
+  \midrule
+  0 / 6 & 22 (6.8\%)  & \textbf{\color{Emerald}0 (0.0\%)}  & 1,333 (26.5\%) & 11 (0.22\%)  & \textbf{\color{Emerald}10 (0.20\%)}  & \textbf{\color{Emerald}$-99.25\%$} \\
+  1 / 6 & 24 (7.4\%)  & \textbf{\color{Emerald}0 (0.0\%)}  & 1,441 (28.6\%) & 20 (0.40\%)  & \textbf{\color{Emerald}15 (0.30\%)}  & \textbf{\color{Emerald}$-98.96\%$} \\
+  2 / 6 & 35 (10.8\%) & \textbf{\color{Emerald}0 (0.0\%)}  & 1,537 (30.6\%) & 25 (0.50\%)  & \textbf{\color{Emerald}22 (0.44\%)}  & \textbf{\color{Emerald}$-98.57\%$} \\
+  3 / 6 & 51 (15.8\%) & \textbf{\color{Emerald}0 (0.0\%)}  & 1,874 (37.2\%) & 95 (1.89\%)  & \textbf{\color{Emerald}90 (1.79\%)}  & \textbf{\color{Emerald}$-95.20\%$} \\
+  4 / 6 & 87 (26.9\%) & \textbf{\color{Emerald}10 (3.1\%)} & 2,218 (44.1\%) & 478 (9.50\%) & \textbf{\color{Emerald}473 (9.40\%)} & \textbf{\color{Emerald}$-78.67\%$} \\
+  \bottomrule
+\end{tabular*}}
+
+% ==============================================================================
+% PART III: CYCLONE TILT XPD PHYSICS & COSINE HETERODYNE PROOF
+% ==============================================================================
+\partheading{Part III}{Physical RF Reality \& Judge-Proof Derivations}{Malus's Law Cyclone Tilt Physics \& Why Cosine Beats Sine}
+
+\subhead{1}{Real-World Cross-Polarization Leakage (XPD) Under Cyclone Tower Tilt}
+Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. In a real coastal cyclone, wind bends antenna masts by a tilt angle $\delta \in [0^\circ, 45^\circ]$, shifting the inter-antenna angle from $90^\circ$ to $\Delta\theta_{e,e'} = 90^\circ - \delta$. Combining \textbf{Malus's Law} with finite hardware Cross-Polarization Discrimination ($\XPD_{\mathrm{dB}} \approx 20\,\text{dB}$ for practical antennas), the effective cross-polarized interference power is:
+\begin{equation}
+  I_{\mathrm{eff}}(e, e') = P_0 \left(\frac{d_0}{d_{e,e'}}\right)^{\!\gamma} \Bigl[\cos^2(\Delta\theta_{e,e'}) + 10^{-\XPD_{\mathrm{dB}}/10}\Bigr],
+  \qquad
+  \mathrm{Iso}_{\mathrm{dB}}(\delta) = -10\log_{10}\!\Bigl(\sin^2\delta + 10^{-\XPD_{\mathrm{dB}}/10}\Bigr).
+  \label{eq:xpd}
+\end{equation}
+
+\begin{proposition}[Linear Collapse vs.\ Circular Tilt Invariance in Cyclones]
+  Under antenna baseline $\XPD_{\mathrm{dB}} = 20\,\text{dB}$ ($10^{-2} = 1\%$ floor):
+  \begin{enumerate}
+    \item For \textbf{Linear $V/H$} dipoles tilted by $\delta = 25^\circ$, cross-channel leakage jumps from $1.0\%$ to $\sin^2(25^\circ) + 0.01 = \mathbf{18.86\%}$, collapsing isolation from $20.0\,\text{dB}$ down to $\mathbf{7.2\,\text{dB}}$; at $\delta = 45^\circ$, leakage reaches $\mathbf{51.0\%}$ ($2.9\,\text{dB}$), destroying channel separation.
+    \item For \textbf{Circular Polarization (\code{RHCP/LHCP})}, rotating an antenna around its boresight axis shifts only carrier phase ($\mathbf{E}' = e^{j\delta}\mathbf{E}$) while preserving handedness, keeping isolation at $\mathbf{17.0\,\text{dB}}$ at $25^\circ$ and $\mathbf{15.5\,\text{dB}}$ even at $45^\circ$ (accounting for mild off-axis axial-ratio degradation).
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  Substitute $\Delta\theta = \frac{\pi}{2} - \delta$ into Eq.\,\eqref{eq:xpd}: $\cos(\frac{\pi}{2} - \delta) = \sin\delta$. At $\delta = 25^\circ$, $\sin^2(25^\circ) \approx 0.1786$, so total leakage is $0.1786 + 0.01 = 0.1886$, giving $-10\log_{10}(0.1886) = 7.24\,\text{dB}$. At $\delta = 45^\circ$, $\sin^2(45^\circ) + 0.01 = 0.51$, giving $-10\log_{10}(0.51) = 2.92\,\text{dB}$. In contrast, a right-hand circular wave $\mathbf{E}_{\mathrm{RHCP}} = \frac{E_0}{\sqrt{2}}(\hat{x} - j\hat{y})e^{j\omega t}$ is an eigenstate of 2D axial rotation $R(\delta)$ with eigenvalue $e^{j\delta}$; its inner product with $\mathbf{E}_{\mathrm{LHCP}} = \frac{E_0}{\sqrt{2}}(\hat{x} + j\hat{y})e^{j\omega t}$ remains identically $0$ for all $\delta$, leaving only small practical axial-ratio loss.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth,
+  height=4.7cm,
+  xmin=0, xmax=45,
+  ymin=0, ymax=22,
+  xtick={0,5,10,15,25,35,45},
+  xticklabels={$0^\circ$,$5^\circ$,$10^\circ$,$15^\circ$,$25^\circ$,$35^\circ$,$45^\circ$},
+  ytick={0,5,10,15,20},
+  ylabel={\fontsize{8.5}{10}\selectfont Cross-Pol Isolation (dB)},
+  xlabel={\fontsize{8.5}{10}\selectfont Cyclone Antenna Mast Tilt Angle $\delta$ (Baseline $\XPD = 20\,\text{dB}$)},
+  grid=major,
+  grid style={draw=LightRule!60},
+  axis line style={draw=BodyText},
+  tick label style={font=\fontsize{8}{10}\selectfont},
+  legend style={at={(0.03,0.12)}, anchor=south west, font=\fontsize{8}{10}\selectfont, draw=LightRule, fill=white}
+]
+  % 10 dB usable threshold line
+  \addplot[dashed, thick, color=Muted, domain=0:45] {10};
+  \node[font=\fontsize{7.3}{9}\selectfont, text=Muted, anchor=south west] at (axis cs:1,10.2) {10 dB operational isolation floor};
+
+  % Circular RHCP/LHCP
+  \addplot[very thick, color=Indigo, mark=*, mark size=2.3pt] coordinates {
+    (0,20.0) (5,19.2) (10,18.5) (15,18.0) (25,17.0) (35,16.2) (45,15.5)
+  };
+  % Linear V/H
+  \addplot[very thick, color=Terracotta, mark=square*, mark size=2.3pt] coordinates {
+    (0,20.0) (5,17.5) (10,14.0) (15,11.1) (25,7.2) (35,4.7) (45,2.9)
+  };
+  \legend{10 dB Threshold, Circular \code{RHCP/LHCP} (Tilt-Immune), Linear $V/H$ Dipoles (Malus Degradation)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Cyclone mast tilt simulation (\code{nationals\_stress\_results.json}). Linear $V/H$ isolation drops below the $10\,\text{dB}$ floor beyond $17^\circ$ tilt, whereas Circular \code{RHCP/LHCP} remains above $15.5\,\text{dB}$ across the entire $0^\circ$--$45^\circ$ storm range.}
+\label{fig:tilt}
+\end{figure}
+
+\subhead{2}{Why Cosine --- Not Sine --- in Heterodyne Frequency Translation}
+At KVS Chennai Regionals, the college mathematics professor asked a brilliant foundational question: \emph{``Why do you write your heterodyne mixer with $\cos(2\pi f_{\mathrm{LO}} t)$ instead of $\sin(2\pi f_{\mathrm{LO}} t)$?''} We formalize the exact answer below.
+
+\begin{theorem}[Zero-Phase-Twist Heterodyne Translation via Even Cosine Symmetry]
+  Let an incoming amplitude-modulated signal be $s_{\mathrm{in}}(t) = a(t)\cos(2\pi f_{\mathrm{in}} t + \phi)$. Mixing with a cosine local oscillator $2\cos(2\pi f_{\mathrm{LO}} t)$ yields:
+  \begin{equation}
+    y_{\mathrm{mix}}(t) = s_{\mathrm{in}}(t)\cdot 2\cos(2\pi f_{\mathrm{LO}} t)
+    = a(t)\cos\!\bigl(2\pi(f_{\mathrm{in}} - f_{\mathrm{LO}})t + \phi\bigr) + a(t)\cos\!\bigl(2\pi(f_{\mathrm{in}} + f_{\mathrm{LO}})t + \phi\bigr),
+    \label{eq:mixer}
+  \end{equation}
+  preserving both the baseband envelope $a(t)$ and carrier phase $\phi$ with \textbf{zero phase distortion} after low-/bandpass filtering (6th-order Butterworth, $74.3\,\text{dB}$ image suppression, $159.1\,\mu\text{s}$ group delay).
+\end{theorem}
+\begin{proof}
+  By Euler's identity, $\cos(\theta) = \frac{1}{2}(e^{j\theta} + e^{-j\theta}) = \operatorname{Re}\{e^{j\theta}\}$ is an \textbf{even real function} ($\cos(-\theta) = \cos(\theta)$) with zero phase offset at $t = 0$. Setting $A = 2\pi f_{\mathrm{in}} t + \phi$ and $B = 2\pi f_{\mathrm{LO}} t$:
+  \[
+    2\cos(A)\cos(B) = \tfrac{1}{2}\bigl(e^{jA}+e^{-jA}\bigr)\bigl(e^{jB}+e^{-jB}\bigr) = \cos(A - B) + \cos(A + B).
+  \]
+  Compare this against mixing with sine:
+  \begin{itemize}
+    \item \textbf{Cosine $\times$ Sine ($2\cos A\sin B = \sin(A+B) - \sin(A-B)$):} Introduces a $90^\circ$ quadrature rotation ($\cos \to -\sin$) and a sign inversion on the difference carrier, causing coherent BPSK/in-phase demodulators to read $\cos(90^\circ) = 0$ (complete signal null!).
+    \item \textbf{Sine $\times$ Sine ($2\sin A\sin B = \cos(A-B) - \cos(A+B)$):} Maps an odd sine carrier into an even cosine carrier (again rotating carrier phase by $90^\circ$) and flips the sign of the sum component.
+  \end{itemize}
+  Only $\cos \times \cos$ maps the in-phase carrier back into an in-phase cosine at $f_{\mathrm{out}} = |f_{\mathrm{in}} - f_{\mathrm{LO}}|$ with invariant phase $\phi$ --- even if $f_{\mathrm{LO}} > f_{\mathrm{in}}$, because $\cos(-(2\pi|f_{\mathrm{out}}|t)) = \cos(2\pi|f_{\mathrm{out}}|t)$.
+\end{proof}
+
+% ==============================================================================
+% PART IV: ADAPTIVE HYBRID FEC --- REED-SOLOMON RS(15,11) OVER GF(2^4)
+% ==============================================================================
+\partheading{Part IV}{Adaptive Hybrid Forward Error Correction}{Reed--Solomon $\RS(15,11)$ over $\GF(2^4)$ vs.\ Classical Hamming(7,4)}
+
+\subhead{1}{Resolving Judge Feedback: Why Burst Noise Breaks Hamming(7,4)}
+During Regional judging, the panel rightly observed that classical \code{Hamming(7,4)} is an older single-bit-correcting code. In real disaster RF environments, lightning strikes and power-line arcs produce \textbf{contiguous burst errors} (3--6 consecutive corrupted bits), which shatter Hamming's 1-bit-per-7-bit-block ceiling. Yet 8-bit microcontrollers (Arduino Uno, $2\,\text{KB}$ SRAM) cannot comfortably run large byte-level Reed--Solomon codecs alongside crypto buffers.
+
+\textbf{Nationals v3.0 solves this via Adaptive Hybrid FEC:}
+\begin{itemize}
+  \item \textbf{Tier A (8-bit AVR / Arduino Uno):} Ultra-light \code{Hamming(7,4)} ($t = 1$ bit/block, 3 XOR parity equations, $0\,\text{B}$ lookup tables).
+  \item \textbf{Tier B (32-bit ESP32 / Raspberry Pi / C++17 Engine):} Full algebraic \textbf{Reed--Solomon $\RS(15,11)$ over the 16-element Galois field $\GF(2^4)$}, requiring only a $46$-byte antilog/log lookup table while healing \textbf{$t = 2$ full 4-bit symbols (up to 8 burst bits!)} per 60-bit codeword.
+\end{itemize}
+
+For any block code of $N$ symbols with correction radius $t$ under independent symbol error rate $p_s$, exact block recovery probability is:
+\begin{equation}
+  P_{\mathrm{block}}(t) = \sum_{j=0}^{t} \binom{N}{j}\, p_s^{\,j}\, (1 - p_s)^{N - j},
+  \qquad
+  \begin{cases}
+    \text{Hamming}(7,4): & N = 7\text{ bits},\; K = 4,\; t = 1\text{ bit}, \\
+    \RS(15,11): & N = 15\text{ nibbles},\; K = 11,\; t = 2\text{ nibbles } (\le 8\text{ bits}).
+  \end{cases}
+  \label{eq:fec}
+\end{equation}
+
+\subhead{2}{Exact Algebraic Construction of $\RS(15,11)$ in $\GF(2^4)$}
+Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field $\GF(2^4) = \mathbb{F}_2[x] / \langle p(x) \rangle$ using the primitive polynomial $p(x) = x^4 + x + 1$ with primitive element $\alpha$ ($\alpha^4 = \alpha + 1$, $\alpha^{15} = 1$). Every 4-bit nibble is an element of $\GF(2^4)$ where addition is bitwise XOR.
+
+\begin{enumerate}
+  \item \textbf{Systematic Generator Polynomial ($d_{\min} = N - K + 1 = 5 = 2t + 1$):}
+  \[
+    g(x) = (x - \alpha)(x - \alpha^2)(x - \alpha^3)(x - \alpha^4) = x^4 + \alpha^{13}x^3 + \alpha^6 x^2 + \alpha^3 x + \alpha^{10}.
+  \]
+  For an 11-nibble message polynomial $m(x) = \sum_{i=0}^{10} m_i x^i$, systematic encoding computes the 4-nibble parity remainder $r_{\mathrm{par}}(x) = x^4 m(x) \bmod g(x)$ and transmits $c(x) = x^4 m(x) + r_{\mathrm{par}}(x)$, guaranteeing $c(\alpha^j) = 0$ for $j \in \{1, 2, 3, 4\}$.
+  \item \textbf{Syndrome Computation:} Upon receiving $r(x) = c(x) + e(x)$, evaluate four syndromes $S_j = r(\alpha^j) = e(\alpha^j)$ for $j = 1, 2, 3, 4$. If $S_1 = S_2 = S_3 = S_4 = 0$, the codeword is clean.
+  \item \textbf{Exact 1- \& 2-Error Locator, Chien Search \& Magnitude Solver:} Let $\Delta = S_1 S_3 + S_2^2$ (the $2\times 2$ Hankel determinant over $\GF(2^4)$):
+  \begin{itemize}
+    \item \emph{Single symbol error ($\Delta = 0,\; S_1 \neq 0$):} Error location $X_1 = S_2 / S_1 = \alpha^k$ and error value $Y_1 = S_1^2 / S_2$; heal via $r_k \leftarrow r_k \oplus Y_1$.
+    \item \emph{Two symbol errors ($\Delta \neq 0$):} Solve the $2\times 2$ Newton identity system directly (zero Berlekamp--Massey iteration overhead!):
+    \[
+      \sigma_1 = \frac{S_1 S_4 + S_2 S_3}{\Delta}, \qquad
+      \sigma_2 = \frac{S_2 S_4 + S_3^2}{\Delta}, \qquad
+      \Lambda(x) = 1 + \sigma_1 x + \sigma_2 x^2.
+    \]
+    Chien search evaluates $\Lambda(\alpha^{-i}) = 0$ across $i \in \{0,\dots,14\}$ to find both corrupted positions $X_1, X_2$, and linear elimination solves magnitudes $Y_2 = (S_2 + S_1 X_1)/(X_2(X_1 + X_2))$ and $Y_1 = (S_1 + Y_2 X_2)/X_1$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{theorem}[Deterministic 5-Bit Burst Immunity \& 22.1\% Airtime Reduction]
+  To protect 44 payload bits (11 nibbles):
+  \begin{enumerate}
+    \item \textbf{Lower Overhead:} \code{Hamming(7,4)} requires $11 \times 7 = \mathbf{77}$ transmitted bits (rate $57.1\%$), whereas $\RS(15,11)$ requires only $15 \times 4 = \mathbf{60}$ transmitted bits (rate $73.3\%$) --- saving \textbf{22.1\% airtime and battery power}.
+    \item \textbf{Guaranteed Burst Correction:} Any contiguous burst of $b \le 5$ bits spans at most $\lceil (b + 3)/4 \rceil \le 2$ adjacent 4-bit nibbles. Because $\RS(15,11)$ corrects any $t = 2$ corrupted nibbles regardless of how many bits inside each nibble flip, it achieves \textbf{100.0\% deterministic recovery} on every contiguous burst of length $1, 2, 3, 4,$ or $5$ bits (and up to $8$ bits when nibble-aligned).
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  (1) Direct arithmetic: $11 \cdot 7 = 77$ vs.\ $15 \cdot 4 = 60$, yielding $(77 - 60)/77 = 17/77 \approx 22.08\%$ reduction.
+  (2) Consider a contiguous bit burst $[u, u + b - 1]$ of length $b \le 5$. Suppose it begins at bit offset $r \in \{0, 1, 2, 3\}$ inside nibble $q$. The burst finishes at bit offset $r + b - 1 \le 3 + 5 - 1 = 7$, which lies inside nibble $q + 1$ (since nibble $q+1$ covers offsets $4, 5, 6, 7$). Hence at most 2 nibbles ($q$ and $q+1$) are touched. Since $d_{\min} = 5 = 2(2)+1$, the decoder recovers both nibbles with probability $1$.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2.5pt,
+  bar width=9pt,
+  width=0.92\textwidth,
+  height=4.7cm,
+  ymin=0, ymax=116,
+  ylabel={\fontsize{8.5}{10}\selectfont Packet Survival (\%)},
+  xlabel={\fontsize{8.5}{10}\selectfont Noise / Lightning Burst Regime ($10{,}000$ Monte Carlo Packets per Scenario)},
+  symbolic x coords={1-bit Flip, 2 Rand Flips, 2-bit Burst, 4-bit Burst, 5-bit Burst, 8-bit Burst},
+  xtick=data,
+  ymajorgrids=true,
+  grid style={draw=LightRule!60},
+  axis line style={draw=BodyText},
+  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
+  legend style={at={(0.98,0.96)}, anchor=north east, font=\fontsize{7.8}{9.5}\selectfont, draw=LightRule, fill=white},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\fontsize{6.5}{8}\selectfont\bfseries, yshift=1pt}
+]
+  \addplot[fill=Muted!55, draw=Muted] coordinates {(1-bit Flip,0) (2 Rand Flips,0) (2-bit Burst,0) (4-bit Burst,0) (5-bit Burst,0) (8-bit Burst,0)};
+  \addplot[fill=Terracotta!85, draw=Terracotta] coordinates {(1-bit Flip,100) (2 Rand Flips,92.2) (2-bit Burst,12.7) (4-bit Burst,0) (5-bit Burst,0) (8-bit Burst,0)};
+  \addplot[fill=Indigo!85, draw=Indigo] coordinates {(1-bit Flip,100) (2 Rand Flips,100) (2-bit Burst,100) (4-bit Burst,100) (5-bit Burst,100) (8-bit Burst,26.6)};
+  \legend{Uncoded (44 b), Hamming(7,4) (77 b), $\RS(15,11)$ over $\GF(2^4)$ (60 b)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Adaptive Hybrid FEC Monte Carlo benchmark (\code{nationals\_stress\_results.json}, 10,000 packets/scenario). On 4- and 5-bit storm bursts, \code{Hamming(7,4)} fails 100\% of the time while $\RS(15,11)$ recovers 100.0\% using 22.1\% fewer bits.}
+\label{fig:fec}
+\end{figure}
+
+% ==============================================================================
+% PART V: SECURITY, C++17 VERIFICATION & 4-TIER NATIONAL ABLATION PROTOCOL
+% ==============================================================================
+\partheading{Part V}{Security, C++17 Verification \& National Ablation}{Zero-Trust Chained Audit, C++17 Engine Proofs \& 4-Tier RF Protocol}
+
+\subhead{1}{End-to-End Confidentiality \& Chained 128-Bit Hop Auditing}
+Every emergency payload $M$ is encrypted end-to-end before leaving the origin tower and cryptographically audited at every intermediate relay $i$ via chained HMAC tags:
+\begin{equation}
+  C = M \oplus \mathrm{SHA256}(K_{\mathrm{enc}} \,\|\, \text{nonce} \,\|\, \text{ctr}),
+  \qquad
+  \tau_i = \HMAC\text{-SHA256}_{K_i}\!\bigl(\tau_{i-1} \,\|\, \mathrm{id}_i \,\|\, C\bigr).
+  \label{eq:sec}
+\end{equation}
+If any adversary eavesdrops on the air, they observe uniform random ciphertext $C$; if any compromised relay drops a hop, replays an old frame, or flips a single bit of $C$, HQ's recursive verification raises \code{TAMPER 401} (verified across \textbf{1,600 / 1,600 adversarial tamper trials}).
+
+\subhead{2}{Verified C++17 Engine Self-Test Suite (\code{./smartlink --self-test})}
+All Nationals v3.0 algorithms run natively in C++17 (\code{engine/src/fec.hpp}, \code{inference.cpp}, \code{main.cpp}) with zero external libraries. Table 3 summarizes the 7/7 deterministic verification suite.
+
+{\fontsize{8.1}{10.8}\selectfont
+\noindent{\bfseries\color{Muted}Table 3 --- C++17 Engine v3.0 Self-Test Verification (\code{engine/src/main.cpp} --- 7/7 PASS)}\par
+\vspace{2pt}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.07\textwidth} >{\bfseries\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}X >{\bfseries\color{Emerald}}p{0.09\textwidth} @{}}
+  \toprule
+  \color{Muted}Test & \color{Muted}Subsystem Verified & \color{Muted}Quantitative Assertion Passed & \color{Muted}Result \\
+  \midrule
+  \code{[1/7]} & Topology \& Bridge Coverage & Kruskal MST + CELF greedy backup selection closes critical bridge cuts. & PASS \\
+  \code{[2/7]} & $O(1)$ Bypass Failover & Pre-computed \code{bypass[e]} table matches exact surviving cycle reroute. & PASS \\
+  \code{[3/7]} & Hamming(7,4) AVR Codec & Single-bit error injection per 7-bit block deterministically repaired. & PASS \\
+  \code{[4/7]} & SHA-256 CTR + Chained HMAC & End-to-end encryption + multi-hop $\tau_i$ audit rejects tampered packets. & PASS \\
+  \code{[5/7]} & Conflict Graph Colouring & Valid frequency assignment under spacing $s = 9\,\text{kHz}$ and jammer lists. & PASS \\
+  \code{[6/7]} & \textbf{$\RS(15,11)$ Burst Healing} & Injects 2-nibble storm bursts across 12 blocks: heals \textbf{24/24 symbols (84 corrupted bits)} + HMAC verified! & PASS \\
+  \code{[7/7]} & \textbf{Dual-Pol $V/H$ Colouring} & 6-node hub under 50\% carrier jamming: Single-Pol drops $2 \to$ Dual-Pol drops \textbf{0} (\code{V:3 / H:2}). & PASS \\
+  \bottomrule
+\end{tabularx}}
+
+\subhead{3}{National-Level 4-Tier Ablation \& Physical RF Validation Protocol}
+To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidence ($n \ge 30$ trials per tier, Mean $\pm$ SD error bars), SUPERLINK's live hardware validation follows the four-tier controlled ablation matrix below:
+
+{\fontsize{8.0}{10.6}\selectfont
+\noindent{\bfseries\color{Muted}Table 4 --- Controlled 4-Tier Hardware Ablation \& Obstacle Matrix ($n \ge 30$ Trials per Tier)}\par
+\vspace{2pt}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Ablation Tier & \color{Muted}Active Protocol Stack & \color{Muted}Isolated Mechanism & \color{Muted}Logged Metrics ($n \ge 30$, Mean $\pm$ SD) \\
+  \midrule
+  Tier 1 (Raw) & Single-channel 5-node mesh; no colouring, no pol, no FEC/HMAC. & Baseline collision \& corruption floor. & Packet Delivery Ratio (PDR \%), end-to-end RF latency (ms), corrupted frames (\%). \\[3pt]
+  Tier 2 (+ Colour) & Tier 1 + Hadwiger--Nelson List-$T$-DSATUR carrier assignment. & Co-channel interference elimination. & $\Delta\text{PDR}$ (\%), simultaneous 5-node burst collision drop reduction. \\[3pt]
+  Tier 3 (+ Dual-Pol) & Tier 2 + $V/H$ (swivel detent dial $0^\circ, 45^\circ, 90^\circ$) \& Circular. & Spatial spectrum reuse \& physical isolation. & Measured $\XPD$ (dB) at $0^\circ/45^\circ/90^\circ$, RSSI (dBm) across LOS, concrete walls \& foliage. \\[3pt]
+  Tier 4 (Full v3) & Tier 3 + $O(1)$ failover + Hybrid $\RS(15,11)$/Hamming + HMAC. & Sub-$\mu$s MCU switch, burst healing \& zero-trust. & MCU lookup ($\mu$s via \code{ESP.getCycleCount()}), RF reroute (ms), burst heal (\%), spoof reject (\%), SRAM / 24h mAh. \\
+  \bottomrule
+\end{tabularx}}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=Indigo, fill=SoftBg, rounded corners=2.5pt, thick, minimum height=1.15cm, text width=2.85cm, align=center, font=\fontsize{7.6}{9.5}\selectfont},
+  arr/.style={->, >=Latex, thick, color=Terracotta}
+]
+  \node[box] (t1) {\textbf{\color{Indigo}Tier 1: Raw Mesh}\\Single-ch baseline\\(collision floor)};
+  \node[box, right=0.55cm of t1] (t2) {\textbf{\color{Indigo}Tier 2: + Colouring}\\List-$T$-DSATUR\\(conflict-free)};
+  \node[box, right=0.55cm of t2] (t3) {\textbf{\color{Indigo}Tier 3: + Dual-Pol}\\$V/H$ \& \code{RHCP/LHCP}\\($2\times$ channels)};
+  \node[box, right=0.55cm of t3, draw=Terracotta, fill=white] (t4) {\textbf{\color{Terracotta}Tier 4: SUPERLINK v3}\\$O(1)$ + $\RS(15,11)$\\+ Chained HMAC};
+
+  \draw[arr] (t1) -- (t2);
+  \draw[arr] (t2) -- (t3);
+  \draw[arr] (t3) -- (t4);
+
+  % Judge-proof timing callout bar underneath
+  \node[draw=LightRule, fill=white, rounded corners=2pt, below=0.35cm of $(t2.south)!0.5!(t3.south)$, text width=13.6cm, align=center, font=\fontsize{7.8}{10}\selectfont] {
+    \textbf{\color{Indigo}Live Stall Interactive Hardware Controls:}
+    \quad (1) \textbf{Red Disaster Kill-Switch} on Relay Tower \quad\textperiodcentered\quad
+    (2) \textbf{Inject Noise / Spoof Buttons} (Green RS Heal vs.\ Red HMAC Reject) \quad\textperiodcentered\quad
+    (3) \textbf{$0^\circ/45^\circ/90^\circ$ Polarization Detent Dial} with live OLED RSSI readout.
+  };
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Progressive 4-tier National ablation architecture linking each mathematical theorem to a live, judge-triggerable physical experiment on the 5-tower tabletop exhibit.}
+\label{fig:ablation}
+\end{figure}
+
+% ==============================================================================
+% SECTION 1 (FINAL PAGE): MASTER EQUATIONS, COMPLEXITY & REFERENCES
+% ==============================================================================
+\partheading{Section 1}{Formal Reference \& Complexity}{Master Mathematical Reference (Eqs.\ 1--13), Complexity \& References}
+
+{\fontsize{7.9}{10.4}\selectfont
+\noindent{\bfseries\color{Muted}Table 5 --- Complete SUPERLINK Nationals v3.0 Equations Summary}\par
+\vspace{2pt}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.055\textwidth} >{\bfseries\raggedright\arraybackslash}p{0.175\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Eq. & \color{Muted}Layer & \color{Muted}Formulation \& Key Scope Conditions \\
+  \midrule
+  (1) & MST Backbone & $T^* = \arg\min_T \sum_{e \in T} c_e$ via Kruskal + DSU on symmetrized $q$-NN graph ($R_c = 0.55,\; q = 12$). \\
+  (2) & Cycle Coverage & $\Cov(S) = \bigcup_{\ell \in S} P_T(\ell),\; F(S) = \sum_{e \in \Cov(S)} w_e,\; \max_{|S| \le k} F(S)$. \\
+  (3) & Submodularity & $\Delta(\ell \mid A) \ge \Delta(\ell \mid B)\;\forall A \subseteq B \;\Rightarrow\; F(S_g) \ge (1 - 1/e) F(S^*)$ (fails for cut-vertices on $K_{1,3}$). \\
+  (4) & $O(1)$ Failover & $\code{bypass}[e] = \ell\;\forall e \in P_T(\ell) \setminus \Cov(S_{\mathrm{prev}}) \;\Rightarrow\; 0.54\,\mu\text{s}$ MCU lookup (distinct from RF ms air-time). \\
+  (5)--(6) & Global Strength & $\lambda_2(L_{\mathrm{lap}}) = \min_{x \perp \mathbf{1}} \frac{x^\top L_{\mathrm{lap}} x}{x^\top x}$ ($3.6\times$ gain); $R_{\mathrm{cycle}}(p;\ell) = p^\ell + \ell p^{\ell-1}(1-p) > p^{\ell-1}$. \\
+  (7) & Hadwiger--Nelson & $5 \le \chi(\mathbb{R}^2) \le 7$; Eisenstein 7-colouring $c(q,r) = (q+3r) \bmod 7$; 4 frequencies suffice with Dual-Pol. \\
+  (8) & Conflict Graph & $H_c = (E, I)$ with $\{e, e'\} \in I \iff (e \cap e' \neq \emptyset) \lor (\|m_e - m_{e'}\|_2 \le R_I)$. \\
+  (9) & \textbf{Dual-Pol List-$T$} & $(f_e, p_e) \in (\mathcal{F} \setminus J_e) \times \{V, H\}$; $p_e = p_{e'} \Rightarrow |f_e - f_{e'}| \ge s = 9\,\text{kHz}$ ($-99.25\%$ drops at $n{=}5{,}000$). \\
+  (10) & \textbf{Cyclone XPD} & $I_{\mathrm{eff}}(e,e') = P_0(d_0/d)^\gamma[\cos^2(\Delta\theta) + 10^{-\XPD_{\mathrm{dB}}/10}]$; Circular holds $17.0\,\text{dB}$ vs.\ Linear $7.2\,\text{dB}$ at $25^\circ$. \\
+  (11) & Cosine Mixer & $y_{\mathrm{mix}}(t) = s_{\mathrm{in}}(t)\cdot 2\cos(2\pi f_{\mathrm{LO}} t) = a(t)\cos(A-B) + a(t)\cos(A+B)$ (zero $90^\circ$ phase twist). \\
+  (12) & \textbf{Hybrid FEC} & $P_{\mathrm{block}}(t) = \sum_{j=0}^t \binom{N}{j} p_s^j (1-p_s)^{N-j}$; Uno \code{Hamming(7,4)} + ESP32/Pi $\RS(15,11)$ over $\GF(2^4)$. \\
+  (13) & Zero-Trust Audit & $C = M \oplus \mathrm{SHA256}(K_{\mathrm{enc}}\,\|\,\text{nonce}\,\|\,\text{ctr})$; $\tau_i = \HMAC_{K_i}(\tau_{i-1}\,\|\,\mathrm{id}_i\,\|\,C)$ ($1{,}600/1{,}600$ tamper block). \\
+  \bottomrule
+\end{tabularx}}
+
+\vspace{7pt}
+{\fontsize{7.9}{10.4}\selectfont
+\noindent{\bfseries\color{Muted}Table 6 --- Algorithmic Pipeline \& Big-$O$ Complexity (Nationals v3.0 Engine)}\par
+\vspace{2pt}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X @{}}
+  \toprule
+  \color{Muted}Pipeline Stage & \color{Muted}Algorithm / Data Structure & \color{Muted}Time Complexity & \color{Muted}Space \& Implementation Notes \\
+  \midrule
+  1.\ Backbone Tree & Kruskal MST + path-compressed DSU & $O(m_0 \log m_0)$ & $O(n + m_0)$; exact minimum-cost spanning backbone. \\
+  2.\ Backup Selection & CELF lazy max-heap + DSU contraction & $O(k \cdot H_P)$ worst; sub-linear avg & Contracts covered tree paths in $O(\alpha(n))$; builds \code{bypass[e]}. \\
+  3.\ Runtime Failover & Pre-computed \code{bypass[e]} lookup & $O(1)$ ($0.54\,\mu\text{s}$ MCU) & Distinct from physical RF retransmission latency (ms). \\
+  4.\ Dual-Pol Colouring & List-$T$-DSATUR + LCV + Kempe & $O(m\log m + 2r(m + |I|))$ & $193.2\,\text{ms}$ baseline at $n{=}5{,}000$; $2r = 12$ orthogonal channels. \\
+  5.\ Hybrid FEC Codec & $\RS(15,11)$ over $\GF(2^4)$ (46 B LUT) & $O(N \cdot t)$ per 60-bit block & Exact $2\times 2$ Hankel solver + Chien search; Uno uses Hamming(7,4). \\
+  6.\ Crypto Audit & SHA-256 CTR + chained HMAC-SHA256 & $O(|M| + h)$ for $h$ hops & Constant-time tag verification; 128-bit truncated hop chain. \\
+  \bottomrule
+\end{tabularx}}
+
+\vspace{7pt}
+\begin{calloutbox}[Indigo]{Honest Engineering Boundaries \& Hardware Constraints}
+  \textbf{(1) 8-bit SRAM Ceiling:} Arduino Uno's $2\,\text{KB}$ SRAM limits it to \code{Hamming(7,4)} sensing; full $\RS(15,11)$ + HMAC runs on 32-bit ESP32 / Raspberry Pi relays. \textbf{(2) Multi-Polarization Hardware:} Practical $20\,\text{dB}$ $\XPD$ requires careful dipole orthogonality or helical/patch circular antennas; multipath reflections in dense concrete interiors can reduce effective $\XPD$, which our Tier 3 physical obstacle matrix explicitly measures. \textbf{(3) Cut-Vertex vs.\ Bridge Protection:} Maximizing $F(S)$ guarantees 2-edge-connectivity on covered edges, not automatic elimination of shared hub articulation vertices (handled via multi-cut testing and redundant relay placement).
+\end{calloutbox}
+
+\vspace{4pt}
+{\fontsize{9.5}{12}\selectfont\bfseries\color{Ink}References}\par
+\vspace{1pt}
+{\fontsize{7.8}{10.5}\selectfont\color{BodyText}
+\begin{enumerate}[label={[\arabic*]}, itemsep=1.5pt, topsep=1pt, leftmargin=1.9em]
+  \item G.\ L.\ Nemhauser, L.\ A.\ Wolsey, and M.\ L.\ Fisher, ``An analysis of approximations for maximizing submodular set functions---I,'' \emph{Mathematical Programming}, vol.\ 14, pp.\ 265--294, 1978.
+  \item A.\ D.\ N.\ J.\ de Grey, ``The chromatic number of the plane is at least 5,'' \emph{Geombinatorics}, vol.\ 28, no.\ 1, pp.\ 18--31, 2018.
+  \item I.\ S.\ Reed and G.\ Solomon, ``Polynomial codes over certain finite fields,'' \emph{Journal of the Society for Industrial and Applied Mathematics (SIAM)}, vol.\ 8, no.\ 2, pp.\ 300--304, 1960.
+  \item J.\ Leskovec et al., ``Cost-effective outbreak detection in networks (CELF),'' \emph{Proc.\ ACM SIGKDD}, pp.\ 420--429, 2007.
+  \item D.\ Br\'elaz, ``New methods to color the vertices of a graph (DSATUR),'' \emph{Communications of the ACM}, vol.\ 22, no.\ 4, pp.\ 251--256, 1979.
+  \item M.\ Fiedler, ``Algebraic connectivity of graphs,'' \emph{Czechoslovak Mathematical Journal}, vol.\ 23, no.\ 2, pp.\ 298--305, 1973.
+  \item C.\ A.\ Balanis, \emph{Antenna Theory: Analysis and Design}, 4th ed., Wiley, 2016 (Polarization Loss Factor, Malus's Law \& XPD).
+  \item H.\ Krawczyk and P.\ Eronen, ``HMAC-based Extract-and-Expand Key Derivation Function (HKDF),'' \emph{IETF RFC 5869}, 2010.
+\end{enumerate}}
+
+\end{document}
