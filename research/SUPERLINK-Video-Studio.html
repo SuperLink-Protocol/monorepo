@@ -433,109 +433,157 @@ function renderWorld(c, light, now) {
     }
   }
 
-  // ---- STATION 04: POLARIZATION PICKET-FENCE ANALOGY -> 12 CHANNELS -> 5,000-NODE PROOF -> CYCLONE TILT (1650, 1050) ----
+  // ---- STATION 04: CINEMATIC 3D POLARIZATION (HADWIGER-NELSON 3D STYLE) -> 12 CH -> 5,000 PROOF -> CYCLONE HELIX (1650, 1050) ----
   {
     const cx = 1650, cy = 1050;
     const b = stopBeatState[4];
     const t0 = now / 1000;
 
-    // Helper: draw 3D perspective picket-fence polarizer plate at (fx, fy) rotated by angle (0 = vertical slits, PI/2 = horizontal slits)
-    const drawFence = (fx, fy, rotRad, wPlate = 76, hPlate = 128, alertGlow = false) => {
+    // True 3D isometric-perspective projector matching Stop 03's cinematic feel!
+    // x = beam travel axis (-380..+380), y = vertical (up/down), z = horizontal (left/right depth)
+    const proj3D = (x, y, z, ox = cx, oy = cy - 18) => {
+      const yaw = -0.34, pitch = 0.24;
+      const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
+      const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+      const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+      const persp = 920 / (920 + z2 * 0.55);
+      return [ox + x1 * persp, oy - y2 * persp, z2];
+    };
+
+    // Draw a crisp 3D polarizer gate plane at beam position x = gx rotated by angle theta (0 = Vertical pass, PI/2 = Horizontal pass)
+    const draw3DGate = (gx, theta, rad = 96, ox = cx, oy = cy - 18, alertMode = false) => {
+      const cT = Math.cos(theta), sT = Math.sin(theta);
+      const corners = [[-rad, -rad], [rad, -rad], [rad, rad], [-rad, rad]].map(([u, v]) => {
+        // u = transverse horizontal, v = transverse vertical, rotated by theta in y-z plane
+        const ry = v * cT - u * sT;
+        const rz = v * sT + u * cT;
+        return proj3D(gx, ry, rz, ox, oy);
+      });
       c.save();
-      c.translate(fx, fy);
-      // Slight 3D isometric skew so the fence looks like a real physical gate the wave passes through!
-      c.transform(0.72, -0.22, 0, 1, 0, 0);
-      c.rotate(rotRad);
-      c.fillStyle = P.card;
-      c.strokeStyle = alertGlow ? P.alert : P.fg;
-      c.lineWidth = 2.6;
-      if (alertGlow) { c.shadowColor = P.alert; c.shadowBlur = 14; }
-      c.beginPath(); c.roundRect(-wPlate/2, -hPlate/2, wPlate, hPlate, 8); c.fill(); c.stroke();
+      c.fillStyle = alertMode ? P.alertSoft : (light ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)');
+      c.strokeStyle = alertMode ? P.alert : P.fg;
+      c.lineWidth = 2.4;
+      if (alertMode) { c.shadowColor = P.alert; c.shadowBlur = 14; }
+      c.beginPath();
+      corners.forEach(([px, py], i) => i === 0 ? c.moveTo(px, py) : c.lineTo(px, py));
+      c.closePath(); c.fill(); c.stroke();
       c.shadowBlur = 0;
-      // Draw fence bars leaving a clean central slit along the vertical axis (rotates with plate!)
-      c.strokeStyle = alertGlow ? P.alert : P.muted;
-      c.lineWidth = 2.2;
-      for (let sx = -wPlate/2 + 12; sx <= wPlate/2 - 12; sx += 13) {
-        if (Math.abs(sx) < 7) continue; // crisp open channel in the center!
-        c.beginPath(); c.moveTo(sx, -hPlate/2 + 8); c.lineTo(sx, hPlate/2 - 8); c.stroke();
+
+      // Parallel polarizer bars leaving a glowing open transmission slit along rotated v-axis!
+      for (let u = -rad + 16; u <= rad - 16; u += 18) {
+        const isSlitEdge = Math.abs(u) < 20;
+        const pA = proj3D(gx, (-rad + 10) * cT - u * sT, (-rad + 10) * sT + u * cT, ox, oy);
+        const pB = proj3D(gx, ( rad - 10) * cT - u * sT, ( rad - 10) * sT + u * cT, ox, oy);
+        line(c, pA[0], pA[1], pB[0], pB[1], isSlitEdge ? (alertMode ? P.alert : P.fg) : P.dim, isSlitEdge ? 2.6 : 1.5);
       }
-      // Highlight the open central slit
-      c.strokeStyle = P.fg; c.lineWidth = 2.0;
-      c.beginPath(); c.moveTo(-6, -hPlate/2 + 6); c.lineTo(-6, hPlate/2 - 6);
-      c.moveTo(6, -hPlate/2 + 6); c.lineTo(6, hPlate/2 - 6); c.stroke();
       c.restore();
     };
 
     if (b <= 1) {
-      // BEATS 0 & 1: THE JUMP-ROPE + PICKET FENCE ANALOGY (0 = Vertical Slit, 1 = Rotates 90° to Horizontal Slit!)
-      const rotP = b >= 1 ? easeInOutCubic(tBeat(4, 1) / 0.9) : 0;
-      const rotAng = rotP * (Math.PI / 2);
-      const vPass = rotP < 0.5;
-      const hPass = rotP >= 0.5;
+      // BEATS 0 & 1: UNIFIED 3D ORTHOGONAL EM BEAM PASSING THROUGH A LIVE ROTATING 3D POLARIZER GATE!
+      // Beat 0: theta = 0° (Vertical V passes 100%, Horizontal H dies to 0% at the gate!)
+      // Beat 1: theta smoothly rotates 0° -> 90° — watch V morph 100%->0% while H morphs 0%->100% live!
+      const rotP = b >= 1 ? easeInOutCubic(tBeat(4, 1) / 1.35) : 0;
+      const theta = rotP * (Math.PI / 2);
+      const vTrans = Math.cos(theta);          // amplitude of V after gate (1 -> 0)
+      const hTrans = Math.sin(theta);          // amplitude of H after gate (0 -> 1)
+      const vPct = Math.round(vTrans * vTrans * 100);
+      const hPct = Math.round(hTrans * hTrans * 100);
 
-      // Two clean parallel lanes: Top lane = Vertical Jump Rope (V), Bottom lane = Horizontal Jump Rope (H)
-      const yV = cy - 95, yH = cy + 68;
-      const xStart = cx - 410, xFence = cx + 10, xEnd = cx + 410;
+      // 3D Propagation Axis
+      const ax0 = proj3D(-390, 0, 0), ax1 = proj3D(390, 0, 0);
+      line(c, ax0[0], ax0[1], ax1[0], ax1[1], P.border, 1.5, [6, 6]);
 
-      // Guide axes
-      line(c, xStart, yV, xEnd, yV, P.border, 1.2, [4, 5]);
-      line(c, xStart, yH, xEnd, yH, P.border, 1.2, [4, 5]);
-
-      // --- TOP LANE: VERTICAL WAVE (UP & DOWN ↕) ---
+      // --- 1. HORIZONTAL WAVE (E_z — oscillating in Z, dashed ribbon + perpendicular field ribs) ---
       c.save();
-      c.strokeStyle = P.fg; c.lineWidth = 3.2; c.lineCap = 'round';
-      if (vPass) { c.shadowColor = P.glow; c.shadowBlur = 12; }
+      // Left half (before gate: full 100% amplitude)
+      for (let x = -360; x <= -16; x += 22) {
+        const z = Math.sin(x * 0.036 - t0 * 5.2) * 76;
+        const p0 = proj3D(x, 0, 0), p1 = proj3D(x, 0, z);
+        line(c, p0[0], p0[1], p1[0], p1[1], P.dim, 1.1);
+      }
+      c.strokeStyle = P.muted; c.lineWidth = 2.6; c.setLineDash([7, 4]);
       c.beginPath();
-      const vMaxX = vPass ? xEnd : xFence - 12;
-      for (let x = xStart; x <= vMaxX; x += 4) {
-        const y = yV + Math.sin((x - xStart) * 0.045 - t0 * 6.0) * 34;
-        if (x === xStart) c.moveTo(x, y); else c.lineTo(x, y);
+      for (let x = -370; x <= 0; x += 5) {
+        const z = Math.sin(x * 0.036 - t0 * 5.2) * 76;
+        const [px, py] = proj3D(x, 0, z);
+        if (x === -370) c.moveTo(px, py); else c.lineTo(px, py);
       }
       c.stroke();
-      // Blocked flat dead line after fence when H-slit blocks V wave!
-      if (!vPass) {
-        line(c, xFence + 24, yV, xEnd, yV, P.alertSoft, 2.2, [5, 6]);
-        label(c, P, 'BLOCKED  ✕  cos²(90°) = 0', cx + 225, yV - 22, 13, 1, P.alert, true);
-      } else {
-        label(c, P, 'PASSES THROUGH  ✓', cx + 225, yV - 44, 13, 1, P.fg, true);
-      }
-      c.restore();
-      label(c, P, 'V · UP-DOWN ↕', xStart + 65, yV - 48, 12.5, 1, P.fg, true);
 
-      // --- BOTTOM LANE: HORIZONTAL WAVE (LEFT & RIGHT ↔ in 3D perspective!) ---
+      // Right half (after gate: amplitude = hTrans! Flat dead at 0°, full bright wave at 90°!)
+      if (hTrans > 0.03) {
+        for (let x = 18; x <= 360; x += 22) {
+          const z = Math.sin(x * 0.036 - t0 * 5.2) * 76 * hTrans;
+          const p0 = proj3D(x, 0, 0), p1 = proj3D(x, 0, z);
+          line(c, p0[0], p0[1], p1[0], p1[1], P.muted, 1.2);
+        }
+        c.strokeStyle = P.fg; c.lineWidth = 3.0; c.shadowColor = P.glow; c.shadowBlur = 12 * hTrans;
+        c.beginPath();
+        for (let x = 0; x <= 370; x += 5) {
+          const z = Math.sin(x * 0.036 - t0 * 5.2) * 76 * hTrans;
+          const [px, py] = proj3D(x, 0, z);
+          if (x === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+      } else {
+        // Blocked alert marker right at gate exit
+        const pb = proj3D(18, 0, 0);
+        c.fillStyle = P.alert; c.beginPath(); c.arc(pb[0], pb[1], 7, 0, Math.PI * 2); c.fill();
+      }
+      c.setLineDash([]); c.restore();
+
+      // --- 2. DRAW 3D ROTATING POLARIZER GATE AT x = 0 ---
+      draw3DGate(0, theta, 96);
+
+      // --- 3. VERTICAL WAVE (E_y — oscillating in Y, crisp solid line + field ribs) ---
       c.save();
-      c.strokeStyle = hPass ? P.fg : P.fg2;
-      c.lineWidth = 3.0; c.setLineDash([7, 4]); c.lineCap = 'round';
-      if (hPass) { c.shadowColor = P.glow; c.shadowBlur = 12; }
+      for (let x = -360; x <= -16; x += 22) {
+        const y = Math.sin(x * 0.036 - t0 * 5.2) * 78;
+        const p0 = proj3D(x, 0, 0), p1 = proj3D(x, y, 0);
+        line(c, p0[0], p0[1], p1[0], p1[1], P.muted, 1.1);
+      }
+      c.strokeStyle = P.fg; c.lineWidth = 3.2; c.shadowColor = P.glow; c.shadowBlur = 10;
       c.beginPath();
-      const hMaxX = hPass ? xEnd : xFence - 12;
-      for (let x = xStart; x <= hMaxX; x += 4) {
-        const z = Math.sin((x - xStart) * 0.045 - t0 * 6.0) * 36;
-        const px = x + z * 0.58;
-        const py = yH + z * 0.30;
-        if (x === xStart) c.moveTo(px, py); else c.lineTo(px, py);
+      for (let x = -370; x <= 0; x += 5) {
+        const y = Math.sin(x * 0.036 - t0 * 5.2) * 78;
+        const [px, py] = proj3D(x, y, 0);
+        if (x === -370) c.moveTo(px, py); else c.lineTo(px, py);
       }
       c.stroke();
-      c.setLineDash([]);
-      if (!hPass) {
-        line(c, xFence + 24, yH, xEnd, yH, P.alertSoft, 2.2, [5, 6]);
-        label(c, P, 'BLOCKED  ✕  cos²(90°) = 0', cx + 225, yH - 22, 13, 1, P.alert, true);
-      } else {
-        label(c, P, 'PASSES THROUGH  ✓', cx + 225, yH - 44, 13, 1, P.fg, true);
+
+      // Right half (after gate: amplitude = vTrans! Full 100% at 0°, shrinks smoothly to 0% at 90°!)
+      if (vTrans > 0.03) {
+        for (let x = 18; x <= 360; x += 22) {
+          const y = Math.sin(x * 0.036 - t0 * 5.2) * 78 * vTrans;
+          const p0 = proj3D(x, 0, 0), p1 = proj3D(x, y, 0);
+          line(c, p0[0], p0[1], p1[0], p1[1], P.muted, 1.2);
+        }
+        c.strokeStyle = P.fg; c.lineWidth = 3.4; c.shadowColor = P.glow; c.shadowBlur = 14 * vTrans;
+        c.beginPath();
+        for (let x = 0; x <= 370; x += 5) {
+          const y = Math.sin(x * 0.036 - t0 * 5.2) * 78 * vTrans;
+          const [px, py] = proj3D(x, y, 0);
+          if (x === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
       }
       c.restore();
-      label(c, P, 'H · LEFT-RIGHT ↔', xStart + 72, yH - 46, 12.5, 1, P.muted, true);
 
-      // Draw the two picket-fence polarizers right at xFence (synchronized rotation!)
-      drawFence(xFence, yV, rotAng, 58, 96, !vPass);
-      drawFence(xFence, yH, rotAng, 58, 96, !hPass);
+      // Live Malus's Law Telemetry Badges (Top Left = Input, Top Right = Output!)
+      const degNow = Math.round(theta * 180 / Math.PI);
+      label(c, P, 'SAME FREQUENCY (84 kHz):  V ↕  +  H ↔', cx - 220, cy - 175, 12.5, 1, P.muted, true);
+      label(c, P, `GATE ANGLE θ = ${degNow}°`, cx, cy - 142, 13.5, 1, P.fg, true);
+      label(c, P, `V OUT: ${vPct}%`, cx + 235, cy - 175, 13, 1, vPct > 50 ? P.fg : P.alert, true);
+      label(c, P, `H OUT: ${hPct}%`, cx + 235, cy - 154, 13, 1, hPct > 50 ? P.fg : P.alert, true);
 
       if (b === 0) {
-        label(c, P, 'Polarization: The Picket-Fence Trick', cx, cy + 206, 28, easeOutQuint(Math.max(0, tBeat(4,0))/0.7));
-        label(c, P, 'VERTICAL WAVE SLIPS THROUGH  •  HORIZONTAL WAVE BLOCKED  (MALUS LAW)', cx, cy + 242, 12.5, 1, P.muted, true);
+        label(c, P, 'Polarization: Two Waves, One Frequency', cx, cy + 206, 28, easeOutQuint(Math.max(0, tBeat(4,0))/0.7));
+        label(c, P, 'VERTICAL SLIPS THROUGH (100%)  •  HORIZONTAL BLOCKED (cos² 90° = 0)', cx, cy + 242, 12.5, 1, P.muted, true);
       } else {
-        label(c, P, 'Rotate 90°  →  Same Frequency, Two Separate Lanes', cx, cy + 206, 26, easeOutQuint(tBeat(4,1)/0.7));
-        label(c, P, '84 kHz VERTICAL & 84 kHz HORIZONTAL NEVER CLASH — ZERO EXTRA SPECTRUM', cx, cy + 242, 12.5, 1, P.muted, true);
+        label(c, P, 'Rotate the Gate 90°  →  Instant Second Channel', cx, cy + 206, 27, easeOutQuint(tBeat(4,1)/0.7));
+        label(c, P, 'MALUS LAW: I = I₀ cos²(θ)  •  ZERO EXTRA RADIO SPECTRUM NEEDED', cx, cy + 242, 12.5, 1, P.muted, true);
       }
     } else if (b === 2) {
       // BEAT 2: UPGRADES HADWIGER-NELSON: 6 FREQS SPLIT INTO 12 ORTHOGONAL V/H CHANNELS!
@@ -547,13 +595,11 @@ function renderWorld(c, light, now) {
         const hV = isJam ? 195 : (115 + Math.sin(t0 * 3 + i * 1.1) * 20);
         const hH = isJam ? 195 : (108 + Math.cos(t0 * 2.8 + i * 1.3) * 18);
         const bw = 30, gap = 4 * splitP;
-        // V solid bar
         c.save();
         c.fillStyle = isJam ? P.alert : P.fg;
         if (isJam) { c.shadowColor = P.alert; c.shadowBlur = 14; }
         c.beginPath(); c.roundRect(x, cy + 125 - hV, bw, hV, 6); c.fill();
         c.restore();
-        // H outlined twin bar
         c.save();
         c.globalAlpha = splitP;
         c.fillStyle = isJam ? P.alertSoft : P.card;
@@ -573,7 +619,6 @@ function renderWorld(c, light, now) {
       // BEAT 3: REAL C++17 MEGACITY PROOF (n = 5,000 TOWERS: 1,333 DROPS -> 10 DROPS, -99.2%!)
       const p3 = easeOutQuint(tBeat(4, 3) / 0.9);
       const bx = cx - 340, bwMax = 680;
-      // Row 1: Regional Single-Pol (6 ch) -> 1,333 drops (26.5%)
       c.fillStyle = P.card; c.strokeStyle = P.border; c.lineWidth = 1.6;
       c.beginPath(); c.roundRect(bx, cy - 135, bwMax, 68, 10); c.fill(); c.stroke();
       c.fillStyle = P.alert;
@@ -581,7 +626,6 @@ function renderWorld(c, light, now) {
       label(c, P, 'REGIONAL SINGLE-POL (6 CH)  •  n = 5,000 TOWERS', cx, cy - 152, 13, 1, P.muted, true);
       label(c, P, '1,333 DROPPED LINKS  (26.5%)   •   240 ms', cx, cy - 95, 19, p3, '#ffffff');
 
-      // Row 2: Nationals Dual-Pol V/H (12 ch) -> ONLY 10 drops (0.2%)!
       c.fillStyle = P.card; c.strokeStyle = P.fg; c.lineWidth = 2.4;
       c.beginPath(); c.roundRect(bx, cy + 15, bwMax, 68, 10); c.fill(); c.stroke();
       c.save(); c.fillStyle = P.fg; c.shadowColor = P.glow; c.shadowBlur = 16;
@@ -592,40 +636,51 @@ function renderWorld(c, light, now) {
       label(c, P, '−99.2% Dropped Links at 5,000 Towers', cx, cy + 195, 30, p3);
       label(c, P, '0 / 323 DROPS EVEN WITH 50% OF ALL FREQUENCIES JAMMED (C++17 VERIFIED)', cx, cy + 232, 12.5, 1, P.muted, true);
     } else {
-      // BEAT 4: CYCLONE TILT DISCOVERY — LINEAR V/H (LEAKS AT 25°) vs CIRCULAR CORKSCREW (17 dB LOCKED!)
+      // BEAT 4: TRUE 3D CYCLONE TILT PROOF — TILTED LINEAR GATE (LEAKS 18.9%) vs 3D HELICAL CORKSCREW WAVE (17 dB!)
       const p4 = easeOutQuint(tBeat(4, 4) / 0.85);
-      // Left side: Tilted 25° Linear V/H fence (leaking red!)
-      const lx = cx - 220, ly = cy - 15;
-      drawFence(lx, ly, (25 * Math.PI) / 180, 62, 110, true);
-      c.save(); c.strokeStyle = P.alert; c.lineWidth = 2.6;
-      c.beginPath();
-      for (let x = -150; x <= 140; x += 4) {
-        const amp = x > 10 ? 15 : 30; // leaking signal after tilted fence!
-        const y = ly + Math.sin(x * 0.055 - t0 * 5.5) * amp;
-        if (x === -150) c.moveTo(lx + x, y); else c.lineTo(lx + x, y);
-      }
-      c.stroke(); c.restore();
-      label(c, P, 'LINEAR V/H AT 25° TILT', lx, ly - 95, 13, p4, P.alert, true);
-      label(c, P, '7.2 dB  (18.9% LEAK!)', lx, ly + 102, 16, p4, P.alert);
+      const lx = cx - 225, rx = cx + 225, wy = cy - 15;
 
-      // Right side: Circular Corkscrew Wave (RHCP/LHCP) gliding smoothly through a tilted ring!
-      const rx = cx + 220, ry = cy - 15;
-      // Tilted circular ring
-      c.save(); c.translate(rx, ry); c.rotate((25 * Math.PI) / 180);
-      c.strokeStyle = P.fg; c.lineWidth = 2.8; c.shadowColor = P.glow; c.shadowBlur = 14;
-      c.beginPath(); c.ellipse(0, 0, 24, 54, 0, 0, Math.PI * 2); c.stroke(); c.restore();
-      // Live 3D corkscrew helix wave!
-      c.save(); c.strokeStyle = P.fg; c.lineWidth = 3.0; c.shadowColor = P.glow; c.shadowBlur = 10;
+      // Left: 3D Gate tilted 25° by cyclone wind — red wave leaks through!
+      const la0 = proj3D(-150, 0, 0, lx, wy), la1 = proj3D(150, 0, 0, lx, wy);
+      line(c, la0[0], la0[1], la1[0], la1[1], P.border, 1.2, [4, 4]);
+      draw3DGate(0, (25 * Math.PI) / 180, 68, lx, wy, true);
+      c.save(); c.strokeStyle = P.alert; c.lineWidth = 2.8;
       c.beginPath();
-      for (let x = -150; x <= 150; x += 3) {
-        const ph = x * 0.08 - t0 * 6.5;
-        const px = rx + x + Math.cos(ph) * 14;
-        const py = ry + Math.sin(ph) * 32;
-        if (x === -150) c.moveTo(px, py); else c.lineTo(px, py);
+      for (let x = -145; x <= 145; x += 4) {
+        const amp = x > 0 ? 22 : 48;
+        const [px, py] = proj3D(x, Math.sin(x * 0.055 - t0 * 5.8) * amp, 0, lx, wy);
+        if (x === -145) c.moveTo(px, py); else c.lineTo(px, py);
       }
       c.stroke(); c.restore();
-      label(c, P, 'CIRCULAR CORKSCREW (RHCP/LHCP)', rx, ry - 95, 13, p4, P.fg, true);
-      label(c, P, '17.0 dB  (TILT-IMMUNE!)', rx, ry + 102, 16, p4, P.fg);
+      label(c, P, 'LINEAR V/H AT 25° TILT', lx, wy - 115, 13, p4, P.alert, true);
+      label(c, P, '7.2 dB  (18.9% LEAK!)', lx, wy + 112, 16, p4, P.alert);
+
+      // Right: True 3D Helical Corkscrew Wave (RHCP) with rotating E-field vector arrow!
+      const ra0 = proj3D(-150, 0, 0, rx, wy), ra1 = proj3D(150, 0, 0, rx, wy);
+      line(c, ra0[0], ra0[1], ra1[0], ra1[1], P.border, 1.2, [4, 4]);
+      for (let x = -140; x <= 140; x += 16) {
+        const ph = x * 0.065 - t0 * 6.0;
+        const p0 = proj3D(x, 0, 0, rx, wy);
+        const p1 = proj3D(x, Math.sin(ph) * 44, Math.cos(ph) * 44, rx, wy);
+        line(c, p0[0], p0[1], p1[0], p1[1], P.dim, 1.1);
+      }
+      c.save(); c.strokeStyle = P.fg; c.lineWidth = 3.2; c.shadowColor = P.glow; c.shadowBlur = 12;
+      c.beginPath();
+      for (let x = -145; x <= 145; x += 3) {
+        const ph = x * 0.065 - t0 * 6.0;
+        const [px, py] = proj3D(x, Math.sin(ph) * 44, Math.cos(ph) * 44, rx, wy);
+        if (x === -145) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+      // Rotating circular tip dot at x = 0 showing circular spin!
+      const ph0 = -t0 * 6.0;
+      const tip = proj3D(0, Math.sin(ph0) * 44, Math.cos(ph0) * 44, rx, wy);
+      const mid = proj3D(0, 0, 0, rx, wy);
+      line(c, mid[0], mid[1], tip[0], tip[1], P.fg, 2.8);
+      node(c, P, tip[0], tip[1], P.fg, 6.5, true);
+      c.restore();
+      label(c, P, 'CIRCULAR CORKSCREW (RHCP/LHCP)', rx, wy - 115, 13, p4, P.fg, true);
+      label(c, P, '17.0 dB  (TILT-IMMUNE!)', rx, wy + 112, 16, p4, P.fg);
 
       label(c, P, 'Cyclone Tilt Proof: Circular Polarization Stays Locked', cx, cy + 198, 26, p4);
       label(c, P, 'EVEN IF A STORM BENDS A TOWER 25°–45°, CIRCULAR WAVES HOLD >15.5 dB ISOLATION', cx, cy + 234, 12.2, 1, P.muted, true);
