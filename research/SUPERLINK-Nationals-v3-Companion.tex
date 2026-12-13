@@ -602,7 +602,7 @@ In \code{engine/src/inference.cpp}, we solve Eq.\,\eqref{eq:dualpol} via a three
 % PART III: CYCLONE TILT XPD PHYSICS & COSINE HETERODYNE PROOF
 % ==============================================================================
 \partheading{Part III}{Cyclone Tilt \& Heterodyne Mixing}{Cyclone Tilt \& Heterodyne Mixing}
-\enlargethispage{22pt}
+\enlargethispage{28pt}
 
 \subhead{1}{Cross-Polarization Leakage (XPD)}
 Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. In a real coastal cyclone, wind bends antenna masts by a tilt angle $\delta \in [0^\circ, 45^\circ]$, shifting the inter-antenna angle from $90^\circ$ to $\Delta\theta_{e,e'} = 90^\circ - \delta$. Combining \textbf{Malus's Law} with finite hardware Cross-Polarization Discrimination ($\XPD_{\mathrm{dB}} \approx 20\,\text{dB}$ for practical antennas), the effective cross-polarized interference power is:
@@ -660,8 +660,9 @@ Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. 
 \end{axis}
 \end{tikzpicture}
 \vspace{-4pt}
-\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Cyclone mast tilt simulation (\code{nationals\_stress\_results.json}). Linear $V/H$ isolation drops below the $10\,\text{dB}$ floor beyond $17^\circ$ tilt, whereas Circular \code{RHCP/LHCP} remains above $15.5\,\text{dB}$ across the entire $0^\circ$--$45^\circ$ storm range.}
+\caption{\fontsize{8}{10.2}\selectfont\color{Muted}Cyclone mast tilt simulation (\code{nationals\_stress\_results.json}). Linear $V/H$ isolation drops below the $10\,\text{dB}$ floor beyond $17^\circ$ tilt, whereas Circular \code{RHCP/LHCP} remains above $15.5\,\text{dB}$ across the entire $0^\circ$--$45^\circ$ storm range.}
 \label{fig:tilt}
+\vspace{-10pt}
 \end{figure}
 
 \subhead{2}{Cosine vs.\ Sine Mixing}
