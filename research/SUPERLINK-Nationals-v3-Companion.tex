@@ -210,11 +210,11 @@
 % ==============================================================================
 {\fontsize{8}{10}\selectfont\bfseries\color{Indigo}KVS NATIONALS RSBVP 2026--27 \ \textperiodcentered\ \ NCERT RBVP 2027 \ \textperiodcentered\ \ SL-2026-NAT-V3}\par
 \vspace{4pt}
-{\fontsize{26}{30}\selectfont\bfseries\color{Ink}SUPERLINK}\par
+{\fontsize{26}{30}\selectfont\bfseries\color{Ink}Project SUPERLINK}\par
 \vspace{2pt}
-{\fontsize{13.5}{17}\selectfont\color{Muted}Nationals v3.0: Mathematical Modelling, Formal Proofs \& Empirical Verification}\par
+{\fontsize{13.5}{17}\selectfont\color{Muted}Mathematical Model (v3.0)}\par
 \vspace{5pt}
-{\fontsize{9.6}{13.5}\selectfont\color{Muted}A formal theorem-and-proof companion extending the Regional 1st-Place framework with Dual-Polarization ($V/H$ \& Circular) spectrum colouring, Cyclone Tilt XPD physics, Reed--Solomon $\RS(15,11)$ burst healing over $\GF(2^4)$, and megacity $n = 5{,}000$ empirical verification.}\par
+{\fontsize{9.6}{13.5}\selectfont\color{Muted}Formal proofs, RF polarization models, Reed--Solomon burst healing over $\GF(2^4)$, and $n = 5{,}000$ stress benchmarks for off-grid disaster networks.}\par
 
 \vspace{7pt}
 {\color{LightRule}\hrule height 0.6pt}
@@ -283,30 +283,30 @@ Off-grid emergency communication networks face a coupled crisis during cyclones 
 % PAGE 2: CONTENTS & COMPLETE NOMENCLATURE
 % ==============================================================================
 \clearpage
-\setpartheader{Contents \& Nomenclature}
+\setpartheader{Contents \& Symbols}
 {\fontsize{7.8}{9.5}\selectfont\bfseries\color{Indigo}SECTION 0}\par
 \vspace{2pt}
-{\fontsize{16.5}{20}\selectfont\bfseries\color{Ink}Contents \& Complete Nomenclature}\par
+{\fontsize{16.5}{20}\selectfont\bfseries\color{Ink}Contents \& Symbols}\par
 \vspace{6pt}
 
 {\fontsize{8.5}{11.5}\selectfont
-\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}X @{}}
   \toprule
   \color{Muted}Section & \color{Muted}Topic & \color{Muted}Key Equations, Theorems \& Figures \\
   \midrule
-  Cover & Overview, abstract \& Nationals v3.0 scope & Table 1 --- Regional v2.0 vs.\ Nationals v3.0 upgrade matrix \\
-  Section 0 & Contents \& unified mathematical nomenclature & Complete notation aligned across engine, Python \& papers \\
-  Part I & Backbone resilience, submodularity \& $O(1)$ failover & Eqs.\ (1)--(6), Lemma 1.1, Thm 1.2, Prop 1.3 ($K_{1,3}$), Thm 1.4, Fig.\ 1 \\
-  Part II & Hadwiger--Nelson \& Dual-Pol List-$T$-Colouring & Eqs.\ (7)--(9), Theorem 2.1, Figs.\ 2--3, Table 2 ($n{=}300$ \& $5{,}000$) \\
-  Part III & Cyclone tilt XPD physics \& Cosine heterodyne proof & Eqs.\ (10)--(11), Prop 3.1 (Circular invariance), Thm 3.2 (Cosine), Fig.\ 4 \\
-  Part IV & Adaptive Hybrid FEC: $\RS(15,11)$ over $\GF(2^4)$ & Eq.\ (12), $\GF(2^4)$ algebra, Theorem 4.1, Fig.\ 5, Table 3 \\
-  Part V & Zero-trust audit, C++17 proofs \& 4-tier ablation & Eq.\ (13), C++17 7/7 test suite, Table 4 (National RF protocol), Fig.\ 6 \\
-  Section 1 & Master equation sheet, complexity \& references & Eqs.\ (1)--(13) consolidated + Big-$O$ pipeline + Refs.\ [1]--[8] \\
+  Cover & Overview \& Scope & Table 1 --- Regional v2.0 vs.\ Nationals v3.0 matrix \\
+  Section 0 & Contents \& Symbols & Complete notation across engine, Python \& papers \\
+  Part I & Backbone \& Failover & Eqs.\ (1)--(6), Lemma 1.1, Thm 1.2, Prop 1.3 ($K_{1,3}$), Thm 1.4, Fig.\ 1 \\
+  Part II & Dual-Polarization Spectrum & Eqs.\ (7)--(9), Theorem 2.1, Figs.\ 2--3, Table 2 ($n{=}300$ \& $5{,}000$) \\
+  Part III & Cyclone Tilt \& Heterodyne Mixing & Eqs.\ (10)--(11), Prop 3.1 (Circular invariance), Thm 3.2 (Cosine), Fig.\ 4 \\
+  Part IV & Hybrid Error Correction & Eq.\ (12), $\GF(2^4)$ algebra, Theorem 4.1, Fig.\ 5 \\
+  Part V & Security \& Testing & Eq.\ (13), C++17 7/7 tests (Table 3), 4-tier ablation (Table 4), Fig.\ 6 \\
+  Section 1 & Equations \& Complexity & Eqs.\ (1)--(13) summary, Big-$O$ pipeline (Tables 5--6), Refs.\ [1]--[8] \\
   \bottomrule
 \end{tabularx}}
 
 \vspace{12pt}
-{\fontsize{11}{14}\selectfont\bfseries\color{Ink}Unified Nomenclature}\par
+{\fontsize{11}{14}\selectfont\bfseries\color{Ink}Symbols}\par
 \vspace{3pt}
 
 {\fontsize{8.2}{11.2}\selectfont
@@ -331,16 +331,16 @@ Off-grid emergency communication networks face a coupled crisis during cyclones 
   \bottomrule
 \end{tabularx}}
 
-\begin{calloutbox}[Indigo]{How to Read This Paper Together With the Companion Deck}
+\begin{calloutbox}[Indigo]{Document Structure}
   Every mathematical result in Parts I--V is structured in three synchronized layers: \textbf{(i) Formal statement \& rigorous proof} for university mathematics and RF engineering judges, \textbf{(ii) Plain-English physical intuition} directly underneath each equation, and \textbf{(iii) Reproducible empirical data} plotted directly from our C++17 engine (\code{engine/src/}) and Python verification suite (\code{research/*.json}).
 \end{calloutbox}
 
 % ==============================================================================
 % PART I: BACKBONE RESILIENCE, SUBMODULARITY & O(1) FAILOVER
 % ==============================================================================
-\partheading{Part I}{Backbone Resilience \& Submodular Failover}{Backbone Spanning Trees, Submodular Cycle Coverage \& $O(1)$ Failover}
+\partheading{Part I}{Backbone \& Failover}{Backbone \& Failover}
 
-\subhead{1}{Minimum-Cost Backbone, Bridges \& Weighted Cycle Coverage}
+\subhead{1}{Spanning Trees \& Cycle Coverage}
 Given $n$ dispersed emergency stations $V = \{0, \dots, n-1\}$ at coordinates $p_i = (x_i, y_i) \in [0,1]^2$, we construct a symmetrized radius-constrained $q$-nearest-neighbour candidate graph $G_0 = (V, E_0)$ ($R_c = 0.55,\; q = 12$) with Euclidean link cost $c_e = \|p_u - p_v\|_2$. Kruskal's algorithm with path-compressed Disjoint-Set Union (DSU) extracts a Minimum Spanning Tree (MST):
 \begin{equation}
   T^* = \arg\min_{T} \sum_{e \in T} c_e \qquad \text{subject to } |T| = n - 1,\; T \text{ connected.}
@@ -375,7 +375,7 @@ Because a tree is minimally connected, \emph{every single one} of the $n - 1$ tr
   Summing $w_e \ge 0$ over both sets yields $\Delta(\ell \mid A) \ge \Delta(\ell \mid B)$. By the classical Nemhauser--Wolsey--Fisher bound [1], at greedy step $t$, letting $S^*$ be an optimal $k$-subset, $F(S^*) - F(S_t) \le \sum_{\ell \in S^* \setminus S_t} \Delta(\ell \mid S_t) \le k \cdot \Delta(\ell_{t+1} \mid S_t)$. Solving the linear recurrence $F(S^*) - F(S_t) \le (1 - 1/k)^t F(S^*)$ at $t = k$ proves $F(S_g) \ge [1 - (1 - 1/k)^k] F(S^*) \ge (1 - 1/e) F(S^*)$.
 \end{proof}
 
-\subhead{2}{Why We Optimize Edge Bridges --- Not Cut-Vertices (The $K_{1,3}$ Claw Proof)}
+\subhead{2}{Bridges vs.\ Cut-Vertices ($K_{1,3}$)}
 A natural question from judges is: \emph{``Why not directly maximize the number of eliminated articulation vertices (cut-vertices) instead of bridges?''} We prove that cut-vertex elimination is \textbf{not} submodular, so greedy selection loses its $(1 - 1/e)$ guarantee!
 
 \begin{proposition}[Failure of Submodularity for Cut-Vertex Elimination on $K_{1,3}$]
@@ -390,7 +390,7 @@ A natural question from judges is: \emph{``Why not directly maximize the number 
   Thus $A = \emptyset \subset B = \{e_1\}$ yields $\Delta_g(e_2 \mid A) < \Delta_g(e_2 \mid B)$, disproving submodularity.
 \end{proof}
 
-\subhead{3}{CELF + DSU Contraction, Algebraic Connectivity \& $O(1)$ Failover}
+\subhead{3}{CELF, DSU \& $O(1)$ Lookup}
 Using submodularity (Eq.\,\eqref{eq:submod}), we accelerate greedy selection via \textbf{CELF} (Cost-Effective Lazy Forward) max-heap evaluation coupled with \textbf{DSU cycle contraction}: whenever chord $\ell$ is selected, all vertices on $P_T(\ell)$ are unioned in a DSU so already-protected tree edges are skipped in $O(\alpha(n))$ time, and we record a flat pre-computed lookup table:
 \begin{equation}
   \code{bypass}[e] = \ell \quad \forall\, e \in P_T(\ell) \setminus \Cov(S_{\mathrm{prev}}) \quad\Longrightarrow\quad T_{\mathrm{lookup}} = O(1) \approx 0.54\,\mu\text{s}.
@@ -415,7 +415,7 @@ Global network robustness is independently audited via the \textbf{Fiedler algeb
   \textbf{In plain English:} Adding 8 SUPERLINK backups boosts global structural connectivity $\lambda_2$ by $3.6\times$ ($0.04103 \to 0.14885$). On a 4-link loop with 90\% per-link storm survival ($p = 0.9$), reliability jumps from $0.9^3 = 72.9\%$ (tree) to $0.9^4 + 4(0.9)^3(0.1) = \mathbf{94.8\%}$ (SUPERLINK cycle).
 \end{plainbox}
 
-\begin{calloutbox}[Terracotta]{Critical National Judge Distinction: MCU Lookup Time vs.\ Physical RF Failover}
+\begin{calloutbox}[Terracotta]{MCU Lookup vs.\ RF Failover}
   To maintain strict scientific honesty, SUPERLINK explicitly separates two timescales:
   \textbf{(1) Algorithmic route-selection execution ($0.54\,\mu\text{s}$):} $O(1)$ array lookup into \code{bypass[e]} measured via hardware cycle counters (\code{ESP.getCycleCount() / 240.0} on 240 MHz ESP32, vs.\ $3{,}746.9\,\mu\text{s}$ for graph-wide Dijkstra --- a $6{,}900\times$ algorithmic speedup).
   \textbf{(2) End-to-end RF air-time failover (milliseconds):} includes dead-link heartbeat timeout plus physical packet retransmission over the air. Both metrics are logged separately in our National 4-Tier Ablation Protocol (Part V).
@@ -455,9 +455,9 @@ Global network robustness is independently audited via the \textbf{Fiedler algeb
 % ==============================================================================
 % PART II: HADWIGER-NELSON & DUAL-POLARIZATION LIST-T-COLOURING
 % ==============================================================================
-\partheading{Part II}{Dual-Polarization Spectrum Allocation}{Hadwiger--Nelson Geometry \& Dual-Polarization List-$T$-Colouring}
+\partheading{Part II}{Dual-Polarization Spectrum}{Dual-Polarization Spectrum}
 
-\subhead{1}{From the Unit-Distance Plane to the Interference Conflict Graph}
+\subhead{1}{Conflict Graph}
 The classical Hadwiger--Nelson problem bounds the chromatic number of the Euclidean plane $\mathbb{R}^2$ under unit-distance conflict as:
 \begin{equation}
   5 \;\le\; \chi(\mathbb{R}^2) \;\le\; 7, \qquad c(q, r) = (q + 3r) \bmod 7,
@@ -469,7 +469,7 @@ where Isbell's periodic 7-colour hexagonal tiling (isomorphic to the $N = i^2 + 
   \label{eq:conflict}
 \end{equation}
 
-\subhead{2}{Nationals v3.0 Breakthrough: Orthogonal Dual-Polarization List-$T$-Colouring}
+\subhead{2}{Dual-Polarization Colouring}
 In Regional v2.0, every link received only a scalar carrier frequency $f_e \in \mathcal{F} \setminus J_e$ from 6 narrowband carriers $\mathcal{F} = \{75, 84, 95, 108, 120, 135\}\,\text{kHz}$ (or 6 LoRa 433 MHz sub-bands) with minimum separation $s = 9\,\text{kHz}$. In dense megacities ($n = 5{,}000$), local spatial cliques exceed degree 6, forcing 1,333 links to go unassigned.
 
 In \textbf{Nationals v3.0}, we exploit electromagnetic wave orthogonality: transverse EM waves oscillating in perpendicular planes --- Vertical ($V, 0^\circ$) vs.\ Horizontal ($H, 90^\circ$), or Right-Hand vs.\ Left-Hand Circular (\code{RHCP}/\code{LHCP}) --- satisfy $\mathbf{E}_V \cdot \mathbf{E}_H = 0$ and share the \emph{same} carrier frequency with negligible cross-talk. Each link is assigned a channel-polarization tuple $(f_e, p_e)$ subject to:
@@ -547,7 +547,7 @@ In \textbf{Nationals v3.0}, we exploit electromagnetic wave orthogonality: trans
 \label{fig:pol_geom}
 \end{figure}
 
-\subhead{3}{List-$T$-DSATUR + LCV + Kempe Recolouring \& Megacity Benchmarks}
+\subhead{3}{DSATUR, LCV \& Kempe Benchmarks}
 In \code{engine/src/inference.cpp}, we solve Eq.\,\eqref{eq:dualpol} via a three-stage heuristic: \textbf{(1) DSATUR priority} (colour the most saturated/constrained link first), \textbf{(2) Least-Constraining Value (LCV)} (choose the $(f, p)$ pair that eliminates the fewest choices from uncoloured neighbours), and \textbf{(3) 1-step / multi-hop Kempe recolouring} (when a link hits a dead end, relocate a neighbour to a valid alternate $(f', p')$ to unlock a clean slot).
 
 \begin{figure}[h!]
@@ -602,9 +602,9 @@ In \code{engine/src/inference.cpp}, we solve Eq.\,\eqref{eq:dualpol} via a three
 % ==============================================================================
 % PART III: CYCLONE TILT XPD PHYSICS & COSINE HETERODYNE PROOF
 % ==============================================================================
-\partheading{Part III}{Physical RF Reality \& Judge-Proof Derivations}{Malus's Law Cyclone Tilt Physics \& Why Cosine Beats Sine}
+\partheading{Part III}{Cyclone Tilt \& Heterodyne Mixing}{Cyclone Tilt \& Heterodyne Mixing}
 
-\subhead{1}{Real-World Cross-Polarization Leakage (XPD) Under Cyclone Tower Tilt}
+\subhead{1}{Cross-Polarization Leakage (XPD)}
 Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. In a real coastal cyclone, wind bends antenna masts by a tilt angle $\delta \in [0^\circ, 45^\circ]$, shifting the inter-antenna angle from $90^\circ$ to $\Delta\theta_{e,e'} = 90^\circ - \delta$. Combining \textbf{Malus's Law} with finite hardware Cross-Polarization Discrimination ($\XPD_{\mathrm{dB}} \approx 20\,\text{dB}$ for practical antennas), the effective cross-polarized interference power is:
 \begin{equation}
   I_{\mathrm{eff}}(e, e') = P_0 \left(\frac{d_0}{d_{e,e'}}\right)^{\!\gamma} \Bigl[\cos^2(\Delta\theta_{e,e'}) + 10^{-\XPD_{\mathrm{dB}}/10}\Bigr],
@@ -663,7 +663,7 @@ Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. 
 \label{fig:tilt}
 \end{figure}
 
-\subhead{2}{Why Cosine --- Not Sine --- in Heterodyne Frequency Translation}
+\subhead{2}{Cosine vs.\ Sine Mixing}
 At KVS Chennai Regionals, the college mathematics professor asked a brilliant foundational question: \emph{``Why do you write your heterodyne mixer with $\cos(2\pi f_{\mathrm{LO}} t)$ instead of $\sin(2\pi f_{\mathrm{LO}} t)$?''} We formalize the exact answer below.
 
 \begin{theorem}[Zero-Phase-Twist Heterodyne Translation via Even Cosine Symmetry]
@@ -691,9 +691,9 @@ At KVS Chennai Regionals, the college mathematics professor asked a brilliant fo
 % ==============================================================================
 % PART IV: ADAPTIVE HYBRID FEC --- REED-SOLOMON RS(15,11) OVER GF(2^4)
 % ==============================================================================
-\partheading{Part IV}{Adaptive Hybrid Forward Error Correction}{Reed--Solomon $\RS(15,11)$ over $\GF(2^4)$ vs.\ Classical Hamming(7,4)}
+\partheading{Part IV}{Hybrid Error Correction}{Hybrid Error Correction}
 
-\subhead{1}{Resolving Judge Feedback: Why Burst Noise Breaks Hamming(7,4)}
+\subhead{1}{Burst Errors \& Adaptive FEC}
 During Regional judging, the panel rightly observed that classical \code{Hamming(7,4)} is an older single-bit-correcting code. In real disaster RF environments, lightning strikes and power-line arcs produce \textbf{contiguous burst errors} (3--6 consecutive corrupted bits), which shatter Hamming's 1-bit-per-7-bit-block ceiling. Yet 8-bit microcontrollers (Arduino Uno, $2\,\text{KB}$ SRAM) cannot comfortably run large byte-level Reed--Solomon codecs alongside crypto buffers.
 
 \textbf{Nationals v3.0 solves this via Adaptive Hybrid FEC:}
@@ -713,7 +713,7 @@ For any block code of $N$ symbols with correction radius $t$ under independent s
   \label{eq:fec}
 \end{equation}
 
-\subhead{2}{Exact Algebraic Construction of $\RS(15,11)$ in $\GF(2^4)$}
+\subhead{2}{$\RS(15,11)$ over $\GF(2^4)$}
 Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field $\GF(2^4) = \mathbb{F}_2[x] / \langle p(x) \rangle$ using the primitive polynomial $p(x) = x^4 + x + 1$ with primitive element $\alpha$ ($\alpha^4 = \alpha + 1$, $\alpha^{15} = 1$). Every 4-bit nibble is an element of $\GF(2^4)$ where addition is bitwise XOR.
 
 \begin{enumerate}
@@ -783,9 +783,9 @@ Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field
 % ==============================================================================
 % PART V: SECURITY, C++17 VERIFICATION & 4-TIER NATIONAL ABLATION PROTOCOL
 % ==============================================================================
-\partheading{Part V}{Security, C++17 Verification \& National Ablation}{Zero-Trust Chained Audit, C++17 Engine Proofs \& 4-Tier RF Protocol}
+\partheading{Part V}{Security \& Testing}{Security \& Testing}
 
-\subhead{1}{End-to-End Confidentiality \& Chained 128-Bit Hop Auditing}
+\subhead{1}{Encryption \& Hop Auditing}
 Every emergency payload $M$ is encrypted end-to-end before leaving the origin tower and cryptographically audited at every intermediate relay $i$ via chained HMAC tags:
 \begin{equation}
   C = M \oplus \mathrm{SHA256}(K_{\mathrm{enc}} \,\|\, \text{nonce} \,\|\, \text{ctr}),
@@ -795,7 +795,7 @@ Every emergency payload $M$ is encrypted end-to-end before leaving the origin to
 \end{equation}
 If any adversary eavesdrops on the air, they observe uniform random ciphertext $C$; if any compromised relay drops a hop, replays an old frame, or flips a single bit of $C$, HQ's recursive verification raises \code{TAMPER 401} (verified across \textbf{1,600 / 1,600 adversarial tamper trials}).
 
-\subhead{2}{Verified C++17 Engine Self-Test Suite (\code{./smartlink --self-test})}
+\subhead{2}{C++17 Self-Tests}
 All Nationals v3.0 algorithms run natively in C++17 (\code{engine/src/fec.hpp}, \code{inference.cpp}, \code{main.cpp}) with zero external libraries. Table 3 summarizes the 7/7 deterministic verification suite.
 
 {\fontsize{8.1}{10.8}\selectfont
@@ -815,7 +815,7 @@ All Nationals v3.0 algorithms run natively in C++17 (\code{engine/src/fec.hpp}, 
   \bottomrule
 \end{tabularx}}
 
-\subhead{3}{National-Level 4-Tier Ablation \& Physical RF Validation Protocol}
+\subhead{3}{4-Tier Ablation Protocol}
 To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidence ($n \ge 30$ trials per tier, Mean $\pm$ SD error bars), SUPERLINK's live hardware validation follows the four-tier controlled ablation matrix below:
 
 {\fontsize{8.0}{10.6}\selectfont
@@ -863,7 +863,7 @@ To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidenc
 % ==============================================================================
 % SECTION 1 (FINAL PAGE): MASTER EQUATIONS, COMPLEXITY & REFERENCES
 % ==============================================================================
-\partheading{Section 1}{Formal Reference \& Complexity}{Master Mathematical Reference (Eqs.\ 1--13), Complexity \& References}
+\partheading{Section 1}{Equations \& Complexity}{Equations \& Complexity}
 
 {\fontsize{7.9}{10.4}\selectfont
 \noindent{\bfseries\color{Muted}Table 5 --- Complete SUPERLINK Nationals v3.0 Equations Summary}\par
@@ -905,7 +905,7 @@ To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidenc
 \end{tabularx}}
 
 \vspace{7pt}
-\begin{calloutbox}[Indigo]{Honest Engineering Boundaries \& Hardware Constraints}
+\begin{calloutbox}[Indigo]{Hardware Constraints}
   \textbf{(1) 8-bit SRAM Ceiling:} Arduino Uno's $2\,\text{KB}$ SRAM limits it to \code{Hamming(7,4)} sensing; full $\RS(15,11)$ + HMAC runs on 32-bit ESP32 / Raspberry Pi relays. \textbf{(2) Multi-Polarization Hardware:} Practical $20\,\text{dB}$ $\XPD$ requires careful dipole orthogonality or helical/patch circular antennas; multipath reflections in dense concrete interiors can reduce effective $\XPD$, which our Tier 3 physical obstacle matrix explicitly measures. \textbf{(3) Cut-Vertex vs.\ Bridge Protection:} Maximizing $F(S)$ guarantees 2-edge-connectivity on covered edges, not automatic elimination of shared hub articulation vertices (handled via multi-cut testing and redundant relay placement).
 \end{calloutbox}
 
