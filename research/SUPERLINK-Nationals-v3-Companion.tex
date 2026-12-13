@@ -625,22 +625,23 @@ Ideal polarization assumes perfect $90^\circ$ alignment and infinite isolation. 
 
 \begin{figure}[h!]
 \centering
+\vspace{-4pt}
 \begin{tikzpicture}
 \begin{axis}[
   width=0.88\textwidth,
-  height=4.0cm,
+  height=2.75cm,
   xmin=0, xmax=45,
   ymin=0, ymax=22,
   xtick={0,5,10,15,25,35,45},
   xticklabels={$0^\circ$,$5^\circ$,$10^\circ$,$15^\circ$,$25^\circ$,$35^\circ$,$45^\circ$},
   ytick={0,5,10,15,20},
-  ylabel={\fontsize{8}{9.5}\selectfont Isolation (dB)},
-  xlabel={\fontsize{8}{9.5}\selectfont Cyclone Antenna Mast Tilt Angle $\delta$ (Baseline $\XPD = 20\,\text{dB}$)},
+  ylabel={\fontsize{7.8}{9.2}\selectfont Isolation (dB)},
+  xlabel={\fontsize{7.8}{9.2}\selectfont Cyclone Antenna Mast Tilt Angle $\delta$ (Baseline $\XPD = 20\,\text{dB}$)},
   grid=major,
   grid style={draw=LightRule!60},
   axis line style={draw=BodyText},
-  tick label style={font=\fontsize{7.8}{9.5}\selectfont},
-  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=8pt}, font=\fontsize{7.5}{9}\selectfont, draw=LightRule, fill=white}
+  tick label style={font=\fontsize{7.5}{9}\selectfont},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=8pt}, font=\fontsize{7.3}{8.8}\selectfont, draw=LightRule, fill=white}
 ]
   % 10 dB usable threshold line
   \addplot[dashed, thick, color=Muted, domain=0:45] {10};
@@ -676,15 +677,13 @@ At KVS Chennai Regionals, the college mathematics professor asked a brilliant fo
 \end{theorem}
 \begin{proof}
   By Euler's identity, $\cos(\theta) = \frac{1}{2}(e^{j\theta} + e^{-j\theta}) = \operatorname{Re}\{e^{j\theta}\}$ is an \textbf{even real function} ($\cos(-\theta) = \cos(\theta)$) with zero phase offset at $t = 0$. Setting $A = 2\pi f_{\mathrm{in}} t + \phi$ and $B = 2\pi f_{\mathrm{LO}} t$:
-  \[
-    2\cos(A)\cos(B) = \tfrac{1}{2}\bigl(e^{jA}+e^{-jA}\bigr)\bigl(e^{jB}+e^{-jB}\bigr) = \cos(A - B) + \cos(A + B).
-  \]
-  Compare this against mixing with sine:
-  \begin{itemize}
-    \item \textbf{Cosine $\times$ Sine ($2\cos A\sin B = \sin(A+B) - \sin(A-B)$):} Introduces a $90^\circ$ quadrature rotation ($\cos \to -\sin$) and a sign inversion on the difference carrier, causing coherent BPSK/in-phase demodulators to read $\cos(90^\circ) = 0$ (complete signal null!).
-    \item \textbf{Sine $\times$ Sine ($2\sin A\sin B = \cos(A-B) - \cos(A+B)$):} Maps an odd sine carrier into an even cosine carrier (again rotating carrier phase by $90^\circ$) and flips the sign of the sum component.
+  $2\cos(A)\cos(B) = \tfrac{1}{2}(e^{jA}+e^{-jA})(e^{jB}+e^{-jB}) = \cos(A - B) + \cos(A + B)$.
+  Comparing against sine mixing:
+  \begin{itemize}[itemsep=1pt, topsep=1.5pt]
+    \item \textbf{Cosine $\times$ Sine ($2\cos A\sin B = \sin(A+B) - \sin(A-B)$):} Introduces a $90^\circ$ quadrature rotation ($\cos \to -\sin$) and sign inversion on the difference carrier, causing coherent BPSK/in-phase demodulators to read $\cos(90^\circ) = 0$ (complete signal null!).
+    \item \textbf{Sine $\times$ Sine ($2\sin A\sin B = \cos(A-B) - \cos(A+B)$):} Maps an odd sine carrier into an even cosine carrier (rotating phase by $90^\circ$) and flips the sign of the sum component.
   \end{itemize}
-  Only $\cos \times \cos$ maps the in-phase carrier back into an in-phase cosine at $f_{\mathrm{out}} = |f_{\mathrm{in}} - f_{\mathrm{LO}}|$ with invariant phase $\phi$ --- even if $f_{\mathrm{LO}} > f_{\mathrm{in}}$, because $\cos(-(2\pi|f_{\mathrm{out}}|t)) = \cos(2\pi|f_{\mathrm{out}}|t)$.
+  Only $\cos \times \cos$ maps the in-phase carrier back into an in-phase cosine at $f_{\mathrm{out}} = |f_{\mathrm{in}} - f_{\mathrm{LO}}|$ with invariant phase $\phi$ --- even if $f_{\mathrm{LO}} > f_{\mathrm{in}}$, since $\cos(-(2\pi|f_{\mathrm{out}}|t)) = \cos(2\pi|f_{\mathrm{out}}|t)$.
 \end{proof}
 
 % ==============================================================================
@@ -754,8 +753,8 @@ Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field
   ybar=4.2pt,
   bar width=8pt,
   width=0.94\textwidth,
-  height=4.3cm,
-  ymin=0, ymax=128,
+  height=4.5cm,
+  ymin=0, ymax=136,
   ylabel={\fontsize{8}{9.5}\selectfont Packet Survival (\%)},
   xlabel={\fontsize{8}{9.5}\selectfont Noise / Lightning Burst Regime ($10{,}000$ Monte Carlo Packets per Scenario)},
   symbolic x coords={1-bit Flip, 2 Rand Flips, 2-bit Burst, 4-bit Burst, 5-bit Burst, 8-bit Burst},
@@ -779,6 +778,10 @@ Implemented verbatim in \code{engine/src/fec.hpp}, we construct the finite field
 \label{fig:fec}
 \end{figure}
 
+\begin{calloutbox}[Indigo]{Hardware-Aware FEC Tiering (Arduino Uno vs.\ ESP32 / Raspberry Pi)}
+  Why keep \emph{both} codecs in SUPERLINK v3.0? An 8-bit Arduino Uno has only $2\,\text{KB}$ of total SRAM; running \code{Hamming(7,4)} takes 3 bitwise XORs and $0\,\text{B}$ of lookup tables, preserving RAM for sensor telemetry. Meanwhile, 32-bit ESP32 and Raspberry Pi relay towers have ample headroom ($520\,\text{KB}$+ SRAM) to run full $\RS(15,11)$ over $\GF(2^4)$ with a $46\,\text{B}$ antilog/log table --- cutting radio airtime by \textbf{22.1\%} (60 vs.\ 77 wire bits per 44 data bits) while deterministically healing every 1--5 bit lightning burst.
+\end{calloutbox}
+
 % ==============================================================================
 % PART V: SECURITY, C++17 VERIFICATION & 4-TIER NATIONAL ABLATION PROTOCOL
 % ==============================================================================
@@ -797,12 +800,12 @@ If any adversary eavesdrops on the air, they observe uniform random ciphertext $
 \subhead{2}{C++17 Self-Tests}
 All Nationals v3.0 algorithms run natively in C++17 (\code{engine/src/fec.hpp}, \code{inference.cpp}, \code{main.cpp}) with zero external libraries. Table 3 summarizes the 7/7 deterministic verification suite.
 
-{\fontsize{8.1}{10.8}\selectfont
+{\fontsize{8.0}{10.4}\selectfont
 \noindent{\bfseries\color{Muted}Table 3 --- C++17 Engine v3.0 Self-Test Verification (\code{engine/src/main.cpp} --- 7/7 PASS)}\par
-\vspace{2pt}
-\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.07\textwidth} >{\bfseries\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}X >{\bfseries\color{Emerald}}p{0.09\textwidth} @{}}
+\vspace{1.5pt}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{0.07\textwidth} >{\bfseries\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X >{\bfseries\color{Emerald}}r @{}}
   \toprule
-  \color{Muted}Test & \color{Muted}Subsystem Verified & \color{Muted}Quantitative Assertion Passed & \color{Muted}Result \\
+  \color{Muted}Test & \color{Muted}Subsystem Verified & \color{Muted}Quantitative Assertion Passed & \multicolumn{1}{r@{}}{\color{Muted}Result} \\
   \midrule
   \code{[1/7]} & Topology \& Bridge Coverage & Kruskal MST + CELF greedy backup selection closes critical bridge cuts. & PASS \\
   \code{[2/7]} & $O(1)$ Bypass Failover & Pre-computed \code{bypass[e]} table matches exact surviving cycle reroute. & PASS \\
@@ -831,10 +834,11 @@ To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidenc
   \bottomrule
 \end{tabularx}}
 
+\vspace{4pt}
 \begin{figure}[h!]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=Indigo, fill=SoftBg, rounded corners=2.5pt, thick, minimum height=1.15cm, text width=2.85cm, align=center, font=\fontsize{7.6}{9.5}\selectfont},
+  box/.style={draw=Indigo, fill=SoftBg, rounded corners=2.5pt, thick, minimum height=1.0cm, text width=2.85cm, align=center, font=\fontsize{7.4}{9.2}\selectfont},
   arr/.style={->, >=Latex, thick, color=Terracotta}
 ]
   \node[box] (t1) {\textbf{\color{Indigo}Tier 1: Raw Mesh}\\Single-ch baseline\\(collision floor)};
@@ -847,15 +851,15 @@ To meet NCERT RBVP / IRIS / ISEF standards of replicated multi-condition evidenc
   \draw[arr] (t3) -- (t4);
 
   % Judge-proof timing callout bar underneath
-  \node[draw=LightRule, fill=white, rounded corners=2pt, below=0.35cm of $(t2.south)!0.5!(t3.south)$, text width=13.6cm, align=center, font=\fontsize{7.8}{10}\selectfont] {
-    \textbf{\color{Indigo}Live Stall Interactive Hardware Controls:}
+  \node[draw=LightRule, fill=white, rounded corners=2pt, below=0.25cm of $(t2.south)!0.5!(t3.south)$, text width=13.6cm, align=center, font=\fontsize{7.5}{9.5}\selectfont] {
+    \textbf{\color{Indigo}Live Stall Controls:}
     \quad (1) \textbf{Red Disaster Kill-Switch} on Relay Tower \quad\textperiodcentered\quad
     (2) \textbf{Inject Noise / Spoof Buttons} (Green RS Heal vs.\ Red HMAC Reject) \quad\textperiodcentered\quad
     (3) \textbf{$0^\circ/45^\circ/90^\circ$ Polarization Detent Dial} with live OLED RSSI readout.
   };
 \end{tikzpicture}
-\vspace{-4pt}
-\caption{\fontsize{8.2}{10.8}\selectfont\color{Muted}Progressive 4-tier National ablation architecture linking each mathematical theorem to a live, judge-triggerable physical experiment on the 5-tower tabletop exhibit.}
+\vspace{-5pt}
+\caption{\fontsize{8}{10.4}\selectfont\color{Muted}Progressive 4-tier National ablation architecture linking each mathematical theorem to a live, judge-triggerable physical experiment on the 5-tower tabletop exhibit.}
 \label{fig:ablation}
 \end{figure}
 
