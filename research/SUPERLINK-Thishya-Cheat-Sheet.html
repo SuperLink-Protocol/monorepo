@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPERLINK — Thishya's Presentation Cheat Sheet (24th RSBVP)</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f1f5f9; color: #0f172a; font-size: 13.5px; line-height: 1.5;
+    padding: 16px 12px 64px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px 26px; box-shadow: 0 8px 28px rgba(15,23,42,0.08); }
+  .hdr { border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+  .hdr h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
+  .hdr h1 span { color: #059669; }
+  .tag { background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .pitch { background: #ecfdf5; border-left: 4px solid #059669; padding: 11px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13.5px; }
+  .pitch b { color: #065f46; }
+  h2 { font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; background: #0f172a; color: #ffffff; padding: 6px 12px; border-radius: 7px; margin: 18px 0 10px; }
+  h3 { font-size: 13.5px; font-weight: 800; color: #059669; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .kpi { background: #f8fafc; border: 1.5px solid #cbd5e1; border-top: 3.5px solid #059669; border-radius: 8px; padding: 8px 10px; }
+  .kpi .v { font-size: 17px; font-weight: 900; color: #0f172a; }
+  .kpi .l { font-size: 11px; font-weight: 800; color: #059669; }
+  .kpi .s { font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.25; }
+
+  .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 13px; margin-bottom: 8px; page-break-inside: avoid; }
+  .card-title { font-size: 14px; font-weight: 900; color: #0f172a; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 800; background: #e2e8f0; color: #0f172a; padding: 2px 8px; border-radius: 999px; }
+  .pill.g { background: #d1fae5; color: #065f46; }
+  .pill.r { background: #fee2e2; color: #991b1b; }
+  .row { margin-top: 3px; font-size: 12.8px; color: #1e293b; }
+  .row b.lbl { color: #0f172a; }
+  .row b.ex { color: #0284c7; }
+  .row b.sl { color: #059669; }
+  code { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 12px; background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 800; }
+
+  .demo-list { counter-reset: st; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .demo-list li { counter-increment: st; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f172a; border-radius: 7px; padding: 8px 12px; font-size: 13px; }
+  .demo-list li::before { content: "STEP " counter(st) " · "; font-weight: 900; color: #059669; }
+
+  .qa { border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; background: #faf5ff; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; page-break-inside: avoid; }
+  .qa .q { font-weight: 900; color: #4c1d95; font-size: 13px; margin-bottom: 3px; }
+  .qa .a { font-size: 12.8px; color: #1e293b; }
+
+  .pbtn { position: fixed; bottom: 16px; right: 16px; background: #059669; color: #ffffff; border: none; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 6px 18px rgba(5,150,105,0.35); }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .wrap { padding: 16px 14px; } }
+  @media print {
+    body { background: #ffffff; padding: 0; font-size: 10.5pt; }
+    .wrap { box-shadow: none; padding: 0; max-width: none; }
+    .pbtn { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<button class="pbtn" onclick="window.print()">Print / Save PDF (A4)</button>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>SUPER<span>LINK</span> &mdash; Thishya&rsquo;s Presentation Cheat Sheet</h1>
+      <div style="font-size:12.5px;color:#475569;font-weight:600;">Definitions &bull; Spoken Examples &bull; Verified Numbers &bull; Live Demo Flow &bull; Killer Judge Q&amp;A</div>
+    </div>
+    <span class="tag">24th RSBVP &bull; Touch Wood!</span>
+  </div>
+
+  <div class="pitch">
+    <b>15-Second Elevator Pitch:</b> &ldquo;During cyclones and floods, cell towers and internet die together. <b>SUPERLINK</b> is a zero-internet, self-healing disaster mesh running on 5 real microcontrollers. Using <b>Hadwiger&ndash;Nelson graph colouring</b> to eliminate radio interference and <b>submodular backup optimization</b> for <b>0.54 &mu;s instant failover</b>, it keeps rescue SOS alive even if you physically unplug a tower&mdash;or kill Wi-Fi completely.&rdquo;
+  </div>
+
+  <h2>1. The 8 Numbers Every Judge Remembers</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v">0.54 &mu;s</div><div class="l">O(1) Failover</div><div class="s">vs 3,747 &mu;s Dijkstra (~6,900&times; faster)</div></div>
+    <div class="kpi"><div class="v">6.42&times;</div><div class="l">CELF + DSU</div><div class="s">O(n<sup>1.042</sup>) at n=5,000, 100% bit-exact</div></div>
+    <div class="kpi"><div class="v">&ge; 63.2%</div><div class="l">Submodular Floor</div><div class="s">(1&minus;1/e) proof; 96.78% exact in 900 runs</div></div>
+    <div class="kpi"><div class="v">3.6&times; &lambda;<sub>2</sub></div><div class="l">Fiedler Gain</div><div class="s">Laplacian connectivity 0.041 &rarr; 0.149</div></div>
+    <div class="kpi"><div class="v">&chi;(&#8477;&sup2;) &le; 7</div><div class="l">Spectrum Proof</div><div class="s">6 FM carriers: 75&ndash;135 kHz (9 kHz gap)</div></div>
+    <div class="kpi"><div class="v">&minus;30.6%</div><div class="l">DSATUR + Kempe</div><div class="s">Fewer dropped links under RF jamming</div></div>
+    <div class="kpi"><div class="v">15 / 15</div><div class="l">Hamming(7,4)</div><div class="s">Mid-air single-bit flips auto-healed</div></div>
+    <div class="kpi"><div class="v">401 Block</div><div class="l">HMAC Hop Chain</div><div class="s">1,600/1,600 MITM tamper attacks caught</div></div>
+  </div>
+
+  <h2>2. Every Concept: Definition + Example + SUPERLINK Proof</h2>
+
+  <h3>A. Topology &amp; Self-Healing Graph Theory</h3>
+
+  <div class="card">
+    <div class="card-title">1. Minimum Spanning Tree (MST &mdash; Kruskal&rsquo;s Algorithm) <span class="pill">Backbone T</span></div>
+    <div class="row"><b class="lbl">Definition:</b> Cheapest set of <i>n &minus; 1</i> links connecting all <i>n</i> stations with zero loops.</div>
+    <div class="row"><b class="ex">Example:</b> Connecting 10 rescue camps needs at least <b>9 links</b> (our Seed-42 baseline). Pick shortest links first without forming loops.</div>
+    <div class="row"><b class="sl">In SUPERLINK:</b> Gives the cheapest starting skeleton&mdash;but every tree link is a <b>single point of failure (bridge)</b>, which SUPERLINK fixes next.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Bridges vs. Cut-Vertices &amp; The Claw Tree K<sub>1,3</sub> Proof <span class="pill g">Judge-Killer Proof</span></div>
+    <div class="row"><b class="lbl">Definition:</b> A <b>bridge</b> is a link whose cut splits the network; a <b>cut-vertex</b> is a station whose loss splits it. Adding 1 backup chord creates a <b>fundamental cycle</b> that removes every bridge on that loop.</div>
+    <div class="row"><b class="ex">Example (Claw Tree K<sub>1,3</sub>):</b> Center hub <i>v</i><sub>0</sub> linked to 3 leaves (1, 2, 3). Add 1st chord (1,2) &rarr; <i>v</i><sub>0</sub> is still a cut-vertex (<b>0</b> fixed). Add 2nd chord (2,3) &rarr; suddenly <i>v</i><sub>0</sub> is safe (<b>+1</b> fixed). Second link helped <i>more</i> than the first&mdash;<b>violates diminishing returns!</b></div>
+    <div class="row"><b class="sl">In SUPERLINK:</b> Proves mathematically why we optimize <b>bridge coverage</b> (strictly submodular) rather than cut-vertices.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Monotone Submodular Optimization &amp; (1 &minus; 1/e) &approx; 63.2% Guarantee <span class="pill g">96.78% Exact</span></div>
+    <div class="row"><b class="lbl">Definition:</b> <b>Diminishing returns</b>: adding a backup chord to a smaller network never covers fewer new bridges than adding it to a larger one.</div>
+    <div class="row"><b class="ex">Example (Seed-42, n=10, k=3):</b> 1st backup <code>(4,6)</code> protects <b>4</b> bridges &rarr; 2nd <code>(5,7)</code> protects <b>3</b> &rarr; 3rd <code>(0,9)</code> protects the last <b>2</b> &rarr; <b>9/9 (100%) protected!</b></div>
+    <div class="row"><b class="sl">In SUPERLINK:</b> By Nemhauser&ndash;Wolsey&ndash;Fisher (1978), greedy is provably &ge; 63.2% of the NP-hard optimum, and matches exact optimal in <b>871/900 (96.78%)</b> runs.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">4. CELF Lazy Heap + DSU Path Contraction <span class="pill g">6.42&times; Faster</span></div>
+    <div class="row"><b class="lbl">Definition:</b> <b>CELF</b> stores candidate links in a max-heap by upper-bound score and only re-evaluates the top contender (skipping hundreds of weak links because gains only shrink). <b>DSU</b> collapses already-protected tree paths into single super-nodes.</div>
+    <div class="row"><b class="ex">Example:</b> At <i>n = 5,000</i> stations, Naive Greedy re-scans all candidates (<code>1,308.5 ms</code>, <i>O(n<sup>1.37</sup>)</i>). CELF+DSU finishes in <b><code>203.9 ms</code></b> (<i>O(n<sup>1.042</sup>)</i>) with <b>100% bit-exact</b> identical backup links!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5. O(1) Pre-Computed Failover Table <code>bypass[e]</code> <span class="pill g">0.54 &mu;s</span></div>
+    <div class="row"><b class="lbl">Definition:</b> Pre-saving the exact backup chord for every tree link <i>e</i> in an array <i>before</i> disaster hits.</div>
+    <div class="row"><b class="ex">Example:</b> When a cyclone cuts link <i>e</i>, standard routers run full Dijkstra (<code>3,746.9 &mu;s</code> at <i>n=3,000</i>). SUPERLINK reads <code>bypass[e]</code> in <b>1 memory lookup = <code>0.54 &mu;s</code> (~6,900&times; faster)</b> and activates <code>REROUTED 206</code>!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">6. Graph Laplacian &amp; Fiedler Value &lambda;<sub>2</sub>(L) (Eq. 16) + Cycle Reliability (Eq. 17) <span class="pill">3.6&times; Stronger</span></div>
+    <div class="row"><b class="lbl">Definition:</b> <i>L = D &minus; A</i>. Its second-smallest eigenvalue <b>&lambda;<sub>2</sub>(L)</b> measures how hard it is to cut the graph in half (0 = broken). Cycle survival: <i>R<sub>cycle</sub> = p<sup>&ell;</sup> + &ell;p<sup>&ell;&minus;1</sup>(1&minus;p)</i>.</div>
+    <div class="row"><b class="ex">Example:</b> If each link has 90% survival (<i>p=0.9</i>), a 3-link tree path survives <code>0.9&sup3; = 72.9%</code>, while a 4-link SUPERLINK cycle survives <code>0.9&sup4; + 4(0.9&sup3;)(0.1) = 94.8%</code>! And 8 backups boost &lambda;<sub>2</sub>(L) <b>3.6&times;</b> (<code>0.041 &rarr; 0.149</code>).</div>
+  </div>
+
+  <h3>B. Interference-Free Radio Spectrum Math</h3>
+
+  <div class="card">
+    <div class="card-title">7. Hadwiger&ndash;Nelson Problem &amp; Eisenstein 7-Colouring <span class="pill g">&chi;(&#8477;&sup2;) &le; 7</span></div>
+    <div class="row"><b class="lbl">Definition:</b> Famous open math problem: minimum colours to colour the infinite 2D plane so no two points at distance 1 share a colour (proven <b>5 &le; &chi;(&#8477;&sup2;) &le; 7</b>; de Grey 2018 proved &ge; 5).</div>
+    <div class="row"><b class="ex">Example:</b> Tile the city with hexagons coloured by <code>(q + 3r) mod 7</code>. Drop a stick of length <i>d = 1</i> anywhere at any angle&mdash;both ends ALWAYS hit different colours!</div>
+    <div class="row"><b class="sl">In SUPERLINK:</b> Proves we only ever need a tiny bounded frequency bank: our <b>6 FM carriers (75, 84, 95, 108, 120, 135 kHz)</b> separated by 9 kHz.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">8. Conflict Graph H<sub>c</sub>, List-T-DSATUR &amp; Kempe Recolouring <span class="pill g">&minus;13.1% to &minus;30.6% Drops</span></div>
+    <div class="row"><b class="lbl">Definition:</b> Every radio link is a vertex in <i>H<sub>c</sub></i>; two links conflict if they share a tower OR their midpoints lie within interference radius <i>R<sub>I</sub></i>. <b>List-T-DSATUR</b> colours the link with the fewest unjammed channels left first (prioritizing recovery links <i>E<sub>rec</sub></i>); <b>Kempe</b> swaps two colours on a chain to free a blocked channel.</div>
+    <div class="row"><b class="ex">Example:</b> Under active RF jamming on 1&ndash;4 carriers at <i>n=300</i>, static First-Fit saturates early, whereas List-T-DSATUR + Kempe cuts unassigned links by up to <b>30.6%</b>.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">9. Heterodyne Relay Translation <span class="pill">74.3 dB Image Suppression</span></div>
+    <div class="row"><b class="lbl">Definition:</b> Multiplying an incoming carrier by a local oscillator shifts its frequency (<i>f<sub>out</sub> = |f<sub>in</sub> &minus; f<sub>LO</sub>|</i>) so a relay receives on one carrier (e.g. 84 kHz) and forwards on another (95 kHz) without self-jamming, filtered by a 6th-order Butterworth bandpass filter.</div>
+  </div>
+
+  <h3>C. Noise-Proof &amp; Hacker-Proof Delivery</h3>
+
+  <div class="card">
+    <div class="card-title">10. Hamming(7,4) FEC (Eq. 18) + 48 kHz Acoustic FM FSK Air-Gap Modem <span class="pill g">15/15 Self-Heal</span></div>
+    <div class="row"><b class="lbl">Definition:</b> <b>Hamming(7,4)</b> adds 3 parity bits to every 4 data bits; a 3-bit XOR syndrome points straight to any corrupted bit and flips it back mid-air. <b>FM FSK</b> encodes 0s and 1s as two 48 kHz audio tones.</div>
+    <div class="row"><b class="ex">Example:</b> Lightning flips bit #5 mid-air &rarr; receiver computes syndrome <code>101</code> (= 5) and heals it instantly with zero resend! Even if Wi-Fi dies 100%, <code>./chat-tui --airgap</code> sends encrypted SOS over sound waves.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">11. SHA-256 CTR Encryption + Cumulative 128-bit HMAC-SHA256 Hop Audit <span class="pill r">TAMPER 401</span></div>
+    <div class="row"><b class="lbl">Definition:</b> <b>CTR mode</b> XORs plaintext with a secret SHA-256 keystream (hiding text as random hex). <b>Cumulative HMAC</b> signs every hop chained to the previous hop: <i>&tau;<sub>i</sub> = HMAC(&tau;<sub>i&minus;1</sub> || R<sub>i</sub>)</i>.</div>
+    <div class="row"><b class="ex">Example:</b> If a hacker edits &ldquo;Send 5 ambulances&rdquo; to &ldquo;All clear&rdquo; at Tower 2, the HMAC breaks immediately &rarr; HQ triggers <b><code>TAMPER 401</code></b> and rejects it!</div>
+  </div>
+
+  <h2>3. Our 5-Board Hardware Setup (Shared <code>smartlink_core.h</code>)</h2>
+  <table>
+    <thead><tr><th>ID &amp; Board</th><th>Sector / Role</th><th>Carrier</th><th>Live Table Superpower</th></tr></thead>
+    <tbody>
+      <tr><td><b>ID 5 &middot; NodeMCU v3</b></td><td>HQ Access Point</td><td>120 kHz</td><td>Off-grid Wi-Fi Captive Portal, Judge Chat, <b>Hacker Wiretap</b>, SOS Triage, &mu;s telemetry</td></tr>
+      <tr><td><b>ID 1 &middot; ESP32-1</b></td><td>Adyar (3D Tower)</td><td>84 kHz</td><td>GPIO 0 <b>BOOT-button HW SOS</b>, 5&times; synced LED blink, GPIO 13 Tamper</td></tr>
+      <tr><td><b>ID 2 &middot; ESP32-2</b></td><td>T. Nagar (3D Tower)</td><td>95 kHz</td><td>GPIO 0 <b>BOOT-button HW SOS</b>, piezo subcarrier tone</td></tr>
+      <tr><td><b>ID 3 &middot; ESP32-3</b></td><td>Velachery (3D Tower)</td><td>108 kHz</td><td>GPIO 0 <b>BOOT-button HW SOS</b>, <b>unplug to show <code>REROUTED 206</code>!</b></td></tr>
+      <tr><td><b>ID 0 &middot; Arduino Uno R3</b></td><td>Serial Edge Node</td><td>75 kHz</td><td>Proves full SHA-256 + HMAC runs on an 8-bit 16 MHz chip (2 KB RAM!)</td></tr>
+      <tr><td><b>ID 4 &middot; Laptop / Pi HQ</b></td><td>C++17 Engine HQ</td><td>All 6</td><td>CELF+DSU, List-T-DSATUR, Hamming(7,4) FEC, <b>48 kHz Air-Gap Sound TUI</b></td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. The 60-Second Live Table Demo Flow</h2>
+  <ol class="demo-list">
+    <li><b>Zero-Internet Join (10s):</b> Have the judge scan the QR card &rarr; instant off-grid Captive Portal on their phone, zero internet or app needed.</li>
+    <li><b>Hacker Wiretap Proof (10s):</b> Judge types <code>SOS</code> &rarr; show unreadable SHA-256 hex in the Hacker Wiretap console while HQ decrypts it cleanly.</li>
+    <li><b>Hardware Panic SOS (10s):</b> Press physical <b>BOOT</b> on an ESP32 inside a 3D-printed tower &rarr; synced LED flashes + piezo tone + HQ SOS log.</li>
+    <li><b>The Jaw-Dropper &mdash; Unplug a Tower! (15s):</b> Pull power from <b>ESP32-3 (Velachery)</b> &rarr; dashboard flips instantly to green <b><code>REROUTED 206</code></b> (<code>0.54 &mu;s</code> pre-computed bypass).</li>
+    <li><b>The Closer &mdash; Zero-Wi-Fi Sound Mode (15s):</b> &ldquo;Even if Wi-Fi dies completely?&rdquo; Show <b>48 kHz Acoustic FM FSK</b> + <b>Hamming(7,4)</b> 15/15 bit-heal &amp; <b><code>TAMPER 401</code></b>!</li>
+  </ol>
+
+  <h2>5. Top 10 Tough Judge Questions &amp; 15-Second Mic-Drop Answers</h2>
+  <div class="qa"><div class="q">Q1: &ldquo;Why not just use standard Wi-Fi mesh, Bluetooth, or LoRa?&rdquo;</div><div class="a">Standard radios only provide the physical link&mdash;they still jam nearby channels or slowly recompute routes after failures. <b>SUPERLINK</b> is the mathematical brain above any transport (Wi-Fi, UART, or 48 kHz audio), guaranteeing interference-free channels and 0.54 &mu;s failover.</div></div>
+  <div class="qa"><div class="q">Q2: &ldquo;Why optimize bridges (links) instead of cut-vertices (stations)?&rdquo;</div><div class="a">We proved on the 4-node <b>Claw Tree K<sub>1,3</sub></b> that cut-vertex removal violates diminishing returns (0 gain on 1st chord, +1 on 2nd), breaking submodularity. Bridge coverage IS strictly submodular, giving a proven 63.2% bound and 96.78% exact optimality!</div></div>
+  <div class="qa"><div class="q">Q3: &ldquo;Isn&rsquo;t Hadwiger&ndash;Nelson unsolved? How can you rely on it?&rdquo;</div><div class="a">Only the exact minimum between 5 and 7 is open&mdash;<b>the upper bound 7 is 100% constructively solved!</b> Hexagonal Eisenstein colouring <code>(q+3r) mod 7</code> guarantees zero co-channel clash with bounded spectrum, and our 6-carrier List-T-DSATUR cuts jammed drops by up to 30.6%.</div></div>
+  <div class="qa"><div class="q">Q4: &ldquo;How is 0.54 &mu;s failover possible when Dijkstra takes 3,747 &mu;s?&rdquo;</div><div class="a">We shift the math <b>before</b> the storm. Whenever CELF+DSU protects tree edge <i>e</i> with backup chord <i>c</i>, it saves <code>bypass[e] = c</code>. When <i>e</i> snaps, failover is just one O(1) array lookup!</div></div>
+  <div class="qa"><div class="q">Q5: &ldquo;What if TWO or more links fail at the exact same time?&rdquo;</div><div class="a">Single cuts hit O(1) <code>bypass[e]</code> instantly. For simultaneous multi-tower knockouts (tested up to 4 simultaneous losses), SUPERLINK automatically activates on-demand candidate corridors + priority List-T-DSATUR recolouring (<i>E<sub>rec</sub></i>).</div></div>
+  <div class="qa"><div class="q">Q6: &ldquo;Can a tiny 8-bit Arduino Uno really run SHA-256 encryption?&rdquo;</div><div class="a">Yes&mdash;our Arduino Uno R3 (ID 0, 2 KB RAM) runs the exact same <code>smartlink_core.h</code> SHA-256 CTR + HMAC-SHA256 code as the ESP32s and C++17 laptop engine!</div></div>
+  <div class="qa"><div class="q">Q7: &ldquo;What if a hacker joins your off-grid Wi-Fi and injects fake SOS alerts?&rdquo;</div><div class="a">Payloads are SHA-256 CTR encrypted (zero plaintext in Wiretap view), and every hop appends a chained 128-bit HMAC-SHA256. Any edited or spoofed bit triggers <b><code>TAMPER 401</code></b> and is dropped instantly.</div></div>
+  <div class="qa"><div class="q">Q8: &ldquo;Why Hamming(7,4) instead of just re-sending corrupted packets?&rdquo;</div><div class="a">In disaster zones, airtime and battery are scarce and acoustic/jammed links may be one-way. Hamming(7,4) fixes single-bit errors in-flight at the receiver with zero retransmission delay.</div></div>
+  <div class="qa"><div class="q">Q9: &ldquo;Does it scale to a whole city like Chennai?&rdquo;</div><div class="a">At <i>n = 5,000</i> stations, CELF + DSU computes the exact backup network in just <b>203.9 ms</b> (6.42&times; faster than naive greedy, scaling nearly linearly at <i>O(n<sup>1.042</sup>)</i>).</div></div>
+  <div class="qa"><div class="q">Q10: &ldquo;What does one relay tower cost to deploy?&rdquo;</div><div class="a">Under <b>&#8377;500&ndash;&#8377;700</b> per tower (ESP32 + 3D-printed PLA housing + USB power bank)&mdash;thousands of times cheaper than a commercial cell tower and deployable in 5 minutes.</div></div>
+</div>
+</body>
+</html>

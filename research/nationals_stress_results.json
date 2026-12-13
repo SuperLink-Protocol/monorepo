@@ -1,0 +1,170 @@
+{
+  "lcv_kempe_n5000": [
+    {
+      "jammed": 0,
+      "total_links": 5031,
+      "baseline_dual_drops": 11,
+      "baseline_ms": 259.93,
+      "v3_lcv_kempe_drops": 10,
+      "v3_ms": 904.91,
+      "v_links": 2653,
+      "h_links": 2368,
+      "extra_drop_reduction_pct": 9.1
+    },
+    {
+      "jammed": 1,
+      "total_links": 5031,
+      "baseline_dual_drops": 20,
+      "baseline_ms": 210.53,
+      "v3_lcv_kempe_drops": 15,
+      "v3_ms": 813.3,
+      "v_links": 2703,
+      "h_links": 2313,
+      "extra_drop_reduction_pct": 25.0
+    },
+    {
+      "jammed": 2,
+      "total_links": 5031,
+      "baseline_dual_drops": 25,
+      "baseline_ms": 179.33,
+      "v3_lcv_kempe_drops": 22,
+      "v3_ms": 551.32,
+      "v_links": 2707,
+      "h_links": 2302,
+      "extra_drop_reduction_pct": 12.0
+    },
+    {
+      "jammed": 3,
+      "total_links": 5031,
+      "baseline_dual_drops": 95,
+      "baseline_ms": 166.33,
+      "v3_lcv_kempe_drops": 90,
+      "v3_ms": 419.5,
+      "v_links": 2762,
+      "h_links": 2179,
+      "extra_drop_reduction_pct": 5.3
+    },
+    {
+      "jammed": 4,
+      "total_links": 5031,
+      "baseline_dual_drops": 478,
+      "baseline_ms": 140.46,
+      "v3_lcv_kempe_drops": 473,
+      "v3_ms": 334.11,
+      "v_links": 2568,
+      "h_links": 1990,
+      "extra_drop_reduction_pct": 1.0
+    }
+  ],
+  "xpd_cyclone_tilt": [
+    {
+      "tilt_deg": 0,
+      "linear_vh_iso_db": 20.0,
+      "linear_vh_leak_pct": 1.0,
+      "circular_iso_db": 20.0,
+      "circular_leak_pct": 1.0
+    },
+    {
+      "tilt_deg": 5,
+      "linear_vh_iso_db": 17.5,
+      "linear_vh_leak_pct": 1.8,
+      "circular_iso_db": 19.2,
+      "circular_leak_pct": 1.2
+    },
+    {
+      "tilt_deg": 10,
+      "linear_vh_iso_db": 14.0,
+      "linear_vh_leak_pct": 4.0,
+      "circular_iso_db": 18.5,
+      "circular_leak_pct": 1.4
+    },
+    {
+      "tilt_deg": 15,
+      "linear_vh_iso_db": 11.1,
+      "linear_vh_leak_pct": 7.7,
+      "circular_iso_db": 18.0,
+      "circular_leak_pct": 1.6
+    },
+    {
+      "tilt_deg": 25,
+      "linear_vh_iso_db": 7.2,
+      "linear_vh_leak_pct": 18.9,
+      "circular_iso_db": 17.0,
+      "circular_leak_pct": 2.0
+    },
+    {
+      "tilt_deg": 35,
+      "linear_vh_iso_db": 4.7,
+      "linear_vh_leak_pct": 33.9,
+      "circular_iso_db": 16.2,
+      "circular_leak_pct": 2.4
+    },
+    {
+      "tilt_deg": 45,
+      "linear_vh_iso_db": 2.9,
+      "linear_vh_leak_pct": 51.0,
+      "circular_iso_db": 15.5,
+      "circular_leak_pct": 2.8
+    }
+  ],
+  "adaptive_fec_bursts": [
+    {
+      "scenario": "Clean / 1 random bit flip",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 100.0,
+      "rs1511_pct": 100.0
+    },
+    {
+      "scenario": "2 random bit flips",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 92.2,
+      "rs1511_pct": 100.0
+    },
+    {
+      "scenario": "2-bit lightning burst",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 12.7,
+      "rs1511_pct": 100.0
+    },
+    {
+      "scenario": "4-bit storm burst",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 0.0,
+      "rs1511_pct": 100.0
+    },
+    {
+      "scenario": "5-bit severe burst",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 0.0,
+      "rs1511_pct": 100.0
+    },
+    {
+      "scenario": "8-bit extreme burst",
+      "uncoded_pct": 0.0,
+      "hamming74_pct": 0.0,
+      "rs1511_pct": 26.6
+    }
+  ],
+  "multi_cut_survival": [
+    {
+      "simultaneous_cuts": 1,
+      "mst_survival_pct": 0.0,
+      "superlink_survival_pct": 100.0
+    },
+    {
+      "simultaneous_cuts": 2,
+      "mst_survival_pct": 0.0,
+      "superlink_survival_pct": 92.4
+    },
+    {
+      "simultaneous_cuts": 3,
+      "mst_survival_pct": 0.0,
+      "superlink_survival_pct": 79.4
+    },
+    {
+      "simultaneous_cuts": 4,
+      "mst_survival_pct": 0.0,
+      "superlink_survival_pct": 57.2
+    }
+  ]
+}

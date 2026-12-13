@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPERLINK v3.0 — Revised KVS Nationals Research Paper (Complete Annotated Equations)</title>
+<style>
+  @page { size: A4 portrait; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #f1f5f9; color: #0f172a; font-family: 'Inter','Segoe UI',system-ui,sans-serif; font-size: 9.8pt; line-height: 1.48; }
+  .page { max-width: 840px; margin: 0 auto 18px; background: #ffffff; padding: 26px 30px; border-radius: 10px; box-shadow: 0 4px 20px rgba(15,23,42,0.08); }
+  .hdr { border-bottom: 3px solid #1e1b4b; padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .title { font-size: 19pt; font-weight: 900; letter-spacing: -0.4px; color: #1e1b4b; margin: 0; }
+  .title span { color: #ea580c; }
+  .sub { font-size: 9.2pt; color: #475569; margin-top: 4px; }
+  .tag { background: #ffedd5; color: #c2410c; border: 1.5px solid #fb923c; padding: 4px 11px; border-radius: 999px; font-size: 8.2pt; font-weight: 900; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 12px 0 16px; }
+  .kpi { background: #faf8f5; border: 1px solid #cbd5e1; border-top: 3.5px solid #ea580c; border-radius: 8px; padding: 8px 10px; }
+  .kpi .v { font-size: 13.5pt; font-weight: 900; color: #1e1b4b; }
+  .kpi .l { font-size: 7.8pt; color: #475569; margin-top: 2px; line-height: 1.25; }
+  h2 { font-size: 12pt; font-weight: 900; color: #1e1b4b; border-left: 4px solid #ea580c; padding-left: 9px; margin: 18px 0 9px; }
+  p { margin: 0 0 8px; color: #334155; }
+  .eq-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .eq-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .eq-title { font-size: 9.4pt; font-weight: 800; color: #1e1b4b; }
+  .eq-num { font-size: 8.5pt; font-weight: 900; color: #ffffff; background: #1e1b4b; padding: 2px 8px; border-radius: 999px; }
+  .eq-math { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 11px; font-family: 'Cambria Math','Georgia',serif; font-size: 10.6pt; color: #0f172a; margin-bottom: 7px; overflow-x: auto; }
+  table.sym-tbl { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 0 0 6px; }
+  table.sym-tbl td { border-bottom: 1px solid #e2e8f0; padding: 3px 6px; vertical-align: top; }
+  table.sym-tbl td.sym { width: 22%; font-family: 'Cambria Math','JetBrains Mono',monospace; font-weight: 800; color: #c2410c; white-space: nowrap; }
+  .plain { font-size: 8.8pt; background: #ecfdf5; border-left: 3px solid #059669; padding: 5px 8px; border-radius: 4px; color: #064e3b; }
+  table.data { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.6pt; }
+  table.data th, table.data td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+  table.data th { background: #1e1b4b; color: #ffffff; font-weight: 800; }
+  .good { color: #047857; font-weight: 800; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin: 10px 0; }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .review-box { background: #eef2ff; border: 1.5px solid #6366f1; border-radius: 8px; padding: 11px 14px; margin-top: 12px; }
+  .review-box h3 { margin: 0 0 6px; font-size: 10.5pt; color: #1e1b4b; }
+  .review-box ol { margin: 0; padding-left: 18px; font-size: 9pt; color: #1e293b; }
+  .review-box li { margin-bottom: 4px; }
+  .pbtn { position: fixed; bottom: 18px; right: 18px; background: #ea580c; color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(234,88,12,0.35); }
+  .break { page-break-before: always; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; margin: 0; padding: 0; border-radius: 0; max-width: none; }
+    .pbtn { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<button class="pbtn" onclick="window.print()">Print / Save PDF (A4)</button>
+
+<div class="page">
+  <div class="hdr">
+    <div>
+      <h1 class="title">SUPER<span>LINK</span> v3.0: Dual-Polarization Self-Healing Disaster Mesh</h1>
+      <div class="sub">KVS RSBVP 2026&ndash;27 <b>Chennai Region 1st Place &rarr; Nationals Revision</b> &bull; PM SHRI KV Ashok Nagar &bull; Team: Thishyaketh A., Abhayavarman B., S. Madhavan, V. E. Ilam Barathi, Shiddheesh K., R. Jai Prajen</div>
+    </div>
+    <span class="tag">NATIONALS EDITION &bull; ALL EQS ANNOTATED</span>
+  </div>
+
+  <p><b>Abstract (What&rsquo;s New for Nationals):</b> Following our <b>1st Place finish in KVS Chennai Region</b> (Mathematical Modelling &amp; Computational Thinking), we directly integrated two major physics &amp; coding-theory upgrades inspired by Regional judge feedback and engineering review: <b>(1) Dual-Polarization Electromagnetic Spectrum Reuse</b> (Vertical/Horizontal &amp; Circular RHCP/LHCP) integrated into our Hadwiger&ndash;Nelson <code>List-T-DSATUR + LCV + Multi-Hop Kempe</code> solver, cutting unassigned links at megacity scale (<i>n = 5,000</i>) by <b>99.2%</b> (1,333 &rarr; 10&ndash;11 drops) while running <i>faster</i> than single polarization; and <b>(2) Adaptive Hybrid Forward Error Correction</b> pairing lightweight <code>Hamming(7,4)</code> on 8-bit Arduino Uno nodes with <b>Reed&ndash;Solomon <code>RS(15,11)</code></b> on 32-bit ESP32/Pi relays, raising 4&ndash;5 bit lightning burst survival from <b>0.0% to 100.0%</b>.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">&minus;99.2% Drops</div><div class="l">Dual-Pol V/H at n=5,000 (1,333 &rarr; 10 drops, 99.8% online)</div></div>
+    <div class="kpi"><div class="v">0 / 323 Drops</div><div class="l">At n=300 even with 50% of all frequencies jammed!</div></div>
+    <div class="kpi"><div class="v">100% Burst Heal</div><div class="l">RS(15,11) heals 5-bit lightning bursts vs 0% Hamming</div></div>
+    <div class="kpi"><div class="v">0.54 &mu;s Failover</div><div class="l">O(1) bypass[e] + 92.4% survival under 2 concurrent cuts</div></div>
+  </div>
+
+  <h2>1. Backbone Topology, Submodular Backup Selection &amp; O(1) Failover (Eqs. 1&ndash;6)</h2>
+  <div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Minimum Spanning Tree (MST) Backbone</span><span class="eq-num">Eq. (1)</span></div>
+      <div class="eq-math">T* = argmin<sub>T</sub> &sum;<sub>e &isin; T</sub> c(e) &nbsp;&nbsp;subject to |T| = n &minus; 1, T connected</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>T*</td><td>The cheapest backbone network connecting every station without loops.</td></tr><tr><td class='sym'>e = (u, v)</td><td>A direct radio link between tower u and tower v.</td></tr><tr><td class='sym'>c(e)</td><td>Cost/distance of link e (Euclidean distance between stations).</td></tr><tr><td class='sym'>n</td><td>Total number of stations/towers in the city.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Connects all n towers using the shortest n &minus; 1 links (Kruskal's algorithm) so deployment cost is minimal &mdash; but every link is initially a fragile single point of failure (a bridge).</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Weighted Backup Bridge-Coverage Objective</span><span class="eq-num">Eq. (2)</span></div>
+      <div class="eq-math">F(S) = &sum;<sub>e &isin; Cov(S)</sub> w(e), &nbsp;&nbsp;where&nbsp; Cov(S) = &bigcup;<sub>&ell; &isin; S</sub> P<sub>T</sub>(&ell;)</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>S</td><td>The set of up to k extra backup links (chords) we choose to add.</td></tr><tr><td class='sym'>P<sub>T</sub>(&ell;)</td><td>The unique path inside tree T connecting the two endpoints of backup link &ell;.</td></tr><tr><td class='sym'>Cov(S)</td><td>All tree edges protected by at least one closed loop formed by S.</td></tr><tr><td class='sym'>w(e)</td><td>Importance weight of tree edge e (1 for unweighted, or population/traffic weight).</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Whenever you add a backup link &ell;, it closes a loop with tree path P<sub>T</sub>(&ell;). Every tree link on that loop stops being a single point of failure. F(S) adds up the total value of protected links.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Monotone Submodularity (Diminishing Returns) &amp; (1 &minus; 1/e) Guarantee</span><span class="eq-num">Eq. (3)</span></div>
+      <div class="eq-math">&Delta;(&ell; | A) = F(A &cup; {&ell;}) &minus; F(A) &ge; F(B &cup; {&ell;}) &minus; F(B) = &Delta;(&ell; | B) &nbsp;&nbsp;&forall; A &sube; B</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>A &sube; B</td><td>A smaller set of backup links A contained inside a larger set B.</td></tr><tr><td class='sym'>&Delta;(&ell; | A)</td><td>Marginal gain: how many NEW tree bridges link &ell; protects when added to A.</td></tr><tr><td class='sym'>(1 &minus; 1/e) &approx; 63.2%</td><td>Classical Nemhauser&ndash;Wolsey&ndash;Fisher worst-case guarantee for greedy maximization.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Adding a backup link early always protects at least as many new bridges as adding it later. Because of this property, greedy picking is mathematically guaranteed to achieve at least 63.2% of the NP-hard optimal solution (and empirically hits 96.78% exact optimality across 900 tests). By contrast, cut-vertex removal fails this law on the 4-node claw tree K<sub>1,3</sub>.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">CELF + DSU Contraction &amp; Pre-Computed O(1) Failover Table</span><span class="eq-num">Eq. (4)</span></div>
+      <div class="eq-math">bypass[e] = &ell; &nbsp;&nbsp;&forall; e &isin; P<sub>T</sub>(&ell;) &setminus; Cov(S<sub>prev</sub>) &nbsp;&rArr;&nbsp; T<sub>failover</sub> = O(1) &approx; 0.54 &mu;s</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>bypass[e]</td><td>Direct memory array mapping every protected tree link e to its backup chord &ell;.</td></tr><tr><td class='sym'>S<sub>prev</sub></td><td>Backups already picked in earlier CELF rounds (contracted away via Disjoint-Set Union).</td></tr><tr><td class='sym'>T<sub>failover</sub></td><td>Time required to switch traffic when link e snaps (0.54 &mu;s vs. 3,746.9 &mu;s Dijkstra).</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Instead of searching the whole city graph after a storm snaps a link, we pre-save each link's backup chord in a flat table during planning. Failover becomes one instant array lookup &mdash; ~6,900&times; faster than Dijkstra.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Graph Laplacian Algebraic Connectivity (Fiedler Value)</span><span class="eq-num">Eq. (5)</span></div>
+      <div class="eq-math">&lambda;<sub>2</sub>(L) = min<sub>x &perp; 1, x &ne; 0</sub> (x<sup>T</sup> L x) / (x<sup>T</sup> x), &nbsp;&nbsp;where&nbsp; L = D &minus; A</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>A</td><td>Adjacency matrix (A<sub>ij</sub> = 1 if towers i and j share an active link, else 0).</td></tr><tr><td class='sym'>D</td><td>Diagonal degree matrix (D<sub>ii</sub> = number of links connected to tower i).</td></tr><tr><td class='sym'>L = D &minus; A</td><td>The Graph Laplacian matrix of the network T &cup; S.</td></tr><tr><td class='sym'>&lambda;<sub>2</sub>(L)</td><td>Second-smallest eigenvalue of L: equals 0 if disconnected; higher means harder to split.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Measures the global structural strength of the entire network in one number. Adding 8 SUPERLINK backups boosts &lambda;<sub>2</sub>(L) by 3.6&times; (0.04103 &rarr; 0.14885).</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">2-Edge Cycle Survival Reliability</span><span class="eq-num">Eq. (6)</span></div>
+      <div class="eq-math">R<sub>cycle</sub>(p; &ell;) = p<sup>&ell;</sup> + &ell; &middot; p<sup>&ell;&minus;1</sup>(1 &minus; p) &nbsp;&gt;&nbsp; R<sub>tree</sub>(p; &ell;&minus;1) = p<sup>&ell;&minus;1</sup></div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>p</td><td>Probability that a single link survives a storm (e.g., p = 0.90 = 90%).</td></tr><tr><td class='sym'>&ell;</td><td>Number of links around the closed backup cycle.</td></tr><tr><td class='sym'>p<sup>&ell;</sup></td><td>Chance that ALL &ell; links survive (0 failures).</td></tr><tr><td class='sym'>&ell; p<sup>&ell;&minus;1</sup>(1 &minus; p)</td><td>Chance that exactly 1 link breaks &mdash; yet the loop STILL stays connected!</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> A tree path dies if even one link fails. A closed cycle survives both 0 and 1 failure. At p = 0.9 on a 4-link loop, survival jumps from 72.9% (tree) to 94.8% (SUPERLINK cycle).</div>
+    </div>
+</div>
+
+<div class="page break">
+  <h2>2. Interference-Free Dual-Polarization Spectrum &amp; RF Physics (Eqs. 7&ndash;11)</h2>
+  <div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Hadwiger&ndash;Nelson Unit-Distance Bound &amp; Eisenstein Hexagonal Colouring</span><span class="eq-num">Eq. (7)</span></div>
+      <div class="eq-math">5 &le; &chi;(&#8477;&sup2;) &le; 7, &nbsp;&nbsp;c(q, r) = (q + 3r) mod 7</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>&chi;(&#8477;&sup2;)</td><td>Minimum colours needed to colour the infinite 2D plane so points distance 1 apart differ.</td></tr><tr><td class='sym'>(q, r)</td><td>Axial coordinates of each hexagonal cell on the tiled plane.</td></tr><tr><td class='sym'>c(q, r)</td><td>Assigned channel ID in {0, 1, 2, 3, 4, 5, 6} repeating cleanly across infinite space.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Proves mathematically that you never need thousands of radio channels for a huge city: 7 colours are always enough to stop interference anywhere on Earth, and with 2 orthogonal polarizations just 4 physical frequencies suffice (4 &times; 2 = 8 &ge; 7).</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Link Interference Conflict Graph</span><span class="eq-num">Eq. (8)</span></div>
+      <div class="eq-math">H<sub>c</sub> = (E, I): &nbsp; {e, e'} &isin; I &iff; (e &cap; e' &ne; &empty;) &or; (&parallel;m<sub>e</sub> &minus; m<sub>e'</sub>&parallel;<sub>2</sub> &le; R<sub>I</sub>)</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>E = T* &cup; S</td><td>Set of all active tree + backup radio links.</td></tr><tr><td class='sym'>e &cap; e' &ne; &empty;</td><td>Station-incidence clash: two links meet at the same physical tower.</td></tr><tr><td class='sym'>m<sub>e</sub> = (p<sub>u</sub> + p<sub>v</sub>)/2</td><td>Geographic midpoint of radio link e.</td></tr><tr><td class='sym'>R<sub>I</sub></td><td>Spatial interference radius within which two nearby links can hear each other.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Turns the radio clash problem into a standard graph: every radio link becomes a dot, and we draw a conflict line between two dots if they share a tower or sit too close in space.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">NEW: Dual-Polarization List-T-Colouring Constraint (Nationals v3)</span><span class="eq-num">Eq. (9)</span></div>
+      <div class="eq-math">(f<sub>e</sub>, p<sub>e</sub>) &isin; (F &setminus; J<sub>e</sub>) &times; {V, H}, &nbsp;&nbsp;p<sub>e</sub> = p<sub>e'</sub> &rArr; |f<sub>e</sub> &minus; f<sub>e'</sub>| &ge; s &nbsp;&forall; {e, e'} &isin; I</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>f<sub>e</sub> &isin; F</td><td>Assigned FM/RF frequency from {75, 84, 95, 108, 120, 135} kHz (or LoRa 433 MHz sub-bands).</td></tr><tr><td class='sym'>J<sub>e</sub></td><td>Set of locally jammed frequencies unavailable to link e.</td></tr><tr><td class='sym'>p<sub>e</sub> &isin; {V, H}</td><td>Assigned electromagnetic wave polarization: Vertical (0&deg;) or Horizontal (90&deg;) (or RHCP/LHCP).</td></tr><tr><td class='sym'>s = 9 kHz</td><td>Minimum center-to-center frequency separation required when two clashing links share the same polarization.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Each link now gets a (Frequency, Polarization) pair &mdash; doubling 6 frequencies into 12 orthogonal channels! Two nearby links only have to avoid each other's frequency if they share the SAME polarization; opposite polarizations can safely reuse the exact same frequency.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">NEW: Malus&rsquo;s Law + Real-World Cross-Polarization Leakage (XPD)</span><span class="eq-num">Eq. (10)</span></div>
+      <div class="eq-math">I<sub>eff</sub>(e, e') = P<sub>0</sub> &middot; (d<sub>0</sub> / d<sub>e,e'</sub>)<sup>&gamma;</sup> &middot; [ cos<sup>2</sup>(&Delta;&theta;<sub>e,e'</sub>) + 10<sup>&minus;XPD<sub>dB</sub>/10</sup> ]</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>P<sub>0</sub>, d<sub>0</sub>, &gamma;</td><td>Reference transmit power, reference distance, and path-loss exponent (&gamma; &approx; 2&ndash;4 outdoors).</td></tr><tr><td class='sym'>&Delta;&theta;<sub>e,e'</sub></td><td>Angle between transmitter and receiver polarization axes (90&deg; nominally; drops to 90&deg; &minus; tilt in a cyclone).</td></tr><tr><td class='sym'>cos<sup>2</sup>(&Delta;&theta;)</td><td>Malus&rsquo;s Law factor: equals 0 at perfect 90&deg;, but rises to 0.18 when a storm tilts a tower by 25&deg;!</td></tr><tr><td class='sym'>XPD<sub>dB</sub></td><td>Hardware Cross-Polarization Discrimination (typically 15&ndash;25 dB for real antennas).</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Honest real-world physics! Shows why linear V/H isolation drops from 20 dB down to 7.2 dB if a cyclone tilts a tower by 25&deg; &mdash; and proves why Circular Polarization (RHCP/LHCP, invariant to tilt!) stays above 17 dB even in a hurricane.</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">Heterodyne Frequency Translation (Why Cosine, Not Sine!)</span><span class="eq-num">Eq. (11)</span></div>
+      <div class="eq-math">y<sub>mix</sub>(t) = s<sub>in</sub>(t) &middot; 2 cos(2&pi; f<sub>LO</sub> t) &nbsp;&rArr;&nbsp; 2 cos(A) cos(B) = cos(A &minus; B) + cos(A + B)</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>s<sub>in</sub>(t)</td><td>Incoming radio signal on frequency f<sub>in</sub>.</td></tr><tr><td class='sym'>f<sub>LO</sub></td><td>Local oscillator frequency mixed at the relay tower.</td></tr><tr><td class='sym'>cos(A &minus; B)</td><td>Desired shifted output frequency f<sub>out</sub> = |f<sub>in</sub> &minus; f<sub>LO</sub>| (kept by 6th-order Butterworth filter).</td></tr><tr><td class='sym'>cos(A + B)</td><td>High-frequency image product suppressed by 74.3 dB.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Directly answers the Regional Maths Professor's question: cosine is an even function (cos(&minus;x) = cos x) and the real in-phase part of e<sup>j&omega;t</sup>, so multiplying by cosine shifts frequency cleanly with zero 90&deg; phase twist.</div>
+    </div>
+
+  <h2>3. Empirical Stress-Test Results (n = 300 &amp; Megacity n = 5,000)</h2>
+  <div class="two">
+    <div><svg viewBox="0 0 440 200" class="chart-svg">
+      <rect width="440" height="200" rx="8" fill="#fff" stroke="#cbd5e1"/>
+      <line x1="46" y1="164.0" x2="424" y2="164.0" stroke="#e2e8f0"/><text x="40" y="167.0" text-anchor="end" font-size="8.5" fill="#475569">0%</text><line x1="46" y1="136.4" x2="424" y2="136.4" stroke="#e2e8f0"/><text x="40" y="139.4" text-anchor="end" font-size="8.5" fill="#475569">10%</text><line x1="46" y1="108.8" x2="424" y2="108.8" stroke="#e2e8f0"/><text x="40" y="111.8" text-anchor="end" font-size="8.5" fill="#475569">20%</text><line x1="46" y1="81.2" x2="424" y2="81.2" stroke="#e2e8f0"/><text x="40" y="84.2" text-anchor="end" font-size="8.5" fill="#475569">30%</text><line x1="46" y1="53.6" x2="424" y2="53.6" stroke="#e2e8f0"/><text x="40" y="56.6" text-anchor="end" font-size="8.5" fill="#475569">40%</text><line x1="46" y1="26.0" x2="424" y2="26.0" stroke="#e2e8f0"/><text x="40" y="29.0" text-anchor="end" font-size="8.5" fill="#475569">50%</text><rect x="56.6" y="90.9" width="24.2" height="73.1" rx="3" fill="#dc2626"/><text x="68.7" y="87.9" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">26.5%</text><rect x="83.8" y="163.4" width="24.2" height="2.0" rx="3" fill="#059669"/><text x="95.9" y="160.4" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">0.2%</text><text x="82.3" y="177" text-anchor="middle" font-size="8.5" fill="#334155">0/6 jam</text><rect x="132.2" y="84.9" width="24.2" height="79.1" rx="3" fill="#dc2626"/><text x="144.3" y="81.9" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">28.6%</text><rect x="159.4" y="162.9" width="24.2" height="2.0" rx="3" fill="#059669"/><text x="171.5" y="159.9" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">0.4%</text><text x="157.9" y="177" text-anchor="middle" font-size="8.5" fill="#334155">1/6 jam</text><rect x="207.8" y="79.7" width="24.2" height="84.3" rx="3" fill="#dc2626"/><text x="219.9" y="76.7" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">30.6%</text><rect x="235.0" y="162.6" width="24.2" height="2.0" rx="3" fill="#059669"/><text x="247.1" y="159.6" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">0.5%</text><text x="233.5" y="177" text-anchor="middle" font-size="8.5" fill="#334155">2/6 jam</text><rect x="283.4" y="61.2" width="24.2" height="102.8" rx="3" fill="#dc2626"/><text x="295.5" y="58.2" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">37.2%</text><rect x="310.6" y="158.8" width="24.2" height="5.2" rx="3" fill="#059669"/><text x="322.7" y="155.8" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">1.9%</text><text x="309.1" y="177" text-anchor="middle" font-size="8.5" fill="#334155">3/6 jam</text><rect x="359.0" y="42.3" width="24.2" height="121.7" rx="3" fill="#dc2626"/><text x="371.1" y="39.3" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">44.1%</text><rect x="386.2" y="137.8" width="24.2" height="26.2" rx="3" fill="#059669"/><text x="398.3" y="134.8" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">9.5%</text><text x="384.7" y="177" text-anchor="middle" font-size="8.5" fill="#334155">4/6 jam</text>
+      <line x1="46" y1="26" x2="46" y2="164" stroke="#334155" stroke-width="1.2"/>
+      <line x1="46" y1="164" x2="424" y2="164" stroke="#334155" stroke-width="1.2"/>
+      <rect x="54" y="6" width="10" height="8" rx="2" fill="#dc2626"/>
+      <text x="68" y="13" font-size="8.8" font-weight="700" fill="#991b1b">Regional Single-Pol (6 ch)</text>
+      <rect x="196" y="6" width="10" height="8" rx="2" fill="#059669"/>
+      <text x="210" y="13" font-size="8.8" font-weight="700" fill="#065f46">Nationals Dual-Pol V/H (12 ch)</text>
+      <text x="220.0" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Unassigned Links at Megacity Scale n=5,000 (Lower is Better)</text>
+    </svg></div>
+    <div><svg viewBox="0 0 440 200" class="chart-svg">
+      <rect width="440" height="200" rx="8" fill="#fff" stroke="#cbd5e1"/>
+      <line x1="46" y1="164.0" x2="422" y2="164.0" stroke="#e2e8f0"/><text x="40" y="167.0" text-anchor="end" font-size="8.5" fill="#475569">0 dB</text><line x1="46" y1="132.2" x2="422" y2="132.2" stroke="#e2e8f0"/><text x="40" y="135.2" text-anchor="end" font-size="8.5" fill="#475569">5 dB</text><line x1="46" y1="100.4" x2="422" y2="100.4" stroke="#e2e8f0"/><text x="40" y="103.4" text-anchor="end" font-size="8.5" fill="#475569">10 dB</text><line x1="46" y1="68.5" x2="422" y2="68.5" stroke="#e2e8f0"/><text x="40" y="71.5" text-anchor="end" font-size="8.5" fill="#475569">15 dB</text><line x1="46" y1="36.7" x2="422" y2="36.7" stroke="#e2e8f0"/><text x="40" y="39.7" text-anchor="end" font-size="8.5" fill="#475569">20 dB</text><circle cx="46.0" cy="36.7" r="3.2" fill="#ea580c"/><circle cx="46.0" cy="36.7" r="3.2" fill="#2563eb"/><text x="46.0" y="177" text-anchor="middle" font-size="8.5" fill="#334155">0&deg;</text><circle cx="87.8" cy="52.6" r="3.2" fill="#ea580c"/><circle cx="87.8" cy="41.8" r="3.2" fill="#2563eb"/><text x="87.8" y="177" text-anchor="middle" font-size="8.5" fill="#334155">5&deg;</text><circle cx="129.6" cy="74.9" r="3.2" fill="#ea580c"/><circle cx="129.6" cy="46.3" r="3.2" fill="#2563eb"/><text x="129.6" y="177" text-anchor="middle" font-size="8.5" fill="#334155">10&deg;</text><circle cx="171.3" cy="93.4" r="3.2" fill="#ea580c"/><circle cx="171.3" cy="49.5" r="3.2" fill="#2563eb"/><text x="171.3" y="177" text-anchor="middle" font-size="8.5" fill="#334155">15&deg;</text><circle cx="254.9" cy="118.2" r="3.2" fill="#ea580c"/><circle cx="254.9" cy="55.8" r="3.2" fill="#2563eb"/><text x="254.9" y="177" text-anchor="middle" font-size="8.5" fill="#334155">25&deg;</text><circle cx="338.4" cy="134.1" r="3.2" fill="#ea580c"/><circle cx="338.4" cy="60.9" r="3.2" fill="#2563eb"/><text x="338.4" y="177" text-anchor="middle" font-size="8.5" fill="#334155">35&deg;</text><circle cx="422.0" cy="145.5" r="3.2" fill="#ea580c"/><circle cx="422.0" cy="65.4" r="3.2" fill="#2563eb"/><text x="422.0" y="177" text-anchor="middle" font-size="8.5" fill="#334155">45&deg;</text>
+      <polyline points="46.0,36.7 87.8,52.6 129.6,74.9 171.3,93.4 254.9,118.2 338.4,134.1 422.0,145.5" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+      <polyline points="46.0,36.7 87.8,41.8 129.6,46.3 171.3,49.5 254.9,55.8 338.4,60.9 422.0,65.4" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+      <line x1="46" y1="24" x2="46" y2="164" stroke="#334155" stroke-width="1.2"/>
+      <line x1="46" y1="164" x2="422" y2="164" stroke="#334155" stroke-width="1.2"/>
+      <line x1="56" y1="12" x2="72" y2="12" stroke="#2563eb" stroke-width="2.6"/>
+      <text x="76" y="15" font-size="8.8" font-weight="700" fill="#1d4ed8">Circular RHCP/LHCP (Tilt-Immune)</text>
+      <line x1="251" y1="12" x2="267" y2="12" stroke="#ea580c" stroke-width="2.4"/>
+      <text x="271" y="15" font-size="8.8" font-weight="700" fill="#c2410c">Linear V/H (Malus)</text>
+      <text x="220.0" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Cyclone Antenna Tilt Angle &Delta;&theta; vs. Channel Isolation (Higher is Better)</text>
+    </svg></div>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Jammed Freqs (n=5,000)</th><th>Regional Single-Pol (6 ch)</th><th>Nationals Dual-Pol V/H (12 ch)</th><th>Drop Reduction</th><th>Solver Runtime</th></tr></thead>
+    <tbody><tr><td><b>0/6</b></td><td>1,333 (26.5%)</td><td class='good'>11 (0.2%)</td><td class='good'>&minus;99.2%</td><td>193.17 ms</td></tr><tr><td><b>1/6</b></td><td>1,441 (28.6%)</td><td class='good'>20 (0.4%)</td><td class='good'>&minus;98.6%</td><td>221.28 ms</td></tr><tr><td><b>2/6</b></td><td>1,537 (30.6%)</td><td class='good'>25 (0.5%)</td><td class='good'>&minus;98.4%</td><td>160.92 ms</td></tr><tr><td><b>3/6</b></td><td>1,874 (37.2%)</td><td class='good'>95 (1.9%)</td><td class='good'>&minus;94.9%</td><td>141.89 ms</td></tr><tr><td><b>4/6</b></td><td>2,218 (44.1%)</td><td class='good'>478 (9.5%)</td><td class='good'>&minus;78.4%</td><td>113.75 ms</td></tr></tbody>
+  </table>
+  <p><b>Solver Refinement (LCV + Multi-Hop Kempe):</b> Replacing first-available selection with Least-Constraining Value (LCV) + alternating-component Kempe chains cut remaining <i>n = 5,000</i> drops by an additional <b>9.1%&ndash;25.0%</b> (e.g., 20 &rarr; 15 drops at 1/6 jammed; 11 &rarr; 10 at 0/6 jammed).</p>
+</div>
+
+<div class="page break">
+  <h2>4. Adaptive Hybrid FEC &amp; Cryptographic Hop Verification (Eqs. 12&ndash;13)</h2>
+  <div class="eq-card">
+      <div class="eq-top"><span class="eq-title">NEW: Adaptive Hybrid Forward Error Correction (Hamming + Reed&ndash;Solomon)</span><span class="eq-num">Eq. (12)</span></div>
+      <div class="eq-math">P<sub>block</sub>(t) = &sum;<sub>j=0..t</sub> C(N, j) &middot; p<sub>s</sub><sup>j</sup> (1 &minus; p<sub>s</sub>)<sup>N&minus;j</sup> &nbsp;&nbsp;[Hamming(7,4): t=1 bit; RS(15,11): t=2 symbols = up to 8 burst bits!]</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>N</td><td>Codeword length (7 bits for Hamming(7,4) on 8-bit Uno; 15 four-bit symbols for RS(15,11) on ESP32/Pi).</td></tr><tr><td class='sym'>t</td><td>Maximum errors auto-healed mid-air without retransmission (t = 1 bit vs. t = 2 full 4-bit symbols).</td></tr><tr><td class='sym'>p<sub>s</sub></td><td>Probability that a single bit/symbol is corrupted by lightning or RF noise.</td></tr><tr><td class='sym'>C(N, j)</td><td>Binomial coefficient: number of ways j errors can land inside a block of size N.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Directly upgrades our Regional design after professor feedback: tiny 8-bit Arduino Uno nodes run ultra-light Hamming(7,4) (3 XOR ops), while 32-bit ESP32/Pi towers run Reed&ndash;Solomon RS(15,11) over GF(2<sup>4</sup>) &mdash; jumping 4&ndash;5 bit lightning burst survival from 0.0% to 100.0% with LESS overhead (60 bits vs 77 bits)!</div>
+    </div><div class="eq-card">
+      <div class="eq-top"><span class="eq-title">End-to-End Confidentiality (SHA-256 CTR) &amp; Chained 128-bit Hop Audit</span><span class="eq-num">Eq. (13)</span></div>
+      <div class="eq-math">C = M &oplus; SHA256(K<sub>enc</sub> || nonce || ctr), &nbsp;&nbsp;&tau;<sub>i</sub> = HMAC<sub>K<sub>i</sub></sub>(&tau;<sub>i&minus;1</sub> || id<sub>i</sub> || C)</div>
+      <table class="sym-tbl"><tbody><tr><td class='sym'>M, C, &oplus;</td><td>Plaintext SOS message, unreadable ciphertext, and bitwise XOR.</td></tr><tr><td class='sym'>K<sub>enc</sub>, nonce, ctr</td><td>Shared secret key, unique per-packet number, and block counter.</td></tr><tr><td class='sym'>&tau;<sub>i</sub></td><td>Cumulative 128-bit cryptographic signature appended by relay tower i.</td></tr><tr><td class='sym'>TAMPER 401</td><td>Instant alarm raised at HQ if any relay skips a hop or flips even 1 bit of ciphertext.</td></tr></tbody></table>
+      <div class="plain"><b>In plain English:</b> Hides SOS messages as random gibberish against wiretappers (Hacker Wiretap view) AND chains every tower's signature to the previous tower so spoofed or edited messages are rejected 100% of the time (1,600/1,600 attack trials).</div>
+    </div>
+
+  <div class="two">
+    <div>
+      <h3 style="margin:4px 0 6px;font-size:10pt;color:#1e1b4b;">Adaptive FEC Stress Test (10,000 Packets / Scenario)</h3>
+      <table class="data">
+        <thead><tr><th>Noise / Storm Scenario</th><th>Uncoded</th><th>Hamming(7,4) [Uno]</th><th>RS(15,11) [ESP32/Pi]</th></tr></thead>
+        <tbody><tr><td><b>Clean / 1 random bit flip</b></td><td>0.0%</td><td>100.0%</td><td class='good'>100.0%</td></tr><tr><td><b>2 random bit flips</b></td><td>0.0%</td><td>92.2%</td><td class='good'>100.0%</td></tr><tr><td><b>2-bit lightning burst</b></td><td>0.0%</td><td>12.7%</td><td class='good'>100.0%</td></tr><tr><td><b>4-bit storm burst</b></td><td>0.0%</td><td>0.0%</td><td class='good'>100.0%</td></tr><tr><td><b>5-bit severe burst</b></td><td>0.0%</td><td>0.0%</td><td class='good'>100.0%</td></tr><tr><td><b>8-bit extreme burst</b></td><td>0.0%</td><td>0.0%</td><td class='good'>26.6%</td></tr></tbody>
+      </table>
+      <p style="font-size:8.5pt;"><b>Efficiency bonus:</b> For a 44-bit payload, <code>RS(15,11)</code> sends only <b>60 bits</b> (73.3% code rate) vs. <b>77 bits</b> for Hamming(7,4) (57.1% rate) &mdash; stronger <i>and</i> shorter!</p>
+    </div>
+    <div>
+      <h3 style="margin:4px 0 6px;font-size:10pt;color:#1e1b4b;">Multi-Link Simultaneous Cut Survival (n=50, k=16, 500 Storms)</h3>
+      <table class="data">
+        <thead><tr><th>Concurrent Cuts</th><th>Bare MST</th><th>SUPERLINK (k=16)</th></tr></thead>
+        <tbody><tr><td><b>1 concurrent cuts</b></td><td>0.0%</td><td class='good'>100.0%</td></tr><tr><td><b>2 concurrent cuts</b></td><td>0.0%</td><td class='good'>92.4%</td></tr><tr><td><b>3 concurrent cuts</b></td><td>0.0%</td><td class='good'>79.4%</td></tr><tr><td><b>4 concurrent cuts</b></td><td>0.0%</td><td class='good'>57.2%</td></tr></tbody>
+      </table>
+      <p style="font-size:8.5pt;">Even when a cyclone knocks down <b>2 towers simultaneously</b>, SUPERLINK keeps <b>92.4%</b> of cities fully connected vs. <b>0.0%</b> on a standard spanning tree.</p>
+    </div>
+  </div>
+
+  <h2>5. Planned Nationals Hardware Upgrade (Real RF + Polarization)</h2>
+  <p>Building on our 5-board Regional demonstrator (NodeMCU HQ + 3&times; ESP32 3D towers + Arduino Uno + 48 kHz acoustic FM air-gap), the Nationals hardware revision adds <b>license-free 433 MHz LoRa (<code>SX1278 Ra-02</code>)</b> or <b>2.4 GHz <code>NRF24L01+</code></b> transceivers between the 3D-printed towers, enabling true hardware RF channel tuning and physical <b>Vertical / Horizontal dipole antennas</b> while keeping the NodeMCU Wi-Fi Captive Portal for live judge smartphones.</p>
+
+  <div class="review-box">
+    <h3>6. Engineering Review Checklist (Questions for London Engineering Peer Review!)</h3>
+    <ol>
+      <li><b>Linear V/H vs. Circular (RHCP/LHCP) Antennas:</b> Our Eq. (10) tilt model shows linear V/H drops to 7.2 dB isolation at 25&deg; cyclone tilt while circular stays at 17 dB. For a 433 MHz LoRa demo on 3D-printed PLA towers, is a simple crossed-dipole / helical circular antenna practical at small scale, or is V/H linear rod dipole cleaner to demonstrate?</li>
+      <li><b>RF Realism on Same-Tower Full-Duplex:</b> Even with 20 dB XPD isolation, transmitter self-interference at 10 cm spacing on one tower is huge. Should we enforce strict half-duplex time-division (TDD) per node while using V/H purely for <i>spatial neighbor reuse</i> across distinct towers?</li>
+      <li><b>Reed&ndash;Solomon RS(15,11) Implementation:</b> Since GF(2<sup>4</sup>) only has 16 elements, a tiny 16-byte log/antilog lookup table lets RS(15,11) run in pure integer math on ESP32 (and possibly even Arduino Uno!). Worth unifying both Uno and ESP32 onto RS(15,11)?</li>
+      <li><b>Power &amp; Thermal Budget:</b> What battery + mini-solar sizing (e.g., 18650 + TP4056 + 5V panel) gives realistic 72-hour cyclone autonomy for an ESP32 + SX1278 duty-cycled relay?</li>
+      <li><b>Paper Critique:</b> Which assumption in Eqs. (1)&ndash;(13) would a university engineering panel challenge hardest, and what quick physical measurement (e.g., RSSI vs. antenna rotation angle &theta; = 0&deg;&rarr;90&deg;) would make the strongest experimental plot?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

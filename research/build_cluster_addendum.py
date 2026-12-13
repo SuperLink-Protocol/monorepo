@@ -2,7 +2,7 @@
 """
 research/build_cluster_addendum.py
 Generates a print-ready A4 KVS RSBVP Cluster Level Technical Addendum
-(research/SMART-LINK-Cluster-Addendum.html) with embedded crisp vector SVG charts
+(research/SUPERLINK-Cluster-Addendum.html) with embedded crisp vector SVG charts
 from research/cluster_lab_results.json, fixing the legacy 4-Pico Page 13 hardware
 section and documenting all Cluster-Level mathematical & hardware breakthroughs.
 """
@@ -178,7 +178,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMART-LINK — KVS RSBVP Cluster Level Technical Addendum</title>
+<title>SUPERLINK — KVS RSBVP Cluster Level Technical Addendum</title>
 <style>
   @page {{ size: A4 portrait; margin: 13mm 14mm; }}
   * {{ box-sizing: border-box; }}
@@ -218,7 +218,7 @@ def main():
 <div class="page">
   <div class="hdr">
     <div>
-      <h1 class="title">SMART-LINK: Cluster-Level Mathematical &amp; Hardware Addendum</h1>
+      <h1 class="title">SUPERLINK: Cluster-Level Mathematical &amp; Hardware Addendum</h1>
       <div class="sub">KVS RSBVP Cluster Level &bull; Sub-theme: <b>Mathematical Modelling &amp; Computational Thinking</b> (Disaster Management) &bull; Supersedes Page 13 Hardware Bench</div>
     </div>
     <span class="tag">VERIFIED C++17 + 5-BOARD CLUSTER</span>
@@ -255,7 +255,7 @@ def main():
     <div>{svg_fiedler_chart(DATA['fiedler'])}</div>
     <div>
       {svg_claw_proof()}
-      <div class="box"><b>Theorem (Why SMART-LINK Optimizes Bridge Coverage, Not Cut-Vertices):</b> On the 4-vertex Claw Tree <i>K<sub>1,3</sub></i>, adding chord <i>e=(2,3)</i> yields 0 articulation-point reduction on <i>A=&empty;</i> but +1 reduction on <i>B={{(1,2)}}</i>. Thus cut-vertex elimination violates diminishing returns, whereas bridge coverage is strictly monotone submodular with a proven <b>(1 &minus; 1/e) &approx; 63.2%</b> optimality guarantee.</div>
+      <div class="box"><b>Theorem (Why SUPERLINK Optimizes Bridge Coverage, Not Cut-Vertices):</b> On the 4-vertex Claw Tree <i>K<sub>1,3</sub></i>, adding chord <i>e=(2,3)</i> yields 0 articulation-point reduction on <i>A=&empty;</i> but +1 reduction on <i>B={{(1,2)}}</i>. Thus cut-vertex elimination violates diminishing returns, whereas bridge coverage is strictly monotone submodular with a proven <b>(1 &minus; 1/e) &approx; 63.2%</b> optimality guarantee.</div>
     </div>
   </div>
 </div>
@@ -307,7 +307,7 @@ def main():
 </html>
 """
 
-    out = ROOT / "SMART-LINK-Cluster-Addendum.html"
+    out = ROOT / "SUPERLINK-Cluster-Addendum.html"
     out.write_text(html, encoding="utf-8")
     print(f"✔ Generated {out} ({out.stat().st_size:,} bytes)")
 

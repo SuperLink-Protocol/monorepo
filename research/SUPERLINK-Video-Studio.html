@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMART-LINK — Seamless Infinite-Canvas Cinema Studio</title>
+<title>SUPERLINK — Seamless Infinite-Canvas Cinema Studio</title>
 <style>
   :root {
     --bg:#050506; --panel:#0b0b0d; --border:#24242a;
@@ -96,11 +96,11 @@ const easeInOutCubic = x => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 
 // Every chapter lives in ONE seamless 2D universe! The camera pans, zooms in,
 // dives inside a node/packet, and pulls back smoothly — zero abrupt slide cuts!
 const STOPS = [
-  { id:'00', name:'SMART-LINK',        x:   0, y:   0, zoom:1.00, beats:2 },
+  { id:'00', name:'SUPERLINK',        x:   0, y:   0, zoom:1.00, beats:2 },
   { id:'01', name:'The Loud Room',     x:1650, y:   0, zoom:1.00, beats:3 },
   { id:'02', name:'Cost of Channels',  x:3300, y:   0, zoom:1.00, beats:2 },
   { id:'03', name:'Hadwiger-Nelson',   x:3300, y:1050, zoom:1.00, beats:4 },
-  { id:'04', name:'6-Channel DSATUR',  x:1650, y:1050, zoom:1.05, beats:3 },
+  { id:'04', name:'Dual-Pol DSATUR',   x:1650, y:1050, zoom:1.05, beats:4 },
   { id:'05', name:'Backup Tree & CELF',x:   0, y:1050, zoom:1.00, beats:3 },
   { id:'06', name:'0.54µs Instant Cut',x:  40, y:1025, zoom:1.95, beats:3 }, // ZOOMS DEEP INTO THE GRAPH!
   { id:'07', name:'Mid-Air FEC & 401', x:   0, y:2100, zoom:1.00, beats:3 },
@@ -210,7 +210,7 @@ function renderWorld(c, light, now) {
     node(c, P, 0, -50, P.fg, 16 * easeOutQuint(t0 / 1.1), true);
     if (stopBeatState[0] >= 1) {
       const a1 = easeOutQuint(tBeat(0, 1) / 1.0);
-      label(c, P, 'SMART-LINK', 0, 62 - (1-a1)*12, 76, a1);
+      label(c, P, 'SUPERLINK', 0, 62 - (1-a1)*12, 76, a1);
       label(c, P, 'RESOURCE-CONSTRAINED NETWORK RESILIENCE', 0, 102, 15, a1, P.muted, true);
     }
   }
@@ -428,37 +428,97 @@ function renderWorld(c, light, now) {
       label(c, P, 'Proven Bound: 5 to 7 Colours.', cx, cy + 224, 30, easeOutQuint(tBeat(3,2)/0.7));
       label(c, P, 'WATCH THE d = 1 BAR — ITS TWO ENDS NEVER TOUCH THE SAME COLOUR', cx, cy + 258, 12.5, 1, P.muted, true);
     } else {
-      label(c, P, 'Colours  →  6 SMART-LINK Radio Frequencies', cx, cy + 224, 28, easeOutQuint(tBeat(3,3)/0.7));
+      label(c, P, 'Colours  →  6 SUPERLINK Radio Frequencies', cx, cy + 224, 28, easeOutQuint(tBeat(3,3)/0.7));
       label(c, P, '75  •  84  •  95  •  108  •  120  •  135 kHz', cx, cy + 258, 14, 1, P.muted, true);
     }
   }
 
-  // ---- STATION 04: UNEVEN CELL TOWERS + LIST-T-DSATUR (1650, 1050) ----
+  // ---- STATION 04: DUAL-POLARIZATION V/H + LIST-T-DSATUR (1650, 1050) ----
   {
     const cx = 1650, cy = 1050;
     const b = stopBeatState[4];
     const t0 = now / 1000;
     const freqs = [75, 84, 95, 108, 120, 135];
-    const jammed = b >= 1, hopped = b >= 2;
+    const jammed = b >= 1, dualPol = b >= 2, hopped = b >= 3;
+    const splitP = dualPol ? easeOutQuint(tBeat(4, 2) / 0.85) : 0;
+
+    // Animated orthogonal V (vertical) + H (horizontal) crossing waves above the spectrum when Dual-Pol activates!
+    if (dualPol) {
+      c.save();
+      c.globalAlpha = splitP;
+      const wy = cy - 172;
+      // Axis line
+      line(c, cx - 220, wy, cx + 220, wy, P.border, 1.4, [4, 5]);
+      // Vertical wave (V — tall crisp oscillation)
+      c.strokeStyle = P.fg; c.lineWidth = 2.6;
+      c.beginPath();
+      for (let x = -200; x <= 200; x += 4) {
+        const y = wy + Math.sin(x * 0.045 - t0 * 5.0) * 34;
+        if (x === -200) c.moveTo(cx + x, y); else c.lineTo(cx + x, y);
+      }
+      c.stroke();
+      // Horizontal orthogonal wave (H — tilted 3D perspective dashed ribbon, 90° orthogonal!)
+      c.strokeStyle = P.muted; c.lineWidth = 2.2; c.setLineDash([6, 4]);
+      c.beginPath();
+      for (let x = -200; x <= 200; x += 4) {
+        const z = Math.sin(x * 0.045 - t0 * 5.0) * 28;
+        const px = cx + x + z * 0.55;
+        const py = wy + z * 0.28;
+        if (x === -200) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+      c.setLineDash([]);
+      label(c, P, 'V (0°)  ⊥  H (90°)', cx, wy - 48, 13, splitP, P.muted, true);
+      c.restore();
+    }
 
     freqs.forEach((f, i) => {
-      const isJam = jammed && i === 2, isHop = hopped && i === 3;
+      const isJam = jammed && i === 2;
+      const isHop = hopped && i === 3;
       const x = cx - 350 + i * 126;
-      const h = isJam ? 240 : (isHop ? 235 : (130 + Math.sin(t0 * 3 + i * 1.1) * 24));
-      c.save();
-      c.fillStyle = isJam ? P.alert : (isHop ? P.fg : P.dim);
-      if (isJam || isHop) { c.shadowColor = c.fillStyle; c.shadowBlur = 16; }
-      c.beginPath(); c.roundRect(x, cy + 125 - h, 64, h, 8); c.fill();
-      c.restore();
+      const hV = isJam ? 195 : (isHop ? 195 : (108 + Math.sin(t0 * 3 + i * 1.1) * 20));
+      const hH = isJam ? 195 : (isHop ? 195 : (102 + Math.cos(t0 * 2.8 + i * 1.3) * 18));
+
+      if (splitP > 0.02) {
+        // Split each single bar cleanly into V (solid) + H (outlined/striped) orthogonal twins!
+        const bw = 30;
+        const gap = 4 * splitP;
+        // V bar
+        c.save();
+        c.fillStyle = isJam ? P.alert : (isHop ? P.fg : P.fg2);
+        if (isJam || isHop) { c.shadowColor = c.fillStyle; c.shadowBlur = 14; }
+        c.beginPath(); c.roundRect(x, cy + 125 - hV, bw, hV, 6); c.fill();
+        c.restore();
+        // H bar
+        c.save();
+        c.globalAlpha = splitP;
+        c.fillStyle = isJam ? P.alertSoft : P.card;
+        c.strokeStyle = isJam ? P.alert : (isHop ? P.fg : P.fg2);
+        c.lineWidth = 2.2;
+        c.beginPath(); c.roundRect(x + bw + gap, cy + 125 - hH, bw, hH, 6); c.fill(); c.stroke();
+        c.restore();
+        c.fillStyle = P.muted; c.font = '700 10.5px ui-monospace,monospace'; c.textAlign = 'center';
+        c.fillText('V', x + bw / 2, cy + 140);
+        c.fillText('H', x + bw + gap + bw / 2, cy + 140);
+      } else {
+        c.save();
+        c.fillStyle = isJam ? P.alert : P.dim;
+        if (isJam) { c.shadowColor = c.fillStyle; c.shadowBlur = 16; }
+        c.beginPath(); c.roundRect(x, cy + 125 - hV, 64, hV, 8); c.fill();
+        c.restore();
+      }
       c.fillStyle = P.fg; c.font = '700 14px ui-monospace,monospace'; c.textAlign = 'center';
-      c.fillText(f + 'k', x + 32, cy + 154);
+      c.fillText(f + 'k', x + 32, cy + 160);
     });
 
-    if (b <= 0) label(c, P, 'List-T-DSATUR + Kempe Recoloring', cx, cy + 218, 26, easeOutQuint(Math.max(0, tBeat(4,0))/0.8));
-    if (b === 1) label(c, P, '95 kHz Jammed — Interference Detected.', cx, cy + 218, 24, easeOutQuint(tBeat(4,1)/0.6), P.alert);
-    if (b >= 2) {
-      label(c, P, '6 Clean Channels  •  −30.6% Dropped Links', cx, cy + 214, 28, easeOutQuint(tBeat(4,2)/0.7));
-      label(c, P, 'DYNAMIC SPECTRUM HOPPING WITHOUT BUYING EXTRA BANDWIDTH', cx, cy + 248, 13, 1, P.muted, true);
+    if (b <= 0) label(c, P, 'List-T-DSATUR + LCV + Kempe Recoloring', cx, cy + 218, 25, easeOutQuint(Math.max(0, tBeat(4,0))/0.8));
+    else if (b === 1) label(c, P, '95 kHz Jammed — Interference Detected.', cx, cy + 218, 24, easeOutQuint(tBeat(4,1)/0.6), P.alert);
+    else if (b === 2) {
+      label(c, P, 'Dual Polarization (V / H)  →  12 Orthogonal Channels', cx, cy + 214, 26, easeOutQuint(tBeat(4,2)/0.7));
+      label(c, P, "MALUS'S LAW: cos²(90°) = 0  •  6 FREQUENCIES × 2 POLARIZATIONS", cx, cy + 248, 12.5, 1, P.muted, true);
+    } else {
+      label(c, P, '−99.2% Dropped Links at 5,000 Towers', cx, cy + 214, 28, easeOutQuint(tBeat(4,3)/0.7));
+      label(c, P, '0 / 323 DROPS EVEN WITH 50% OF ALL FREQUENCIES JAMMED', cx, cy + 248, 12.5, 1, P.muted, true);
     }
   }
 
@@ -529,8 +589,8 @@ function renderWorld(c, light, now) {
   {
     const cx = 0, cy = 2100;
     const b = stopBeatState[7];
-    const healedN = b >= 1 ? Math.min(4, Math.floor(tBeat(7,1) * 4) + 1) : 0;
-    const bads = [2, 6, 10, 13];
+    const healedN = b >= 1 ? Math.min(5, Math.floor(tBeat(7,1) * 5) + 1) : 0;
+    const bads = [4, 5, 6, 7, 8];
 
     // Upper row: Hamming(7,4) Mid-Air Bit Healing
     for (let i = 0; i < 16; i++) {
@@ -563,9 +623,11 @@ function renderWorld(c, light, now) {
     }
     hops.forEach(([x,y,l], i) => node(c, P, x, y, (isTamper && i === 2) ? P.alert : P.fg, 19, isTamper && i === 2, l));
 
-    if (b <= 0) label(c, P, 'Noise Flips Bits Mid-Air.', cx, cy + 218, 24, 1, P.alert);
-    else if (b === 1) label(c, P, 'Hamming(7,4) FEC Heals Corrupted Data Instantly.', cx, cy + 218, 25, easeOutQuint(tBeat(7,1)/0.7));
-    else {
+    if (b <= 0) label(c, P, 'Storm Lightning Flips 5-Bit Bursts Mid-Air.', cx, cy + 218, 24, 1, P.alert);
+    else if (b === 1) {
+      label(c, P, 'Adaptive FEC: Hamming(7,4) + Reed–Solomon RS(15,11)', cx, cy + 214, 24, easeOutQuint(tBeat(7,1)/0.7));
+      label(c, P, '100% 5-BIT BURST RECOVERY OVER GF(2⁴)  •  84 / 84 CORRUPTED BITS HEALED', cx, cy + 248, 12.2, 1, P.muted, true);
+    } else {
       label(c, P, 'SHA-256 + HMAC Blocks Eavesdroppers & Tampering (401)', cx, cy + 214, 24, easeOutQuint(tBeat(7,2)/0.7));
       label(c, P, 'COMPROMISED RELAYS ARE IMMEDIATELY SHUT DOWN & BYPASSED', cx, cy + 248, 12.5, 1, P.muted, true);
     }
@@ -672,7 +734,7 @@ function toggleRecord() {
   recorder.onstop = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-    a.download = 'SMART-LINK_Seamless_60fps.webm';
+    a.download = 'SUPERLINK_Seamless_60fps.webm';
     a.click();
   };
   recorder.start();

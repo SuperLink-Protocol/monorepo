@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPERLINK — Black &amp; White Poster Set</title>
+<style>
+  @page { size: A3 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d4d4d4; font-family: 'Inter','Helvetica Neue',Arial,sans-serif; color: #000; padding: 60px 12px 30px; }
+  .bar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9; background: #000; color: #fff; padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+  .bar button { background: #fff; color: #000; border: 0; padding: 5px 12px; border-radius: 999px; font-weight: 800; cursor: pointer; font-size: 12px; }
+  .sheet { width: 100%; max-width: 820px; aspect-ratio: 297/420; margin: 0 auto 28px; background: #fff; border: 3px solid #000; padding: 34px 36px 26px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
+  .sheet.a4 { aspect-ratio: 210/297; max-width: 600px; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(#0000000d 1px, transparent 1px), linear-gradient(90deg, #0000000d 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
+  .z { position: relative; z-index: 1; }
+  .kick { display: inline-block; border: 2px solid #000; padding: 4px 12px; font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+  .title { font-size: 92px; font-weight: 900; letter-spacing: -4px; line-height: .9; }
+  .title.md { font-size: 64px; letter-spacing: -2.5px; }
+  .quote { display: inline-block; background: #000; color: #fff; padding: 10px 28px; font-size: 26px; font-weight: 900; border-radius: 999px; letter-spacing: -.3px; }
+  .rule { border-top: 4px solid #000; }
+  .center { text-align: center; }
+  .stage { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14px; align-items: stretch; }
+  .box { border: 2.5px solid #000; padding: 12px; background: #fff; }
+  .box.inv { background: #000; color: #fff; }
+  .lbl { font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+  .what { font-size: 15px; font-weight: 600; line-height: 1.45; margin-top: 6px; }
+  .qr { border: 3px solid #000; padding: 8px; background: #fff; margin: 10px auto 6px; width: 150px; }
+  .qr svg { width: 100%; height: auto; display: block; }
+  .mono { font-family: 'JetBrains Mono',ui-monospace,monospace; font-size: 12px; font-weight: 800; }
+  .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .line { border: 2.5px solid #000; border-left-width: 10px; padding: 10px 12px; }
+  .line .v { font-size: 14px; font-weight: 700; line-height: 1.35; margin-top: 3px; }
+  .credits { background: #000; color: #fff; padding: 14px 16px; margin-top: auto; }
+  .names { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 8px; }
+  .names div { border: 1.5px solid #fff; padding: 8px; text-align: center; font-weight: 900; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; border: 3px solid #000; }
+  .kpis div { padding: 12px 10px; border-right: 2px solid #000; text-align: center; }
+  .kpis div:last-child { border-right: 0; }
+  .kpis b { display: block; font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+  .kpis span { font-size: 12px; font-weight: 700; }
+  .layer { display: grid; grid-template-columns: 54px 1fr 170px; gap: 12px; align-items: center; border: 2.5px solid #000; padding: 10px 12px; }
+  .num { font-size: 40px; font-weight: 900; line-height: 1; }
+  .layer h3 { font-size: 17px; font-weight: 900; }
+  .layer p { font-size: 13px; line-height: 1.38; margin-top: 3px; }
+  .layer svg { width: 100%; height: auto; }
+  .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .step { border: 2px solid #fff; padding: 9px; }
+  .step b { font-size: 22px; display: block; }
+  .step span { font-size: 12px; font-weight: 700; line-height: 1.3; display: block; margin-top: 2px; }
+  .chal { border: 3px solid #000; padding: 12px 14px; display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; }
+  .chal .n { width: 46px; height: 46px; border-radius: 50%; background: #000; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 22px; }
+  .chal h3 { font-size: 18px; font-weight: 900; }
+  .chal p { font-size: 13px; line-height: 1.35; margin-top: 2px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .bar { display: none; }
+    .sheet { max-width: none; width: 297mm; height: 420mm; aspect-ratio: auto; margin: 0; border: 0; page-break-after: always; padding: 16mm 16mm 12mm; }
+    .sheet.a4 { width: 210mm; height: 297mm; padding: 14mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">SUPERLINK B&amp;W Print Set · 3 pages <button onclick="window.print()">Print / Save PDF</button></div>
+
+<!-- ================= POSTER 1: MAIN STALL POSTER ================= -->
+<section class="sheet">
+  <div class="grid-bg"></div>
+  <header class="z center">
+    <div class="kick">24th RSBVP · Zero-Internet Disaster Mesh</div>
+    <h1 class="title" style="margin-top:12px;">SUPERLINK</h1>
+    <div class="quote" style="margin-top:14px;">&ldquo;Try it out yourself!!&rdquo;</div>
+  </header>
+  <div class="rule z"></div>
+
+  <section class="stage z">
+    <!-- LEFT ART: towers + reroute -->
+    <div class="box">
+      <svg viewBox="0 0 200 300" width="100%">
+        <g fill="none" stroke="#000" stroke-width="2.2" stroke-linejoin="round">
+          <circle cx="100" cy="40" r="22" stroke-dasharray="3 4"/><circle cx="100" cy="40" r="36" stroke-dasharray="2 6" stroke-width="1.4"/>
+          <polygon points="86,118 96,48 104,48 114,118"/><line x1="90" y1="96" x2="110" y2="96"/><line x1="92" y1="74" x2="108" y2="74"/><line x1="90" y1="96" x2="108" y2="74"/><line x1="110" y1="96" x2="92" y2="74"/>
+          <polygon points="26,250 34,196 42,196 50,250"/><line x1="29" y1="230" x2="47" y2="230"/><line x1="31" y1="212" x2="45" y2="212"/>
+          <polygon points="150,250 158,196 166,196 174,250"/><line x1="153" y1="230" x2="171" y2="230"/><line x1="155" y1="212" x2="169" y2="212"/>
+        </g>
+        <line x1="92" y1="120" x2="40" y2="192" stroke="#000" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <circle cx="66" cy="156" r="11" fill="#000"/><path d="M61 151l10 10M71 151l-10 10" stroke="#fff" stroke-width="2.4"/>
+        <line x1="108" y1="120" x2="160" y2="192" stroke="#000" stroke-width="3"/>
+        <path d="M160 254 Q100 292 40 254" fill="none" stroke="#000" stroke-width="3.4"/>
+        <rect x="56" y="262" width="88" height="20" rx="10" fill="#000"/><text x="100" y="276" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">0.54 µs BYPASS</text>
+        <text x="100" y="22" text-anchor="middle" font-size="9" font-weight="900">HQ</text>
+      </svg>
+      <div class="lbl center" style="margin-top:4px;">Unplug a tower &rarr; it heals</div>
+    </div>
+
+    <!-- CENTER: what we do + QR -->
+    <div class="box center" style="border-width:3.5px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div class="lbl">What We Do</div>
+        <p class="what">When cyclones and floods kill cell towers and the internet, <b>SUPERLINK</b> builds an instant off-grid emergency network that picks interference-free radio channels and <b>heals a cut link in 0.54 microseconds</b>.</p>
+      </div>
+      <div>
+        <div class="qr"><svg viewBox="0 0 33 33" shape-rendering="crispEdges"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h2v1h-2zM21 2h2v1h-2zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h2v1h-2zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM17 4h2v1h-2zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM12 5h5v1h-5zM19 5h2v1h-2zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM13 7h3v1h-3zM20 7h3v1h-3zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h2v1h-2zM15 9h1v1h-1zM17 9h1v1h-1zM21 9h2v1h-2zM2 10h1v1h-1zM5 10h7v1h-7zM13 10h2v1h-2zM18 10h1v1h-1zM22 10h2v1h-2zM26 10h1v1h-1zM28 10h3v1h-3zM5 11h2v1h-2zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h3v1h-3zM2 12h2v1h-2zM5 12h4v1h-4zM11 12h1v1h-1zM14 12h4v1h-4zM19 12h2v1h-2zM23 12h2v1h-2zM26 12h1v1h-1zM30 12h1v1h-1zM2 13h2v1h-2zM9 13h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM22 13h1v1h-1zM25 13h3v1h-3zM29 13h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h2v1h-2zM26 14h1v1h-1zM29 14h1v1h-1zM6 15h2v1h-2zM14 15h1v1h-1zM17 15h3v1h-3zM25 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM5 16h2v1h-2zM8 16h3v1h-3zM12 16h3v1h-3zM17 16h1v1h-1zM19 16h2v1h-2zM22 16h1v1h-1zM24 16h2v1h-2zM27 16h2v1h-2zM30 16h1v1h-1zM3 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM18 17h1v1h-1zM20 17h3v1h-3zM24 17h4v1h-4zM29 17h2v1h-2zM2 18h1v1h-1zM4 18h2v1h-2zM7 18h2v1h-2zM10 18h3v1h-3zM14 18h1v1h-1zM16 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM2 19h1v1h-1zM5 19h3v1h-3zM10 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM25 19h3v1h-3zM2 20h3v1h-3zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM20 20h1v1h-1zM24 20h2v1h-2zM27 20h4v1h-4zM2 21h3v1h-3zM10 21h1v1h-1zM12 21h2v1h-2zM16 21h1v1h-1zM18 21h1v1h-1zM22 21h3v1h-3zM26 21h1v1h-1zM28 21h3v1h-3zM2 22h2v1h-2zM5 22h1v1h-1zM7 22h7v1h-7zM15 22h2v1h-2zM18 22h2v1h-2zM21 22h9v1h-9zM10 23h2v1h-2zM13 23h1v1h-1zM16 23h2v1h-2zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h2v1h-2zM29 23h2v1h-2zM2 24h7v1h-7zM10 24h2v1h-2zM14 24h1v1h-1zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM21 25h2v1h-2zM26 25h2v1h-2zM29 25h2v1h-2zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h4v1h-4zM22 26h7v1h-7zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM17 27h2v1h-2zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h2v1h-2zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM11 28h2v1h-2zM14 28h1v1h-1zM16 28h3v1h-3zM20 28h2v1h-2zM23 28h1v1h-1zM27 28h1v1h-1zM29 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM17 29h2v1h-2zM21 29h2v1h-2zM25 29h1v1h-1zM28 29h1v1h-1zM2 30h7v1h-7zM10 30h2v1h-2zM13 30h1v1h-1zM15 30h1v1h-1zM17 30h2v1h-2zM22 30h8v1h-8z" fill="#000"/></svg></div>
+        <div class="lbl">Scan &rarr; Join the Live Mesh</div>
+        <div class="mono" style="margin-top:3px;">SMART-LINK-HQ · smartlink123</div>
+      </div>
+    </div>
+
+    <!-- RIGHT ART: hex plane + sound wave (generated) -->
+    <div class="box">
+      <svg id="hexArt" viewBox="0 0 200 300" width="100%"></svg>
+      <div class="lbl center" style="margin-top:4px;">7-colour math &middot; sound backup</div>
+    </div>
+  </section>
+
+  <section class="lines z">
+    <div class="line"><div class="lbl">Used For</div><div class="v">SOS &amp; rescue messaging when cyclones, floods or earthquakes cause a total network blackout.</div></div>
+    <div class="line"><div class="lbl">How It&rsquo;s Done</div><div class="v">Graph colouring (Hadwiger&ndash;Nelson) for clash-free channels + submodular math for smart backup links.</div></div>
+    <div class="line"><div class="lbl">Live Model</div><div class="v">5 real microcontrollers in 3D-printed towers with physical SOS buttons. Zero internet.</div></div>
+    <div class="line"><div class="lbl">Can&rsquo;t Be Hacked or Jammed</div><div class="v">SHA-256 encryption, tamper alarm (401), self-healing bits, and a 48 kHz sound-wave fallback.</div></div>
+  </section>
+
+  <footer class="credits z">
+    <div class="lbl">Project Credits</div>
+    <div class="names">
+      <div>Thishyaketh Abimalla</div><div>Abhayavarman B</div><div>Madhavan</div>
+      <div>V E Ilam Barathi</div><div>Shiddeesh</div><div>Jai Prajen</div>
+    </div>
+  </footer>
+</section>
+
+<!-- ================= POSTER 2: HOW IT WORKS (SCIENCE) ================= -->
+<section class="sheet">
+  <div class="grid-bg"></div>
+  <header class="z">
+    <div class="kick">The Science Inside</div>
+    <h1 class="title md" style="margin-top:10px;">How SUPERLINK Survives a Disaster</h1>
+    <p style="font-size:15px;font-weight:600;margin-top:8px;max-width:640px;">Three layers of mathematics turn cheap microcontrollers into a network that cannot be cut, cannot be jammed, and cannot be faked.</p>
+  </header>
+
+  <div class="kpis z">
+    <div><b>0.54 µs</b><span>failover (6,900× faster than Dijkstra)</span></div>
+    <div><b>6.42×</b><span>faster backup planning (n = 5,000)</span></div>
+    <div><b>≥ 63.2%</b><span>proven optimal (96.78% exact)</span></div>
+    <div><b>15/15</b><span>corrupted bits auto-healed</span></div>
+  </div>
+
+  <div class="layer z">
+    <div class="num">01</div>
+    <div><h3>No two towers shout on the same channel</h3><p>We model interference as the <b>Hadwiger&ndash;Nelson unit-distance problem</b>: the plane can always be coloured with &le; 7 colours so points 1 unit apart differ. Each colour = a radio frequency. Our <b>List-T-DSATUR + Kempe</b> algorithm assigns 6 FM carriers (75&ndash;135 kHz) and drops <b>up to 30.6% fewer links</b> under jamming.</p></div>
+    <svg id="hexMini" viewBox="0 0 170 100"></svg>
+  </div>
+
+  <div class="layer z">
+    <div class="num">02</div>
+    <div><h3>Every cable has a backup &mdash; picked by math</h3><p>A cheapest tree (MST) breaks if any link snaps. We add backup links using <b>monotone submodular optimisation</b> (CELF + Disjoint-Set Union) &mdash; proven &ge; 63.2% of the best possible. Each backup is pre-saved in a <code>bypass[e]</code> table, so failover is <b>one memory lookup: 0.54 µs</b>.</p></div>
+    <svg viewBox="0 0 170 100"><g stroke="#000" stroke-width="2.4" fill="#fff"><line x1="20" y1="50" x2="70" y2="20"/><line x1="20" y1="50" x2="75" y2="82"/><line x1="75" y1="82" x2="150" y2="78"/></g><line x1="70" y1="20" x2="140" y2="25" stroke="#000" stroke-width="2.2" stroke-dasharray="5 4"/><circle cx="105" cy="22" r="8" fill="#000"/><path d="M101 18l8 8M109 18l-8 8" stroke="#fff" stroke-width="2"/><path d="M150 78 Q168 50 140 25" fill="none" stroke="#000" stroke-width="3.2" stroke-dasharray="7 3"/><g fill="#fff" stroke="#000" stroke-width="2.2"><circle cx="20" cy="50" r="9"/><circle cx="70" cy="20" r="9"/><circle cx="75" cy="82" r="9"/><circle cx="140" cy="25" r="9"/><circle cx="150" cy="78" r="9"/></g></svg>
+  </div>
+
+  <div class="layer z">
+    <div class="num">03</div>
+    <div><h3>Messages heal themselves and can&rsquo;t be faked</h3><p><b>Hamming(7,4)</b> adds 3 check bits to every 4 &mdash; a flipped bit is located and fixed mid-air. <b>SHA-256 CTR</b> hides the text; a chained <b>128-bit HMAC</b> at every hop blocks tampering (<code>401</code>). If Wi-Fi dies, data travels as <b>48 kHz sound</b>.</p></div>
+    <svg viewBox="0 0 170 100"><g font-family="monospace" font-size="11" font-weight="900"><rect x="6" y="14" width="158" height="26" fill="#fff" stroke="#000" stroke-width="2"/><text x="14" y="32">1 0 1 1 | 0 1 0</text><rect x="6" y="58" width="158" height="26" fill="#000"/><text x="14" y="76" fill="#fff">1 0 1 1 | 0 1 0 ✓</text></g><path d="M85 42 v12" stroke="#000" stroke-width="2.4"/><path d="M80 50 l5 6 5-6" fill="none" stroke="#000" stroke-width="2.4"/></svg>
+  </div>
+
+  <footer class="credits z">
+    <div class="lbl">Watch it live on our table</div>
+    <div class="steps" style="margin-top:8px;">
+      <div class="step"><b>01</b><span>Scan the QR &mdash; your phone joins a mesh with zero internet.</span></div>
+      <div class="step"><b>02</b><span>Press BOOT on a tower &mdash; hardware SOS floods the network.</span></div>
+      <div class="step"><b>03</b><span>Unplug a tower &mdash; watch &ldquo;REROUTED 206&rdquo; instantly.</span></div>
+      <div class="step"><b>04</b><span>Kill Wi-Fi &mdash; the SOS still arrives as sound.</span></div>
+    </div>
+  </footer>
+</section>
+
+<!-- ================= CARD 3: A4 TABLETOP CHALLENGE ================= -->
+<section class="sheet a4">
+  <div class="grid-bg"></div>
+  <header class="z center">
+    <div class="kick">Judges &amp; Visitors</div>
+    <h1 class="title md" style="margin-top:10px;font-size:56px;">Break It If You Can.</h1>
+    <p style="font-size:15px;font-weight:700;margin-top:6px;">We dare you to stop an SOS from getting through.</p>
+  </header>
+  <div class="chal z"><div class="n">1</div><div><h3>Cut a tower</h3><p>Pull the power on any 3D tower. The mesh reroutes in 0.54 µs.</p></div></div>
+  <div class="chal z"><div class="n">2</div><div><h3>Jam a channel</h3><p>Block a frequency. The network hops to a clash-free one.</p></div></div>
+  <div class="chal z"><div class="n">3</div><div><h3>Hack a message</h3><p>Try to read or edit a packet in Hacker Wiretap view. You&rsquo;ll see gibberish &mdash; and a 401 alarm.</p></div></div>
+  <div class="chal z"><div class="n">4</div><div><h3>Kill the Wi-Fi</h3><p>Switch it off completely. The SOS still arrives &mdash; as sound.</p></div></div>
+  <div class="credits z center"><div style="font-size:26px;font-weight:900;letter-spacing:-.5px;">SUPERLINK</div><div class="lbl" style="margin-top:4px;">Zero internet · Self-healing · Unhackable</div></div>
+</section>
+
+<script>
+(function(){
+  // 7 grayscale shades = 7 "colours" (pure B&W print)
+  const shade = ['#000','#262626','#4d4d4d','#737373','#999','#bfbfbf','#e6e6e6'];
+  function hexes(svgId, cx0, cy0, r, qR, sR, box){
+    let s = '', map = {};
+    for (let q=-qR;q<=qR;q++) for (let t=-sR;t<=sR;t++){
+      const x = cx0 + r*Math.sqrt(3)*(q+t/2), y = cy0 + r*1.5*t;
+      if (x<box[0]||x>box[2]||y<box[1]||y>box[3]) continue;
+      const c = ((q+3*t)%7+7)%7; map[q+','+t]=[x,y];
+      let p=[]; for(let i=0;i<6;i++){const a=(60*i-30)*Math.PI/180; p.push((x+(r-1)*Math.cos(a)).toFixed(1)+','+(y+(r-1)*Math.sin(a)).toFixed(1));}
+      s += `<polygon points="${p.join(' ')}" fill="${shade[c]}" stroke="#000" stroke-width="1.2"/>`;
+      s += `<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="${c<4?'#fff':'#000'}">${c+1}</text>`;
+    }
+    return {s, map};
+  }
+  // Right art on poster 1
+  let h = hexes('hexArt', 100, 95, 15, 3, 3, [16,30,184,160]);
+  let a = h.map['-1,0'], b = h.map['1,0'];
+  let s = `<text x="100" y="20" text-anchor="middle" font-size="9" font-weight="900">HADWIGER–NELSON PLANE</text>` + h.s;
+  if (a&&b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect x="${(a[0]+b[0])/2-16}" y="${a[1]-24}" width="32" height="14" fill="#000"/><text x="${(a[0]+b[0])/2}" y="${a[1]-14}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">d = 1</text>`;
+  s += `<line x1="16" y1="186" x2="184" y2="186" stroke="#000" stroke-width="1.5" stroke-dasharray="4 3"/><text x="100" y="204" text-anchor="middle" font-size="9" font-weight="900">48 kHz SOUND BACKUP</text>`;
+  let w=[]; for(let x=14;x<=186;x+=2){const t=(x-14)/172,f=(t>.33&&t<.67)?26:12,e=Math.sin(Math.PI*t); w.push(x+','+(240+Math.sin(t*Math.PI*f)*20*(.35+.65*e)).toFixed(1));}
+  s += `<polyline points="${w.join(' ')}" fill="none" stroke="#000" stroke-width="2.6"/>`;
+  s += `<rect x="14" y="272" width="54" height="18" fill="#000"/><text x="41" y="284" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">SHA-256</text><rect x="73" y="272" width="54" height="18" fill="#fff" stroke="#000" stroke-width="2"/><text x="100" y="284" text-anchor="middle" font-size="8" font-weight="900">FEC 15/15</text><rect x="132" y="272" width="54" height="18" fill="#000"/><text x="159" y="284" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">HMAC 401</text>`;
+  document.getElementById('hexArt').innerHTML = s;
+  // Mini hexes on poster 2
+  let m = hexes('hexMini', 85, 50, 12, 4, 2, [8,8,162,92]);
+  document.getElementById('hexMini').innerHTML = m.s;
+})();
+</script>
+</body>
+</html>

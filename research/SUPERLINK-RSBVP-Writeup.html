@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPERLINK — 24th RSBVP 2027 "Inquisitive Minds" Exhibit Write-Up</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 16px; background: #f1f5f9; color: #0f172a;
+    font-family: 'Georgia', 'Times New Roman', serif; font-size: 11pt; line-height: 1.56;
+  }
+  .page {
+    max-width: 780px; margin: 0 auto; background: #ffffff;
+    padding: 36px 42px; border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  }
+  .meta {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 8.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #475569; display: flex; justify-content: space-between;
+    border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px;
+  }
+  h1 {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 16.5pt; font-weight: 900; line-height: 1.25; color: #0f172a;
+    margin: 0 0 16px;
+  }
+  h2 {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 11.5pt; font-weight: 800; color: #0f172a;
+    border-left: 3.5px solid #0f172a; padding-left: 9px;
+    margin: 18px 0 8px;
+  }
+  p { margin: 0 0 9px; text-align: justify; }
+  ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin-bottom: 6px; text-align: justify; }
+  ol.refs li { font-size: 9.8pt; line-height: 1.44; margin-bottom: 4px; text-align: left; }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.3pt;
+    background: #f1f5f9; padding: 1px 4px; border-radius: 3px;
+  }
+  .pbtn {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #0f172a; color: #ffffff; border: none;
+    padding: 10px 18px; border-radius: 9px; cursor: pointer;
+    font-family: 'Inter', system-ui, sans-serif; font-weight: 700; font-size: 13px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .page { box-shadow: none; margin: 0; padding: 0; border-radius: 0; max-width: none; }
+    .pbtn { display: none; }
+  }
+</style>
+</head>
+<body>
+<button class="pbtn" onclick="window.print()">Print / Save PDF (A4)</button>
+<div class="page">
+  <div class="meta">
+    <span>24th RSBVP 2027 &bull; &ldquo;Inquisitive Minds&rdquo; Exhibit Write-Up</span>
+    <span>Mathematical Modelling &amp; Computational Thinking</span>
+  </div>
+
+  <h1>SUPERLINK: A Self-Healing, Off-Grid Multi-Carrier Emergency Mesh Network Guided by Graph Theory and Submodular Optimization</h1>
+
+  <h2>1. Introduction</h2>
+  <p><strong>Purpose and Rationale:</strong> During severe natural disasters such as cyclones, floods, and earthquakes, commercial cellular towers, fibre backhauls, and electrical grids frequently collapse simultaneously. This creates total communication blackouts during the critical &ldquo;golden hours&rdquo; when coordinating rescue teams and emergency medical triage is vital. Existing ad-hoc wireless meshes struggle under two fundamental engineering failures: severe co-channel radio interference when multiple nearby relays transmit on scarce emergency spectrum, and slow, fragile rerouting whenever a central relay tower loses power or is destroyed. <strong>SUPERLINK</strong> is an affordable, zero-internet, self-healing disaster-communication exhibit designed to guarantee interference-free spectrum allocation, instantaneous sub-microsecond fault recovery, and cryptographically verified emergency messaging without commercial infrastructure.</p>
+
+  <p><strong>Scientific and Mathematical Principles Involved:</strong> SUPERLINK integrates three mathematical and computer-science principles into a unified network protocol:</p>
+  <ol>
+    <li><strong>Unit-Distance Graph Colouring (Hadwiger&ndash;Nelson Problem) and List-T-DSATUR:</strong> Radio interference between nearby relay towers is modelled as a unit-distance graph in the Euclidean plane, where towers within interference range cannot share a frequency. Since the chromatic number of the plane satisfies &chi;(&#8477;&sup2;) &le; 7&mdash;constructively realized by the periodic hexagonal Eisenstein colouring (<em>q</em> + 3<em>r</em>) mod 7&mdash;a small bounded bank of frequencies is mathematically sufficient to eliminate co-channel interference across arbitrary geographies. SUPERLINK allocates six non-overlapping FM subcarriers (75, 84, 95, 108, 120, and 135 kHz) using a <strong>List-T-DSATUR</strong> (Minimum Remaining Values) heuristic with one-step Kempe-chain recolouring, reducing unassigned links by 13.1% to 30.6% under localized radio jamming compared to static First-Fit assignment.</li>
+    <li><strong>Monotone Submodular Optimization (CELF + DSU) and <em>O</em>(1) Failover:</strong> Starting from a minimum-cost backbone spanning tree <em>T</em>, every edge is initially a single-point-of-failure bridge. SUPERLINK selects a budget of <em>k</em> redundant backup links <em>S</em> to maximize the number of protected bridges. Whereas articulation-point elimination violates diminishing returns (demonstrated on the claw tree <em>K</em><sub>1,3</sub>), bridge coverage is strictly monotone submodular, guaranteeing at least (1 &minus; 1/<em>e</em>) &approx; 63.2% of the NP-hard optimal protection. Implementing <strong>Cost-Effective Lazy Forward (CELF)</strong> heap evaluation with <strong>Disjoint-Set Union (DSU)</strong> path contraction lowers empirical runtime scaling from <em>O</em>(<em>n</em><sup>1.37</sup>) to <em>O</em>(<em>n</em><sup>1.042</sup>) (6.42&times; faster at <em>n</em> = 5,000), increases graph Laplacian algebraic connectivity &lambda;<sub>2</sub>(<em>L</em>) by 3.6&times;, and pre-populates a constant-time <code>bypass[e]</code> table achieving 0.54 &mu;s failover (versus 3,746.9 &mu;s for full Dijkstra recomputation).</li>
+    <li><strong>Forward Error Correction and Authenticated Cryptography:</strong> To resist noisy disaster channels and malicious spoofing, SUPERLINK applies <strong>Hamming(7,4)</strong> error-correcting codes&mdash;automatically healing single-bit flips in mid-air&mdash;combined with <strong>SHA-256 CTR</strong> encryption and cumulative <strong>128-bit HMAC-SHA256</strong> hop verification that rejects tampered packets (status 401).</li>
+  </ol>
+
+  <h2>2. The Description</h2>
+  <p><strong>Materials Used for Construction:</strong> Three ESP32 DevKit microcontrollers (80 MHz low-power relay towers), one NodeMCU v3 (ESP8266) headquarters access point, one Arduino Uno R3 (ATmega328P) serial edge relay, one Laptop/Raspberry Pi HQ running the C++17 inference engine, piezo buzzers, status LEDs, jumper wires, USB power banks, and custom 3D-printed white PLA hollow lattice cell-tower enclosures with snap-fit electronics trays.</p>
+
+  <p><strong>Construction and Working of the Exhibit:</strong> Five heterogeneous microcontrollers are housed inside scaled 3D-printed truss towers arranged as flood-affected civic sectors (such as Adyar, T. Nagar, and Velachery) linked to Headquarters. All boards share a single portable cryptographic header (<code>smartlink_core.h</code>), ensuring identical SHA-256 encryption and HMAC integrity across 8-bit AVR and 32-bit Wi-Fi processors. The NodeMCU HQ creates a standalone off-grid Wi-Fi captive portal requiring no internet or mobile app; visitors and judges connect from any smartphone to broadcast live encrypted SOS triage alerts, observe live hardware microsecond telemetry, and inspect an intercepted ciphertext &ldquo;Hacker Wiretap&rdquo; console proving end-to-end confidentiality. Pressing the physical BOOT button (GPIO 0) on any ESP32 tower initiates a hardware panic SOS across the mesh, flashing synchronized LEDs and sounding subcarrier piezo alerts. When a visitor physically unplugs a relay tower to simulate cyclone damage, SUPERLINK immediately activates its pre-computed <code>bypass[e]</code> backup chord, displaying a <code>REROUTED 206</code> rescue corridor on the live dashboard. If all Wi-Fi channels are completely severed or jammed, the HQ terminal switches to a zero-Wi-Fi <strong>48 kHz acoustic FM FSK modem</strong>, transmitting Hamming(7,4)-protected packets over sound waves with verified 15/15 single-bit self-healing.</p>
+
+  <p><strong>Applications:</strong> Rapid-deployment disaster-relief corridors during cyclones, earthquakes, and floods; off-grid rural, forest, or mountain search-and-rescue communication; jamming-resilient civic telemetry and emergency hospital triage; and hands-on STEM education illustrating applied graph theory, submodular algorithms, and embedded cybersecurity.</p>
+
+  <h2>3. References</h2>
+  <ol class="refs">
+    <li>Nemhauser, G. L., Wolsey, L. A., &amp; Fisher, M. L. (1978). An analysis of approximations for maximizing submodular set functions&mdash;I. <em>Mathematical Programming</em>, 14(1), 265&ndash;294.</li>
+    <li>Br&eacute;laz, D. (1979). New methods to color the vertices of a graph. <em>Communications of the ACM</em>, 22(4), 251&ndash;256.</li>
+    <li>Leskovec, J., et al. (2007). Cost-effective outbreak detection in networks (CELF). <em>Proceedings of the 13th ACM SIGKDD</em>, 420&ndash;429.</li>
+    <li>Fiedler, M. (1973). Algebraic connectivity of graphs. <em>Czechoslovak Mathematical Journal</em>, 23(2), 298&ndash;305.</li>
+    <li>Soifer, A. (2009). <em>The Mathematical Coloring Book: Mathematics of Coloring and the Colorful Life of Its Creators</em>. Springer.</li>
+    <li>de Grey, A. D. N. J. (2018). The chromatic number of the plane is at least 5. <em>Geombinatorics</em>, 28(1), 18&ndash;31.</li>
+    <li>Hamming, R. W. (1950). Error detecting and error correcting codes. <em>Bell System Technical Journal</em>, 29(2), 147&ndash;160.</li>
+    <li>National Institute of Standards and Technology (2015). <em>FIPS PUB 180-4: Secure Hash Standard (SHS)</em>; Krawczyk, H., Bellare, M., &amp; Canetti, R. (1997). <em>RFC 2104: HMAC</em>.</li>
+    <li>NCERT. <em>Mathematics &amp; Computer Science Textbooks for Classes XI&ndash;XII</em>. National Council of Educational Research and Training, New Delhi.</li>
+  </ol>
+</div>
+</body>
+</html>

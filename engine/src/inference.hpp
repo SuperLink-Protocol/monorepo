@@ -25,6 +25,7 @@ struct LinkRec {
   double cost;
   char kind;                     // 'T' tree, 'B' backup, 'R' on-demand recovery (E_rec)
   int cidx = -1;                 // carrier index into SL_CARRIERS_KHZ, -1 = UNASSIGNED
+  char pol = 'V';                // EM polarization: 'V' (Vertical 0°) or 'H' (Horizontal 90°)
 };
 
 struct Route {
@@ -44,6 +45,7 @@ class Engine {
   std::set<Edge> cut;            // simulated link failures
   std::set<int> jammed;          // jammed carrier indices
   int budget = 2;                // backup budget k
+  bool dual_pol = true;          // Nationals v3: Dual-Polarization V/H (doubles 6 -> 12 orthogonal channels!)
   int bridges = 0;
   double coverage = 0.0;         // fraction of tree links protected by a backup cycle
   std::set<Edge> erec;           // persistent recovery links (cleared on membership change)

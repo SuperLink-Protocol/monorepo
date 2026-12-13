@@ -162,7 +162,8 @@ bool Engine::instant_bypass(Edge cut_edge, Edge& out_chord) const {
   return true;
 }
 
-// Conflict graph H_c: List-T-DSATUR (MRV: fewest remaining valid carriers first, recovery links prioritized).
+// Conflict graph H_c: Dual-Polarization (V/H) List-T-DSATUR + LCV + 1-Step Kempe Recoloring.
+// Each channel is a (carrier_idx, pol) pair: orthogonal V/H (Malus cos^2(90°)=0) may reuse frequency!
 void Engine::assign_carriers() {
   size_t m = links.size();
   std::vector<std::vector<size_t>> conf(m);
@@ -171,19 +172,30 @@ void Engine::assign_carriers() {
       auto& x = links[i]; auto& y = links[j];
       if (x.a == y.a || x.a == y.b || x.b == y.a || x.b == y.b) { conf[i].push_back(j); conf[j].push_back(i); }
     }
-  for (auto& l : links) l.cidx = -1;
+  for (auto& l : links) { l.cidx = -1; l.pol = 'V'; }
   std::vector<bool> done(m, false);
 
-  auto valid_carriers = [&](size_t idx) {
-    std::vector<int> avail;
-    for (int c = 0; c < SL_NUM_CARRIERS; c++) {
-      if (jammed.count(c)) continue;
+  struct Chan { int c; char p; };
+  std::vector<Chan> palette;
+  for (int c = 0; c < SL_NUM_CARRIERS; c++) {
+    if (jammed.count(c)) continue;
+    palette.push_back({c, 'V'});
+    if (dual_pol) palette.push_back({c, 'H'});
+  }
+
+  auto clashes = [&](Chan a, Chan b) {
+    if (dual_pol && a.p != b.p) return false;  // Malus's Law: orthogonal V vs H isolation!
+    return std::abs((int)SL_CARRIERS_KHZ[a.c] - (int)SL_CARRIERS_KHZ[b.c]) < 9;
+  };
+
+  auto valid_chans = [&](size_t idx) {
+    std::vector<Chan> avail;
+    for (auto ch : palette) {
       bool ok = true;
       for (size_t n : conf[idx]) {
-        int o = links[n].cidx;
-        if (o >= 0 && std::abs((int)SL_CARRIERS_KHZ[c] - (int)SL_CARRIERS_KHZ[o]) < 9) { ok = false; break; }
+        if (links[n].cidx >= 0 && clashes(ch, {links[n].cidx, links[n].pol})) { ok = false; break; }
       }
-      if (ok) avail.push_back(c);
+      if (ok) avail.push_back(ch);
     }
     return avail;
   };
@@ -193,12 +205,12 @@ void Engine::assign_carriers() {
     bool pick_rec = false;
     size_t best_rem = 9999;
     size_t best_deg = 0;
-    std::vector<int> pick_avail;
+    std::vector<Chan> pick_avail;
 
     for (size_t i = 0; i < m; i++) {
       if (done[i]) continue;
       bool is_rec = (links[i].kind == 'R');
-      auto avail = valid_carriers(i);
+      auto avail = valid_chans(i);
       size_t rem = avail.size();
       size_t deg = conf[i].size();
       bool better = false;
@@ -216,7 +228,51 @@ void Engine::assign_carriers() {
     }
     if (pick < 0) break;
     done[pick] = true;
-    if (!pick_avail.empty()) links[pick].cidx = pick_avail[0];
+    if (!pick_avail.empty()) {
+      // Least-Constraining Value (LCV): pick (freq, pol) blocking fewest uncolored neighbors
+      Chan best_ch = pick_avail[0];
+      if (pick_avail.size() > 1) {
+        size_t best_cost = 999999;
+        for (auto ch : pick_avail) {
+          size_t cost = 0;
+          for (size_t nb : conf[pick]) {
+            if (done[nb]) continue;
+            for (auto nch : valid_chans(nb))
+              if (clashes(ch, nch)) cost++;
+          }
+          if (cost < best_cost) { best_cost = cost; best_ch = ch; if (cost == 0) break; }
+        }
+      }
+      links[pick].cidx = best_ch.c;
+      links[pick].pol = best_ch.p;
+    } else {
+      // 1-step Kempe local recolor: relocate a single blocking neighbor to free a slot
+      for (auto ch : palette) {
+        std::vector<size_t> blockers;
+        for (size_t nb : conf[pick])
+          if (links[nb].cidx >= 0 && clashes(ch, {links[nb].cidx, links[nb].pol})) blockers.push_back(nb);
+        if (blockers.size() == 1) {
+          size_t nb = blockers[0];
+          int old_c = links[nb].cidx; char old_p = links[nb].pol;
+          links[nb].cidx = -1;
+          bool moved = false;
+          for (auto alt : palette) {
+            if ((alt.c == old_c && alt.p == old_p) || clashes(alt, ch)) continue;
+            bool ok = true;
+            for (size_t x : conf[nb])
+              if (links[x].cidx >= 0 && clashes(alt, {links[x].cidx, links[x].pol})) { ok = false; break; }
+            if (ok) {
+              links[nb].cidx = alt.c; links[nb].pol = alt.p;
+              links[pick].cidx = ch.c; links[pick].pol = ch.p;
+              moved = true;
+              break;
+            }
+          }
+          if (moved) break;
+          links[nb].cidx = old_c; links[nb].pol = old_p;
+        }
+      }
+    }
   }
 }
 

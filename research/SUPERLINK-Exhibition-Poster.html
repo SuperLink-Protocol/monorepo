@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPERLINK — Stall Poster ("Try it out yourself!!")</title>
+<style>
+  @page { size: A3 portrait; margin: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--background, #e2e8f0);
+    color: var(--foreground, #0f172a);
+    padding: 58px 14px 28px;
+  }
+
+  /* Floating Toolbar (hidden on print) */
+  .toolbar {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 50; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+    padding: 7px 14px; border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    font-size: 12px; font-weight: 700;
+  }
+  .toolbar button {
+    background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 700;
+  }
+  .toolbar button:hover { background: #334155; }
+  .toolbar button.primary { background: #059669; border-color: #059669; color: #ffffff; }
+  .toolbar .hint { color: #94a3b8; font-weight: 600; font-size: 12px; }
+
+  /* Main A3 Portrait Poster Sheet */
+  .poster {
+    --bg: #ffffff;
+    --surf: #f8fafc;
+    --surf2: #f1f5f9;
+    --border: #cbd5e1;
+    --ink: #0f172a;
+    --muted: #475569;
+    --accent: #059669;
+    --accent-soft: #ecfdf5;
+    --danger: #dc2626;
+    --violet: #7c3aed;
+
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    padding: 28px 30px 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .poster.dark {
+    --bg: #0b0c10;
+    --surf: #14161e;
+    --surf2: #1c1f2a;
+    --border: #2c3142;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --danger: #f87171;
+    --violet: #a78bfa;
+    border-color: #334155;
+  }
+
+  /* 1. HERO TITLE + QUOTE */
+  .hero {
+    text-align: center;
+    padding-bottom: 18px;
+    border-bottom: 3px solid var(--ink);
+    position: relative;
+  }
+  .kicker {
+    display: inline-block;
+    background: var(--surf2); color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .title {
+    font-size: 72px; font-weight: 900; letter-spacing: -2.8px; line-height: 0.96;
+    color: var(--ink);
+  }
+  .title span { color: var(--accent); }
+  .quote-pill {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--ink); color: var(--bg);
+    padding: 9px 26px; border-radius: 999px;
+    font-size: 22px; font-weight: 900; letter-spacing: -0.3px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+  }
+  .poster.dark .quote-pill {
+    background: var(--accent); color: #052e16;
+  }
+
+  /* 2. CENTERPIECE: LEFT ART | WHAT WE DO + QR | RIGHT ART */
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .art-card {
+    background: var(--surf);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .art-svg { width: 100%; height: auto; display: block; }
+  .art-cap {
+    text-align: center; font-size: 12px; font-weight: 800; color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .center-card {
+    background: var(--surf);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; gap: 12px;
+  }
+  .sec-tag {
+    font-size: 12px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .what-text {
+    font-size: 14.5px; font-weight: 600; line-height: 1.48; color: var(--ink);
+  }
+  .qr-wrap {
+    background: #ffffff; color: #0f172a;
+    border: 2px solid var(--ink); border-radius: 12px;
+    padding: 10px 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 100%;
+  }
+  .qr-wrap svg { width: 128px; height: 128px; display: block; }
+  .qr-label { font-size: 12px; font-weight: 900; color: #059669; letter-spacing: 0.04em; text-transform: uppercase; }
+  .qr-creds { font-size: 12px; font-weight: 700; color: #334155; }
+  .qr-creds code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 800; color: #0f172a; }
+
+  /* 3. PUNCHY ONE-LINERS */
+  .oneliners {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+  .line-card {
+    background: var(--surf);
+    border: 1.5px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .line-card.v { border-left-color: var(--violet); }
+  .line-card.r { border-left-color: var(--danger); }
+  .line-card.b { border-left-color: #0284c7; }
+  .line-k {
+    font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .line-card.v .line-k { color: var(--violet); }
+  .line-card.r .line-k { color: var(--danger); }
+  .line-card.b .line-k { color: #0284c7; }
+  .line-v {
+    font-size: 13.5px; font-weight: 700; line-height: 1.38; color: var(--ink);
+  }
+
+  /* 4. CREDITS FOOTER (CLICK-TO-EDIT!) */
+  .credits {
+    background: var(--ink); color: var(--bg);
+    border-radius: 12px;
+    padding: 15px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .poster.dark .credits {
+    background: #14161e; color: #f8fafc; border: 1.5px solid var(--border);
+  }
+  .cred-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .cred-title {
+    font-size: 12px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #34d399;
+  }
+  .cred-school {
+    font-size: 12px; font-weight: 700; opacity: 0.85;
+    padding: 2px 8px; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.28);
+  }
+  .cred-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .cred-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px; padding: 9px 10px; text-align: center;
+    cursor: text;
+  }
+  .cred-pill:focus-within { outline: 2px solid #34d399; background: rgba(52, 211, 153, 0.14); }
+  .cred-name { font-size: 13px; font-weight: 900; outline: none; }
+  .cred-role { font-size: 12px; opacity: 0.78; margin-top: 2px; outline: none; }
+
+  /* SVG semantic helpers */
+  .s-bg { fill: var(--bg); }
+  .s-ink { stroke: var(--ink); }
+  .s-ink-fill { fill: var(--ink); }
+  .s-muted { fill: var(--muted); }
+  .s-border { stroke: var(--border); }
+
+  @media (max-width: 780px) {
+    .title { font-size: 48px; }
+    .stage { grid-template-columns: 1fr; }
+    .oneliners { grid-template-columns: 1fr; }
+    .cred-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    body { background: #ffffff !important; padding: 0 !important; }
+    .toolbar { display: none !important; }
+    .poster { max-width: none !important; width: 100% !important; box-shadow: none !important; padding: 18px 20px !important; gap: 14px !important; }
+    .stage { grid-template-columns: 1fr 1.25fr 1fr !important; }
+    .oneliners { grid-template-columns: 1fr 1fr !important; }
+    .cred-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    .cred-pill, .cred-school { border-style: solid !important; border-color: rgba(255,255,255,0.18) !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="setTheme('light')">Print White</button>
+  <button onclick="setTheme('dark')">Studio Dark</button>
+  <button class="primary" onclick="window.print()">Print / Save PDF (A3)</button>
+  <span class="hint">Tip: Click any credit name below to edit before printing!</span>
+</div>
+
+<main id="poster" class="poster">
+  <!-- 1. TITLE + HOOK QUOTE -->
+  <header class="hero">
+    <div class="kicker">24th RSBVP 2027 &bull; Zero-Internet Emergency Mesh</div>
+    <h1 class="title">SUPER<span>LINK</span></h1>
+    <div class="quote-pill">&ldquo;Try it out yourself!!&rdquo;</div>
+  </header>
+
+  <!-- 2. LEFT ARTWORK | WHAT WE DO + QR | RIGHT ARTWORK -->
+  <section class="stage">
+    <!-- LEFT ARTWORK: 3D Lattice Relay Towers + Self-Healing Bypass -->
+    <div class="art-card">
+      <svg viewBox="0 0 220 310" class="art-svg" aria-label="3D Cell Towers Self-Healing Mesh Artwork">
+        <rect x="1" y="1" width="218" height="308" rx="10" class="s-bg s-border" stroke-width="1"/>
+        <!-- Glowing signal rings behind top tower -->
+        <circle cx="110" cy="48" r="24" fill="none" stroke="#059669" stroke-width="1.5" stroke-opacity="0.35"/>
+        <circle cx="110" cy="48" r="38" fill="none" stroke="#059669" stroke-width="1.2" stroke-opacity="0.2" stroke-dasharray="4 4"/>
+        <!-- Tower 1 (Top Center - HQ) -->
+        <g transform="translate(110,48)">
+          <line x1="0" y1="-16" x2="0" y2="2" stroke="#059669" stroke-width="2.6"/>
+          <circle cx="0" cy="-18" r="4.5" fill="#059669"/>
+          <polygon points="-14,58 -5,4 5,4 14,58" fill="none" class="s-ink" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="-11" y1="42" x2="11" y2="42" class="s-ink" stroke-width="1.5"/>
+          <line x1="-8" y1="24" x2="8" y2="24" class="s-ink" stroke-width="1.5"/>
+          <line x1="-11" y1="42" x2="8" y2="24" class="s-ink" stroke-width="1.1"/>
+          <line x1="11" y1="42" x2="-8" y2="24" class="s-ink" stroke-width="1.1"/>
+          <rect x="-22" y="58" width="44" height="10" rx="3" fill="#059669"/>
+          <text x="0" y="66" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff">HQ NODE</text>
+        </g>
+
+        <!-- Cut Primary Link (Left) -->
+        <line x1="94" y1="112" x2="54" y2="190" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <circle cx="74" cy="151" r="10" fill="#dc2626"/>
+        <path d="M70 147 L78 155 M78 147 L70 155" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="34" y="148" font-size="8.5" font-weight="900" fill="#dc2626">CUT!</text>
+
+        <!-- Active Surviving Link (Right) -->
+        <line x1="126" y1="112" x2="166" y2="190" stroke="#059669" stroke-width="2.6"/>
+
+        <!-- Instant Self-Healing Bypass Chord (Bottom Curve) -->
+        <path d="M150 226 Q110 264 70 226" fill="none" stroke="#059669" stroke-width="3.2" stroke-dasharray="7 3"/>
+        <rect x="64" y="254" width="92" height="20" rx="10" fill="#059669"/>
+        <text x="110" y="267.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#fff">0.54 µs BYPASS</text>
+
+        <!-- Tower 2 (Bottom Left - Relay) -->
+        <g transform="translate(52,196)">
+          <circle cx="0" cy="-10" r="3.8" fill="#0284c7"/>
+          <polygon points="-13,44 -5,0 5,0 13,44" fill="none" class="s-ink" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="-10" y1="28" x2="10" y2="28" class="s-ink" stroke-width="1.3"/>
+          <line x1="-7" y1="14" x2="7" y2="14" class="s-ink" stroke-width="1.3"/>
+          <rect x="-22" y="44" width="44" height="10" rx="3" fill="#0284c7"/>
+          <text x="0" y="51.5" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">TOWER A</text>
+        </g>
+
+        <!-- Tower 3 (Bottom Right - Relay) -->
+        <g transform="translate(168,196)">
+          <circle cx="0" cy="-10" r="3.8" fill="#7c3aed"/>
+          <polygon points="-13,44 -5,0 5,0 13,44" fill="none" class="s-ink" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="-10" y1="28" x2="10" y2="28" class="s-ink" stroke-width="1.3"/>
+          <line x1="-7" y1="14" x2="7" y2="14" class="s-ink" stroke-width="1.3"/>
+          <rect x="-22" y="44" width="44" height="10" rx="3" fill="#7c3aed"/>
+          <text x="0" y="51.5" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">TOWER B</text>
+        </g>
+
+        <text x="110" y="296" text-anchor="middle" font-size="8.5" font-weight="800" class="s-muted">SELF-HEALING 3D TOWER MESH</text>
+      </svg>
+      <div class="art-cap">Unplug a tower &rarr; instant bypass</div>
+    </div>
+
+    <!-- CENTER: WHAT WE DO + REAL SCANNABLE QR CODE -->
+    <div class="center-card">
+      <div>
+        <div class="sec-tag">What We Do</div>
+        <p class="what-text" style="margin-top:6px;">
+          When cyclones, floods, or earthquakes wipe out cell towers and the internet, <b>SUPERLINK</b> builds an instant off-grid emergency network that assigns interference-free radio channels and heals cut links in <b>0.54 microseconds</b>.
+        </p>
+      </div>
+
+      <div class="qr-wrap">
+        <div class="qr-label">Scan To Join Live Mesh</div>
+        <svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="33" height="33" fill="#ffffff"/><path d="M2 2h7v1h-7zM10 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h2v1h-2zM21 2h2v1h-2zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h2v1h-2zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM17 4h2v1h-2zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM12 5h5v1h-5zM19 5h2v1h-2zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM13 7h3v1h-3zM20 7h3v1h-3zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h2v1h-2zM15 9h1v1h-1zM17 9h1v1h-1zM21 9h2v1h-2zM2 10h1v1h-1zM5 10h7v1h-7zM13 10h2v1h-2zM18 10h1v1h-1zM22 10h2v1h-2zM26 10h1v1h-1zM28 10h3v1h-3zM5 11h2v1h-2zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h3v1h-3zM2 12h2v1h-2zM5 12h4v1h-4zM11 12h1v1h-1zM14 12h4v1h-4zM19 12h2v1h-2zM23 12h2v1h-2zM26 12h1v1h-1zM30 12h1v1h-1zM2 13h2v1h-2zM9 13h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM22 13h1v1h-1zM25 13h3v1h-3zM29 13h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h2v1h-2zM26 14h1v1h-1zM29 14h1v1h-1zM6 15h2v1h-2zM14 15h1v1h-1zM17 15h3v1h-3zM25 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM5 16h2v1h-2zM8 16h3v1h-3zM12 16h3v1h-3zM17 16h1v1h-1zM19 16h2v1h-2zM22 16h1v1h-1zM24 16h2v1h-2zM27 16h2v1h-2zM30 16h1v1h-1zM3 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM18 17h1v1h-1zM20 17h3v1h-3zM24 17h4v1h-4zM29 17h2v1h-2zM2 18h1v1h-1zM4 18h2v1h-2zM7 18h2v1h-2zM10 18h3v1h-3zM14 18h1v1h-1zM16 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM2 19h1v1h-1zM5 19h3v1h-3zM10 19h2v1h-2zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM25 19h3v1h-3zM2 20h3v1h-3zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM20 20h1v1h-1zM24 20h2v1h-2zM27 20h4v1h-4zM2 21h3v1h-3zM10 21h1v1h-1zM12 21h2v1h-2zM16 21h1v1h-1zM18 21h1v1h-1zM22 21h3v1h-3zM26 21h1v1h-1zM28 21h3v1h-3zM2 22h2v1h-2zM5 22h1v1h-1zM7 22h7v1h-7zM15 22h2v1h-2zM18 22h2v1h-2zM21 22h9v1h-9zM10 23h2v1h-2zM13 23h1v1h-1zM16 23h2v1h-2zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h2v1h-2zM29 23h2v1h-2zM2 24h7v1h-7zM10 24h2v1h-2zM14 24h1v1h-1zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM21 25h2v1h-2zM26 25h2v1h-2zM29 25h2v1h-2zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h4v1h-4zM22 26h7v1h-7zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM17 27h2v1h-2zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h2v1h-2zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM11 28h2v1h-2zM14 28h1v1h-1zM16 28h3v1h-3zM20 28h2v1h-2zM23 28h1v1h-1zM27 28h1v1h-1zM29 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM17 29h2v1h-2zM21 29h2v1h-2zM25 29h1v1h-1zM28 29h1v1h-1zM2 30h7v1h-7zM10 30h2v1h-2zM13 30h1v1h-1zM15 30h1v1h-1zM17 30h2v1h-2zM22 30h8v1h-8z" fill="#000000"/></svg>
+        <div class="qr-creds"><code>SMART-LINK-HQ</code> &bull; Pass: <code>smartlink123</code></div>
+      </div>
+    </div>
+
+    <!-- RIGHT ARTWORK: Hadwiger-Nelson Hex Spectrum + 48 kHz Sound Wave -->
+    <div class="art-card">
+      <svg id="right-art" viewBox="0 0 220 310" class="art-svg" aria-label="Hadwiger-Nelson 7-Colour Hexagons and 48 kHz Sound Wave Artwork"></svg>
+      <div class="art-cap">7-colour math &bull; 48 kHz sound backup</div>
+    </div>
+  </section>
+
+  <!-- 3. PUNCHY ONE-LINERS -->
+  <section class="oneliners">
+    <div class="line-card">
+      <div class="line-k">Used For</div>
+      <div class="line-v">Zero-internet SOS triage &amp; rescue messaging during cyclones, floods, earthquakes, and remote blackouts.</div>
+    </div>
+    <div class="line-card v">
+      <div class="line-k">How It&rsquo;s Done</div>
+      <div class="line-v">Hadwiger&ndash;Nelson graph colouring (6 FM carriers) + submodular CELF+DSU backup links (6.42&times; faster).</div>
+    </div>
+    <div class="line-card b">
+      <div class="line-k">Live Hardware Model</div>
+      <div class="line-v">5 real boards (NodeMCU HQ + 3&times; ESP32 3D towers + Arduino Uno) with physical BOOT-button SOS &amp; synced LEDs.</div>
+    </div>
+    <div class="line-card r">
+      <div class="line-k">Anti-Jam &amp; Anti-Hacker</div>
+      <div class="line-v">SHA-256 encryption + 128-bit HMAC blocks spoofing (401); Hamming(7,4) heals 15/15 mid-air bit flips over 48 kHz audio.</div>
+    </div>
+  </section>
+
+  <!-- 4. PROJECT CREDITS (CLICK ANY BOX TO EDIT!) -->
+  <footer class="credits">
+    <div class="cred-head">
+      <span class="cred-title">Project Credits &amp; Contributors</span>
+      <span class="cred-school" contenteditable="true">Kendriya Vidyalaya &bull; Class XI &bull; 24th RSBVP 2027</span>
+    </div>
+    <div class="cred-grid">
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">Thishyaketh Abimalla</div></div>
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">Abhayavarman B</div></div>
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">Madhavan</div></div>
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">V E Ilam Barathi</div></div>
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">Shiddeesh</div></div>
+      <div class="cred-pill"><div class="cred-name" contenteditable="true">Jai Prajen</div></div>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function drawRightArt() {
+  const pal = ['#059669','#0284c7','#7c3aed','#d97706','#db2777','#0d9488','#475569'];
+  const r = 16.5, cx0 = 110, cy0 = 96;
+  let svg = '<rect x="1" y="1" width="218" height="308" rx="10" class="s-bg s-border" stroke-width="1"/>';
+  svg += '<text x="110" y="22" text-anchor="middle" font-size="8.8" font-weight="900" class="s-muted">HADWIGER–NELSON SPECTRUM</text>';
+  const ptsMap = {};
+  for (let q = -3; q <= 3; q++) {
+    for (let s = -2; s <= 2; s++) {
+      const x = cx0 + r * Math.sqrt(3) * (q + s / 2);
+      const y = cy0 + r * 1.5 * s;
+      if (x < 24 || x > 196 || y < 38 || y > 162) continue;
+      const c = ((q + 3 * s) % 7 + 7) % 7;
+      let pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (60 * i - 30) * Math.PI / 180;
+        pts.push(`${(x + (r - 1.2) * Math.cos(a)).toFixed(1)},${(y + (r - 1.2) * Math.sin(a)).toFixed(1)}`);
+      }
+      ptsMap[`${q},${s}`] = [x, y];
+      svg += `<polygon points="${pts.join(' ')}" fill="${pal[c]}" fill-opacity="0.26" stroke="${pal[c]}" stroke-width="1.5"/>`;
+      svg += `<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="${pal[c]}">${c+1}</text>`;
+    }
+  }
+  const a = ptsMap['-1,0'] || [81, 96], b = ptsMap['1,0'] || [139, 96];
+  svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="s-ink" stroke-width="2.6" stroke-linecap="round"/>`;
+  svg += `<circle cx="${a[0]}" cy="${a[1]}" r="4" class="s-ink-fill"/><circle cx="${b[0]}" cy="${b[1]}" r="4" class="s-ink-fill"/>`;
+
+  // Divider
+  svg += '<line x1="20" y1="184" x2="200" y2="184" class="s-border" stroke-width="1.2" stroke-dasharray="4 3"/>';
+  svg += '<text x="110" y="203" text-anchor="middle" font-size="8.8" font-weight="900" fill="#059669">48 kHz AIR-GAP SOUND MODEM</text>';
+
+  // Crisp FSK FM Acoustic Waveform (low freq -> high freq -> low freq)
+  let wave = [];
+  for (let x = 18; x <= 202; x += 2) {
+    const t = (x - 18) / 184;
+    const freq = (t > 0.32 && t < 0.68) ? 26 : 12;
+    const env = Math.sin(Math.PI * t);
+    const y = 236 + Math.sin(t * Math.PI * freq) * 20 * (0.35 + 0.65 * env);
+    wave.push(`${x},${y.toFixed(1)}`);
+  }
+  svg += `<polyline points="${wave.join(' ')}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>`;
+
+  // Security badges at bottom
+  svg += '<rect x="16" y="266" width="60" height="20" rx="6" fill="#0f172a"/><text x="46" y="279" text-anchor="middle" font-size="7.8" font-weight="900" fill="#fff">SHA-256</text>';
+  svg += '<rect x="80" y="266" width="60" height="20" rx="6" fill="#059669"/><text x="110" y="279" text-anchor="middle" font-size="7.8" font-weight="900" fill="#fff">FEC 15/15</text>';
+  svg += '<rect x="144" y="266" width="60" height="20" rx="6" fill="#dc2626"/><text x="174" y="279" text-anchor="middle" font-size="7.8" font-weight="900" fill="#fff">HMAC 401</text>';
+  svg += '<text x="110" y="299" text-anchor="middle" font-size="8.2" font-weight="800" class="s-muted">ZERO INTERFERENCE · ZERO SPOOF</text>';
+  document.getElementById('right-art').innerHTML = svg;
+})();
+
+function setTheme(m) {
+  document.getElementById('poster').classList.toggle('dark', m === 'dark');
+}
+</script>
+</body>
+</html>

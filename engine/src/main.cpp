@@ -460,10 +460,10 @@ void send_message(App& app, int target_id, const std::string& text) {
 }
 
 int run_self_test() {
-  std::printf("=== SMART-LINK C++17 End-to-End Self-Test ===\n");
+  std::printf("=== SUPERLINK C++17 Nationals v3.0 End-to-End Self-Test ===\n");
 
   // 1. Frame build + cipher + 3-hop HMAC chain + tamper check
-  const char* msg = "SMART-LINK C++ FM MESH";
+  const char* msg = "SUPERLINK C++ FM MESH";
   std::vector<uint8_t> ct((const uint8_t*)msg, (const uint8_t*)msg + std::strlen(msg));
   sl_crypt(0, 7, ct.data(), (uint8_t)ct.size());
   uint8_t route[6] = {0, 0, 1, 1, 4, 2};
@@ -477,7 +477,7 @@ int run_self_test() {
     std::printf("[FAIL] 3-hop HMAC chain verification failed\n");
     return 1;
   }
-  std::printf("[1/5] 3-hop SL1 frame + HMAC chain: PASS\n");
+  std::printf("[1/7] 3-hop SL1 frame + HMAC chain: PASS\n");
 
   // 2. FM modulate + 6-channel demodulate bank roundtrip
   auto pcm = sl::fm_modulate(frame, len, 1, 48000, 0.7);
@@ -495,7 +495,7 @@ int run_self_test() {
     std::printf("[FAIL] FM FSK modem roundtrip failed (hits=%d, cidx=%u)\n", rx_hits, rx_cidx);
     return 1;
   }
-  std::printf("[2/5] FM subcarrier FSK modem (8.4 kHz, 48 kHz PCM): PASS\n");
+  std::printf("[2/7] FM subcarrier FSK modem (8.4 kHz, 48 kHz PCM): PASS\n");
 
   // 3. Dynamic mesh + unplug self-healing via E_rec
   sl::Engine eng;
@@ -520,7 +520,7 @@ int run_self_test() {
   for (uint8_t id : rt.ids) {
     if (id == 1) { std::printf("[FAIL] Route still traversed unplugged N1\n"); return 1; }
   }
-  std::printf("[3/5] Self-healing Inference Engine (unplug N1 -> reroute): PASS\n");
+  std::printf("[3/7] Self-healing Inference Engine (unplug N1 -> reroute): PASS\n");
 
   // 4. Payload decrypt roundtrip
   std::vector<uint8_t> pt(frame + v.off_payload, frame + v.off_payload + v.L);
@@ -529,9 +529,9 @@ int run_self_test() {
     std::printf("[FAIL] Payload decrypt mismatch\n");
     return 1;
   }
-  std::printf("[4/5] Endpoint SHA-256 CTR decrypt: PASS\n");
+  std::printf("[4/7] Endpoint SHA-256 CTR decrypt: PASS\n");
 
-  // 5. Hamming(7,4) FEC (Eq. 18): inject 15 bit-flips across encrypted SL1 frame & self-heal
+  // 5. Hamming(7,4) FEC (8-bit AVR mode): inject 15 bit-flips across encrypted SL1 frame & self-heal
   auto coded = sl::fec_encode(frame, len);
   size_t flips = 15;
   for (size_t k = 0; k < flips && (k * 5 + 1) < coded.size(); k++) {
@@ -545,9 +545,66 @@ int run_self_test() {
     std::printf("[FAIL] Hamming(7,4) FEC recovery failed (corrected=%zu/%zu)\n", fstat.bits_corrected, flips);
     return 1;
   }
-  std::printf("[5/5] Hamming(7,4) FEC (Eq. 18): %zu/%zu injected bit-flips self-healed & HMAC verified: PASS\n",
+  std::printf("[5/7] Hamming(7,4) FEC [8-bit AVR]: %zu/%zu bit-flips self-healed & HMAC verified: PASS\n",
               fstat.bits_corrected, flips);
-  std::printf("ALL SELF-TESTS PASSED -> STATUS: SUCCESS 400\n");
+
+  // 6. Reed-Solomon RS(15,11) over GF(2^4) [ESP32/Pi Nationals v3]: inject 2-symbol (up to 8-bit) lightning bursts per block!
+  auto rs_coded = sl::rs_fec_encode(frame, len);
+  size_t rs_blocks = rs_coded.size() / 15;
+  size_t burst_syms = 0;
+  for (size_t b = 0; b < rs_blocks; b++) {
+    // Wipe 2 consecutive 4-bit symbols (8-bit burst!) inside every single RS block
+    rs_coded[b * 15 + 2] ^= 0x0F;  // 4 consecutive bits flipped
+    rs_coded[b * 15 + 3] ^= 0x0B;  // 3 more bits flipped -> 7-bit burst!
+    burst_syms += 2;
+  }
+  sl::FecStats rstat;
+  bool rs_ok = false;
+  auto rs_healed = sl::rs_fec_decode(rs_coded.data(), rs_coded.size(), len, &rstat, &rs_ok);
+  SlView rv;
+  if (!rs_ok || rs_healed.size() != len || rstat.symbols_corrected != burst_syms ||
+      !sl_parse(rs_healed.data(), (uint16_t)rs_healed.size(), &rv) || !sl_verify(rs_healed.data(), &rv)) {
+    std::printf("[FAIL] Reed-Solomon RS(15,11) burst FEC failed (syms=%zu/%zu)\n", rstat.symbols_corrected, burst_syms);
+    return 1;
+  }
+  std::printf("[6/7] Reed-Solomon RS(15,11) GF(2^4) [Nationals]: %zu/%zu burst symbols (%zu bits) healed & HMAC verified: PASS\n",
+              rstat.symbols_corrected, burst_syms, rstat.bits_corrected);
+
+  // 7. Dual-Polarization V/H List-T-DSATUR + LCV: 6-node star hub with 3/6 frequencies jammed!
+  //    Single-Pol has only 3 freqs left -> MUST drop >=2 of 5 hub links.
+  //    Dual-Pol V/H has 3 freqs x 2 pols = 6 orthogonal channels -> 0 drops!
+  sl::Engine peng;
+  for (uint8_t id = 0; id <= 5; id++) {
+    auto& n = peng.nodes[id];
+    n.id = id; n.name = "H" + std::to_string(id); n.online = true;
+  }
+  for (uint8_t leaf = 1; leaf <= 5; leaf++) {
+    peng.nodes[0].nbrs.insert(leaf);
+    peng.nodes[leaf].nbrs.insert(0);
+  }
+  peng.jammed = {0, 1, 2};  // 50% spectrum jammed (75, 84, 95 kHz dead)
+  peng.dual_pol = false;
+  peng.rebuild(false);
+  int sp_drops = 0;
+  for (auto& l : peng.links) if (l.cidx < 0) sp_drops++;
+
+  peng.dual_pol = true;
+  peng.rebuild(false);
+  int dp_drops = 0, v_cnt = 0, h_cnt = 0;
+  for (auto& l : peng.links) {
+    if (l.cidx < 0) dp_drops++;
+    else if (l.pol == 'V') v_cnt++;
+    else h_cnt++;
+  }
+  if (sp_drops == 0 || dp_drops != 0 || v_cnt == 0 || h_cnt == 0) {
+    std::printf("[FAIL] Dual-Polarization test failed (sp_drops=%d, dp_drops=%d, V=%d, H=%d)\n",
+                sp_drops, dp_drops, v_cnt, h_cnt);
+    return 1;
+  }
+  std::printf("[7/7] Dual-Pol V/H List-T-DSATUR + LCV (50%% jammed hub): Single-Pol=%d drops -> Dual-Pol=%d drops (V:%d/H:%d): PASS\n",
+              sp_drops, dp_drops, v_cnt, h_cnt);
+
+  std::printf("ALL 7/7 NATIONALS SELF-TESTS PASSED -> STATUS: SUCCESS 400\n");
   return 0;
 }
 

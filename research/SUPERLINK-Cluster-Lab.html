@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMART-LINK — RSBVP Cluster Interactive Math & Hardware Lab</title>
+<title>SUPERLINK — RSBVP Cluster Interactive Math & Hardware Lab</title>
 <style>
   :root {
     --base: #11111b; --mantle: #181825; --card: #1e1e2e;
@@ -75,7 +75,7 @@
 <div class="wrap">
   <header>
     <div class="title">
-      <h1>✦ SMART-LINK // RSBVP Cluster Interactive Math & Hardware Lab</h1>
+      <h1>✦ SUPERLINK // RSBVP Cluster Interactive Math & Hardware Lab</h1>
       <p>Sub-theme: Mathematical Modelling & Computational Thinking · 100% Offline Exhibition Suite</p>
     </div>
     <div class="tabs">
@@ -143,7 +143,7 @@
       </div>
       <div class="card">
         <h2>New Eq. (16): Graph Laplacian Fiedler Value λ₂(L) vs. Budget k</h2>
-        <p class="desc">Exact second-smallest eigenvalue of L = D − A (n = 20, Seed-7). Jumps 3.6× from MST (k=0) to SMART-LINK (k=8)!</p>
+        <p class="desc">Exact second-smallest eigenvalue of L = D − A (n = 20, Seed-7). Jumps 3.6× from MST (k=0) to SUPERLINK (k=8)!</p>
         <canvas id="ch-fiedler" class="chart"></canvas>
       </div>
       <div class="card">
@@ -189,7 +189,7 @@
           <button class="btn sec" onclick="resetMapNodes()">Restore All 5 Boards</button>
         </span>
       </h2>
-      <p class="desc">Click any board marker on the Chennai map (e.g., <b>ESP32-2 @ Velachery</b>) to simulate unplugging it from your breadboard and watch SMART-LINK activate the green <b>REROUTED 206</b> rescue corridor!</p>
+      <p class="desc">Click any board marker on the Chennai map (e.g., <b>ESP32-2 @ Velachery</b>) to simulate unplugging it from your breadboard and watch SUPERLINK activate the green <b>REROUTED 206</b> rescue corridor!</p>
       <svg id="chennai-svg" class="net-svg" style="height:440px;" viewBox="0 0 840 440"></svg>
       <div class="log-box" id="map-log" style="margin-top:10px;">All 5 hardware stations online: Arduino-Uno (75 kHz) · ESP32-1 (84 kHz) · ESP32-2 (95 kHz) · ESP32-3 (108 kHz) · NodeMCU-HQ (120 kHz). Click any station to test failover!</div>
     </div>
@@ -617,7 +617,7 @@ function toggleMapNode(idx) {
   drawChennaiMap();
   const dead = CHENNAI_NODES.filter(n => !n.alive).map(n => n.name);
   document.getElementById('map-log').innerHTML = dead.length
-    ? `<span class="badge b-warn">REROUTED 206</span> Offline: <b>${dead.join(', ')}</b> — SMART-LINK bypass corridor active across surviving carriers!`
+    ? `<span class="badge b-warn">REROUTED 206</span> Offline: <b>${dead.join(', ')}</b> — SUPERLINK bypass corridor active across surviving carriers!`
     : `<span class="badge b-ok">STATUS 400</span> All 5 Chennai disaster stations online and HMAC-verified.`;
 }
 function resetMapNodes() { CHENNAI_NODES.forEach(n => n.alive = true); drawChennaiMap(); }
